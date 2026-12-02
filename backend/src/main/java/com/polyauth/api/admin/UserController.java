@@ -5,7 +5,7 @@ import com.polyauth.api.admin.vo.UserVO;
 import com.polyauth.api.admin.vo.SensitiveUserVO;
 import com.polyauth.api.shared.PageResult;
 import com.polyauth.api.shared.Result;
-import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
+import com.polyauth.service.port.account.UserAccountData;
 import com.polyauth.api.shared.AuthInterceptor;
 import com.polyauth.api.admin.dto.TransferUserDTO;
 import jakarta.validation.Valid;
@@ -105,7 +105,7 @@ public class UserController {
             @RequestParam(required = false)
             @Pattern(regexp = "NORMAL|DISABLED|SEALED|LOCKED")
             String accountStatus) {
-        Page<IamUser> result = accountService.listUsers(PageRequest.of(page - 1, size), orgId, accountStatus);
+        Page<? extends UserAccountData> result = accountService.listUsers(PageRequest.of(page - 1, size), orgId, accountStatus);
         return Result.success(PageResult.of(result.getTotalElements(), page, size,
                 result.getContent().stream()
                         .map(accountService::toView)

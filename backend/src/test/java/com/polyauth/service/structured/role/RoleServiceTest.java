@@ -18,6 +18,8 @@ import com.polyauth.infrastructure.persistence.structured.repository.IamRoleRepo
 import com.polyauth.infrastructure.persistence.structured.repository.IamUserRepository;
 import com.polyauth.infrastructure.persistence.structured.repository.IamUserRoleRepository;
 import com.polyauth.infrastructure.cache.BusinessLockExecutor;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -61,6 +63,8 @@ class RoleServiceTest {
     private LogService logService;
     @Mock
     private BusinessLockExecutor lockExecutor;
+    @Mock
+    private TransactionTemplate transactionTemplate;
     @InjectMocks
     private RoleService roleService;
 
@@ -71,6 +75,9 @@ class RoleServiceTest {
     void setUpLockExecutor() {
         lenient().when(lockExecutor.execute(anyString(), any()))
                 .thenAnswer(invocation -> ((Supplier<?>) invocation.getArgument(1)).get());
+        lenient().when(transactionTemplate.execute(any()))
+                .thenAnswer(invocation -> ((TransactionCallback<?>) invocation.getArgument(0))
+                        .doInTransaction(null));
     }
 
     private static int code(Throwable e) {

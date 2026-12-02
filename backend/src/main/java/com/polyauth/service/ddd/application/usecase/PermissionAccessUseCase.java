@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 权限查询用例，编排授权事实读取与纯权限计算。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional(readOnly = true)
 public class PermissionAccessUseCase {
 

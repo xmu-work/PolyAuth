@@ -1,5 +1,6 @@
 package com.polyauth.infrastructure.persistence.structured.entity;
 
+import com.polyauth.service.port.api.ApiData;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Data
 @Entity
 @Table(name = "iam_api")
-public class IamApi {
+public class IamApi implements ApiData {
 
     public static final String STATUS_ACTIVE = "ACTIVE";
 

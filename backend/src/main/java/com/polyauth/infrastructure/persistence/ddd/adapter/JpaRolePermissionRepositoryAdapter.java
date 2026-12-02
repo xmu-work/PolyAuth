@@ -5,6 +5,7 @@ import com.polyauth.service.ddd.domain.model.RolePermissionGrant;
 import com.polyauth.service.ddd.domain.repository.RolePermissionRepository;
 import com.polyauth.infrastructure.persistence.ddd.entity.RolePermissionEntity;
 import com.polyauth.infrastructure.persistence.ddd.repository.RolePermissionJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -15,6 +16,7 @@ import java.util.List;
  * 角色权限绑定领域端口的 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaRolePermissionRepositoryAdapter implements RolePermissionRepository {
 
     private final RolePermissionJpaRepository repository;

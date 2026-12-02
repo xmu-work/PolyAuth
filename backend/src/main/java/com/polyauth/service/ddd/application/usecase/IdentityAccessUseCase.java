@@ -19,6 +19,8 @@ import com.polyauth.service.ddd.domain.repository.OrganizationRepository;
 import com.polyauth.service.ddd.domain.repository.PermissionAdministrationRepository;
 import com.polyauth.service.ddd.domain.repository.SystemRepository;
 import com.polyauth.service.ddd.domain.repository.UserAccountRepository;
+import com.polyauth.service.port.identity.IdentityAccessPolicy;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,12 +42,11 @@ import java.util.function.Function;
  * 统一身份查询用例，实现课程业务系统所需的完整 8 接口契约。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional(readOnly = true)
 public class IdentityAccessUseCase {
 
     private static final ZoneId SHANGHAI_ZONE = ZoneId.of("Asia/Shanghai");
-    private static final Set<String> AUDIT_QUERY_PERMISSIONS = Set.of("AV", "MLG");
-    private static final Set<String> AUDIT_QUERY_ROLES = Set.of("admin", "teacher");
 
     private final UserAccountRepository userRepository;
     private final OrganizationRepository organizationRepository;
@@ -105,7 +106,13 @@ public class IdentityAccessUseCase {
     public boolean hasPermissionCode(Long userId, String systemCode,
                                      String permissionCode) {
         requireActive(userId);
-        BusinessSystem system = requireSystem(systemCode);
+        return hasPermissionCode(requireSystem(systemCode), userId, permissionCode);
+    }
+
+    /**
+     * 唯一的权限码判定实现：已加载系统时复用，避免调用方各自重复查询权限表。
+     */
+    private boolean hasPermissionCode(BusinessSystem system, Long userId, String permissionCode) {
         return permissionRepository.findBySystemAndCode(
                         system.id(), permissionCode)
                 .filter(PermissionNode::isActive)
@@ -173,10 +180,12 @@ public class IdentityAccessUseCase {
     public IdentityUser lookupUser(Long operatorId, String systemCode,
                                    String identityUserId) {
         requireActive(operatorId);
-        if (!hasPermissionCode(operatorId, systemCode, "TEC")) {
+        BusinessSystem system = requireSystem(systemCode);
+        if (!hasPermissionCode(
+                system, operatorId, IdentityAccessPolicy.TEACHER_PERMISSION_CODE)) {
             throw new UseCaseException(
                     ApplicationErrorCode.NO_FUNCTION_PERM,
-                    "你没有添加教师的权限。");
+                    IdentityAccessPolicy.TEACHER_LOOKUP_DENIED);
         }
         UserAccount user = userRepository.findByUserNo(identityUserId)
                 .filter(item -> !item.deleted())
@@ -291,26 +300,18 @@ public class IdentityAccessUseCase {
     }
 
     private void requireAuditQueryAccess(Long operatorId, BusinessSystem system) {
-        boolean hasAuditPermission = AUDIT_QUERY_PERMISSIONS.stream()
+        boolean hasAuditPermission = IdentityAccessPolicy.AUDIT_QUERY_PERMISSIONS.stream()
                 .anyMatch(code -> hasPermissionCode(system, operatorId, code));
         if (hasAuditPermission) {
             return;
         }
         boolean hasAllowedRole = externalRoles(operatorId).stream()
-                .anyMatch(AUDIT_QUERY_ROLES::contains);
+                .anyMatch(IdentityAccessPolicy.AUDIT_QUERY_ROLES::contains);
         if (!hasAllowedRole) {
             throw new UseCaseException(
                     ApplicationErrorCode.NO_FUNCTION_PERM,
-                    "你没有查看课程日志的权限。");
+                    IdentityAccessPolicy.AUDIT_QUERY_DENIED);
         }
-    }
-
-    private boolean hasPermissionCode(BusinessSystem system, Long userId, String permissionCode) {
-        return permissionRepository.findBySystemAndCode(system.id(), permissionCode)
-                .filter(PermissionNode::isActive)
-                .map(item -> permissionAccessUseCase.hasPermission(
-                        userId, system.systemCode(), item.id()))
-                .orElse(false);
     }
 
     private List<String> externalRoles(Long userId) {

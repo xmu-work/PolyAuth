@@ -1,6 +1,6 @@
 package com.polyauth.api.admin.vo;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamRolePermission;
+import com.polyauth.service.port.role.RolePermissionData;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -21,7 +21,7 @@ public class RolePermissionVO {
     /**
      * 将角色权限实体转换为 VO。
      */
-    public static RolePermissionVO from(IamRolePermission binding) {
+    public static RolePermissionVO from(RolePermissionData binding) {
         RolePermissionVO vo = new RolePermissionVO();
         vo.setId(binding.getId());
         vo.setRoleId(binding.getRoleId());

@@ -1,6 +1,6 @@
 package com.polyauth.api.admin.vo;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamLog;
+import com.polyauth.service.port.log.LogData;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -30,7 +30,7 @@ public class LogVO {
     /**
      * 将日志实体转换为 VO。
      */
-    public static LogVO from(IamLog log) {
+    public static LogVO from(LogData log) {
         LogVO vo = new LogVO();
         vo.setLogId(log.getLogId());
         vo.setLogType(log.getLogType());

@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.List;
  * 审计查询端口的 JPA Specification 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaAuditQueryRepositoryAdapter implements AuditQueryRepository {
 
     private final AuditLogJpaRepository repository;

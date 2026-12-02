@@ -4,6 +4,7 @@ import com.polyauth.service.ddd.domain.model.RoleExclusion;
 import com.polyauth.service.ddd.domain.repository.RoleExclusionRepository;
 import com.polyauth.infrastructure.persistence.ddd.entity.RoleExclusionEntity;
 import com.polyauth.infrastructure.persistence.ddd.repository.RoleExclusionJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.Optional;
  * 角色互斥仓储端口的 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaRoleExclusionRepositoryAdapter
         implements RoleExclusionRepository {
 

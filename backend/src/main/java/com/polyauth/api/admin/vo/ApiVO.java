@@ -1,8 +1,6 @@
 package com.polyauth.api.admin.vo;
 
-import cn.edu.xmu.clonefactory.CopyFrom;
-import cn.edu.xmu.clonefactory.util.CloneFactory;
-import com.polyauth.infrastructure.persistence.structured.entity.IamApi;
+import com.polyauth.service.port.api.ApiData;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -11,7 +9,6 @@ import java.time.LocalDateTime;
  * 后端 API 目录响应视图。
  */
 @Data
-@CopyFrom(IamApi.class)
 public class ApiVO {
 
     private Long id;
@@ -27,10 +24,21 @@ public class ApiVO {
     private LocalDateTime updatedAt;
 
     /**
-     * 将 API 实体转换为 VO。
+     * 将端口 API 模型转换为 VO。
      */
-    public static ApiVO from(IamApi api) {
+    public static ApiVO from(ApiData api) {
         ApiVO vo = new ApiVO();
-        return CloneFactory.copy(vo, api);
+        vo.setId(api.getId());
+        vo.setSystemId(api.getSystemId());
+        vo.setPermissionId(api.getPermissionId());
+        vo.setApiCode(api.getApiCode());
+        vo.setApiName(api.getApiName());
+        vo.setApiPath(api.getApiPath());
+        vo.setHttpMethod(api.getHttpMethod());
+        vo.setStatus(api.getStatus());
+        vo.setIsDeleted(api.getIsDeleted());
+        vo.setCreatedAt(api.getCreatedAt());
+        vo.setUpdatedAt(api.getUpdatedAt());
+        return vo;
     }
 }

@@ -1,5 +1,6 @@
 package com.polyauth.infrastructure.persistence.structured.entity;
 
+import com.polyauth.service.port.log.LogData;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Data
 @Entity
 @Table(name = "iam_log")
-public class IamLog {
+public class IamLog implements LogData {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

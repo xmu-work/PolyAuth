@@ -1,5 +1,6 @@
 package com.polyauth.infrastructure.persistence.structured.entity;
 
+import com.polyauth.service.port.permission.PermissionData;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -14,7 +15,7 @@ import java.time.LocalDateTime;
 @Data
 @Entity
 @Table(name = "iam_permission")
-public class IamPermission {
+public class IamPermission implements PermissionData {
 
     public static final String STATUS_ACTIVE = "ACTIVE";
 

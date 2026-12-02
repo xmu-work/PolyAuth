@@ -1,7 +1,5 @@
 package com.polyauth.service.port.system;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamSystem;
-
 import java.util.List;
 
 /**
@@ -9,9 +7,9 @@ import java.util.List;
  */
 public interface SystemUseCase {
 
-    IamSystem registerSystem(String systemCode, String systemName, String description);
+    SystemData registerSystem(String systemCode, String systemName, String description);
 
-    List<IamSystem> listSystems();
+    List<? extends SystemData> listSystems();
 
-    IamSystem getSystem(Long systemId);
+    SystemData getSystem(Long systemId);
 }

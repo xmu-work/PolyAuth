@@ -8,6 +8,7 @@ import com.polyauth.service.ddd.domain.model.Organization;
 import com.polyauth.service.ddd.domain.model.OrganizationStatus;
 import com.polyauth.service.ddd.domain.model.OrganizationType;
 import com.polyauth.service.ddd.domain.repository.OrganizationRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ import java.util.Map;
  * 组织树应用用例，负责组织生命周期和节点移动编排。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional
 public class OrganizationUseCase {
 

@@ -4,6 +4,7 @@ import com.polyauth.service.ddd.domain.model.RoleGrant;
 import com.polyauth.service.ddd.domain.repository.RoleGrantRepository;
 import com.polyauth.infrastructure.persistence.ddd.mapper.RoleGrantMapper;
 import com.polyauth.infrastructure.persistence.ddd.repository.RoleGrantJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.Optional;
  * 用户角色授权领域端口的 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaRoleGrantRepositoryAdapter implements RoleGrantRepository {
 
     private final RoleGrantJpaRepository repository;

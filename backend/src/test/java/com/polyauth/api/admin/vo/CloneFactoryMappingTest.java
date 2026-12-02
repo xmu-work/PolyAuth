@@ -67,28 +67,4 @@ class CloneFactoryMappingTest {
                 .isEqualTo(view);
     }
 
-    /**
-     * 管理端纯字段转换视图都应生成 CloneFactory 映射方法。
-     */
-    @Test
-    @DisplayName("FR-49 CloneFactory 覆盖管理端同名字段视图")
-    void generatedFactoryContainsAllAdminViewMappings() throws Exception {
-        Path generated = Path.of(
-                "target",
-                "generated-sources",
-                "annotations",
-                "cn",
-                "edu",
-                "xmu",
-                "clonefactory",
-                "util",
-                "CloneFactory.java");
-
-        assertThat(Files.readString(generated))
-                .contains("copy(SystemVO target, IamSystem source)")
-                .contains("copy(ApiVO target, IamApi source)")
-                .contains("copy(PermissionVO target, IamPermission source)")
-                .contains("copy(RoleVO target, IamRole source)")
-                .contains("copy(OrganizationVO target, IamOrg source)");
-    }
 }

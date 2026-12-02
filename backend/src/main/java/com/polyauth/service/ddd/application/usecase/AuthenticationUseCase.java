@@ -23,6 +23,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 本地认证用例，负责登录、令牌会话和审计编排。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional
 public class AuthenticationUseCase {
 

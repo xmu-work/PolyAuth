@@ -4,6 +4,7 @@ import com.polyauth.service.ddd.domain.model.PermissionNode;
 import com.polyauth.service.ddd.domain.repository.PermissionAdministrationRepository;
 import com.polyauth.infrastructure.persistence.ddd.mapper.CatalogMapper;
 import com.polyauth.infrastructure.persistence.ddd.repository.PermissionJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -14,6 +15,7 @@ import java.util.Optional;
  * 权限节点管理仓储端口的 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaPermissionAdministrationRepositoryAdapter
         implements PermissionAdministrationRepository {
 

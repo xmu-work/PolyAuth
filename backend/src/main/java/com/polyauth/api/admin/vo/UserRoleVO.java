@@ -1,6 +1,6 @@
 package com.polyauth.api.admin.vo;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamUserRole;
+import com.polyauth.service.port.role.RoleGrantData;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -25,7 +25,7 @@ public class UserRoleVO {
     /**
      * 将用户角色授权实体转换为 VO。
      */
-    public static UserRoleVO from(IamUserRole grant) {
+    public static UserRoleVO from(RoleGrantData grant) {
         UserRoleVO vo = new UserRoleVO();
         vo.setId(grant.getId());
         vo.setUserId(grant.getUserId());

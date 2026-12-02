@@ -29,6 +29,7 @@ import com.polyauth.infrastructure.cache.BusinessLockExecutor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -73,6 +74,7 @@ public class RoleService implements RoleUseCase {
     private final DecisionService decisionService;
     private final LogService logService;
     private final BusinessLockExecutor lockExecutor;
+    private final TransactionTemplate transactionTemplate;
 
     @Transactional
     public IamRole createRole(String roleCode, String roleName, String roleType, String description) {
@@ -138,12 +140,14 @@ public class RoleService implements RoleUseCase {
 
     /**
      * 修改角色基础信息和多个父角色。
+     *
+     * <p>锁必须包住整个数据库事务：先提交再释放锁，避免后一个请求在提交前读到旧数据。
      */
-    @Transactional
     public IamRole updateRole(Long roleId, String roleName, String description, String status,
                               List<Long> parentIds, Long operatorId) {
         return lockExecutor.execute("role:update:" + roleId,
-                () -> updateRoleLocked(roleId, roleName, description, status, parentIds, operatorId));
+                () -> transactionTemplate.execute(statusHolder ->
+                        updateRoleLocked(roleId, roleName, description, status, parentIds, operatorId)));
     }
 
     /**
@@ -223,13 +227,17 @@ public class RoleService implements RoleUseCase {
 
     /**
      * 新建一对角色互斥关系。
+     *
+     * <p>互斥写同样先持有唯一键锁，再在锁内开启事务并提交。
      */
-    @Transactional
     public void bindRoleExclusion(Long roleId, Long excludedRoleId, Long operatorId) {
         long firstId = Math.min(roleId, excludedRoleId);
         long secondId = Math.max(roleId, excludedRoleId);
         lockExecutor.execute("role-exclusion:" + firstId + ":" + secondId,
-                () -> bindRoleExclusionLocked(roleId, excludedRoleId, operatorId));
+                () -> transactionTemplate.execute(statusHolder -> {
+                    bindRoleExclusionLocked(roleId, excludedRoleId, operatorId);
+                    return null;
+                }));
     }
 
     /**
@@ -301,12 +309,14 @@ public class RoleService implements RoleUseCase {
 
     /**
      * 为用户授予角色。一个用户在同一时刻可以拥有多个角色。
+     *
+     * <p>授予的唯一键锁在外层，事务在锁内执行，确保锁释放时数据已经提交。
      */
-    @Transactional
     public IamUserRole grantRole(Long userId, Long roleId, LocalDateTime expireTime,
                                  Long grantBy, String grantReason) {
         return lockExecutor.execute("role:grant:" + userId + ":" + roleId,
-                () -> grantRoleLocked(userId, roleId, expireTime, grantBy, grantReason));
+                () -> transactionTemplate.execute(statusHolder ->
+                        grantRoleLocked(userId, roleId, expireTime, grantBy, grantReason)));
     }
 
     /**
@@ -356,7 +366,9 @@ public class RoleService implements RoleUseCase {
         return saved;
     }
 
-    @Transactional
+    /**
+     * 批量授予角色。每个角色独立加锁并提交，避免外层事务把锁包在未提交事务内。
+     */
     public void grantRoles(Long userId, List<Long> roleIds, LocalDateTime expireTime,
                            Long grantBy, String grantReason) {
         for (Long roleId : roleIds) {

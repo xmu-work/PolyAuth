@@ -9,6 +9,7 @@ import com.polyauth.service.port.identity.IdentityDepartmentUserData;
 import com.polyauth.service.port.identity.IdentityPageSlice;
 import com.polyauth.service.port.identity.IdentityProfile;
 import com.polyauth.service.port.identity.IdentityUserData;
+import com.polyauth.service.port.identity.IdentityAccessPolicy;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -66,8 +67,6 @@ public class IdentityService implements IdentityUseCase {
     private static final String LOG_TYPE_ACTION = "ACTION";
     private static final int MAX_LOG_TARGET_LENGTH = 255;
     private static final ZoneId SHANGHAI_ZONE = ZoneId.of("Asia/Shanghai");
-    private static final Set<String> AUDIT_QUERY_PERMISSIONS = Set.of("AV", "MLG");
-    private static final Set<String> AUDIT_QUERY_ROLES = Set.of("admin", "teacher");
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {};
 
     private final IamUserRepository userRepository;
@@ -110,12 +109,13 @@ public class IdentityService implements IdentityUseCase {
     @Transactional(readOnly = true)
     public boolean hasPermissionCode(Long userId, String systemCode, String permissionCode) {
         requireActiveUser(userId);
-        return hasPermissionCodeForActiveUser(userId, systemCode, permissionCode);
+        return hasPermissionCode(requireSystem(systemCode), userId, permissionCode);
     }
 
-    private boolean hasPermissionCodeForActiveUser(
-            Long userId, String systemCode, String permissionCode) {
-        IamSystem system = requireSystem(systemCode);
+    /**
+     * 唯一的权限码判定实现：已加载系统时复用，避免调用方各自重复查询权限表。
+     */
+    private boolean hasPermissionCode(IamSystem system, Long userId, String permissionCode) {
         return permissionRepository.findBySystemIdAndPermissionCode(system.getId(), permissionCode)
                 .filter(permission -> permission.getIsDeleted() == 0)
                 .filter(permission -> IamPermission.STATUS_ACTIVE.equals(permission.getStatus()))
@@ -200,8 +200,10 @@ public class IdentityService implements IdentityUseCase {
     @Transactional(readOnly = true)
     public IdentityUserData lookupUser(Long operatorId, String systemCode, String identityUserId) {
         requireActiveUser(operatorId);
-        if (!hasPermissionCodeForActiveUser(operatorId, systemCode, "TEC")) {
-            throw new BusinessException(ErrorCode.NO_FUNCTION_PERM, "你没有添加教师的权限。");
+        IamSystem system = requireSystem(systemCode);
+        if (!hasPermissionCode(system, operatorId, IdentityAccessPolicy.TEACHER_PERMISSION_CODE)) {
+            throw new BusinessException(
+                    ErrorCode.NO_FUNCTION_PERM, IdentityAccessPolicy.TEACHER_LOOKUP_DENIED);
         }
         IamUser user = userRepository.findByUserNo(identityUserId)
                 .filter(item -> item.getIsDeleted() == 0)
@@ -300,25 +302,17 @@ public class IdentityService implements IdentityUseCase {
     }
 
     private void requireAuditQueryAccess(Long operatorId, IamSystem system) {
-        boolean hasAuditPermission = AUDIT_QUERY_PERMISSIONS.stream()
+        boolean hasAuditPermission = IdentityAccessPolicy.AUDIT_QUERY_PERMISSIONS.stream()
                 .anyMatch(code -> hasPermissionCode(system, operatorId, code));
         if (hasAuditPermission) {
             return;
         }
         boolean hasAllowedRole = externalRoles(operatorId).stream()
-                .anyMatch(AUDIT_QUERY_ROLES::contains);
+                .anyMatch(IdentityAccessPolicy.AUDIT_QUERY_ROLES::contains);
         if (!hasAllowedRole) {
-            throw new BusinessException(ErrorCode.NO_FUNCTION_PERM, "你没有查看课程日志的权限。");
+            throw new BusinessException(
+                    ErrorCode.NO_FUNCTION_PERM, IdentityAccessPolicy.AUDIT_QUERY_DENIED);
         }
-    }
-
-    private boolean hasPermissionCode(IamSystem system, Long userId, String permissionCode) {
-        return permissionRepository.findBySystemIdAndPermissionCode(system.getId(), permissionCode)
-                .filter(permission -> permission.getIsDeleted() == 0)
-                .filter(permission -> IamPermission.STATUS_ACTIVE.equals(permission.getStatus()))
-                .map(permission -> decisionService.hasPermission(
-                        userId, system.getSystemCode(), permission.getId()))
-                .orElse(false);
     }
 
     private List<String> externalRoles(Long userId) {

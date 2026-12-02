@@ -1,8 +1,6 @@
 package com.polyauth.api.admin.vo;
 
-import cn.edu.xmu.clonefactory.CopyFrom;
-import cn.edu.xmu.clonefactory.util.CloneFactory;
-import com.polyauth.infrastructure.persistence.structured.entity.IamPermission;
+import com.polyauth.service.port.permission.PermissionData;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -11,7 +9,6 @@ import java.time.LocalDateTime;
  * 前端菜单/按钮权限 API 响应视图。
  */
 @Data
-@CopyFrom(IamPermission.class)
 public class PermissionVO {
 
     private Long id;
@@ -29,10 +26,23 @@ public class PermissionVO {
     private LocalDateTime updatedAt;
 
     /**
-     * 将权限实体转换为 VO。
+     * 将端口权限模型转换为 VO。
      */
-    public static PermissionVO from(IamPermission permission) {
+    public static PermissionVO from(PermissionData permission) {
         PermissionVO vo = new PermissionVO();
-        return CloneFactory.copy(vo, permission);
+        vo.setId(permission.getId());
+        vo.setSystemId(permission.getSystemId());
+        vo.setParentId(permission.getParentId());
+        vo.setPermissionCode(permission.getPermissionCode());
+        vo.setPermissionName(permission.getPermissionName());
+        vo.setPermissionType(permission.getPermissionType());
+        vo.setRoutePath(permission.getRoutePath());
+        vo.setAction(permission.getAction());
+        vo.setSortNo(permission.getSortNo());
+        vo.setStatus(permission.getStatus());
+        vo.setIsDeleted(permission.getIsDeleted());
+        vo.setCreatedAt(permission.getCreatedAt());
+        vo.setUpdatedAt(permission.getUpdatedAt());
+        return vo;
     }
 }

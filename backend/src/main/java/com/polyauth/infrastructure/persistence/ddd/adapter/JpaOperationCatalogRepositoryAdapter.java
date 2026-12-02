@@ -6,6 +6,7 @@ import com.polyauth.infrastructure.persistence.ddd.entity.ApiEntity;
 import com.polyauth.infrastructure.persistence.ddd.entity.SystemEntity;
 import com.polyauth.infrastructure.persistence.ddd.repository.ApiJpaRepository;
 import com.polyauth.infrastructure.persistence.ddd.repository.SystemJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.Locale;
@@ -15,6 +16,7 @@ import java.util.Optional;
  * API 操作目录端口的 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaOperationCatalogRepositoryAdapter implements OperationCatalogRepository {
 
     private final SystemJpaRepository systemRepository;

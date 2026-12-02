@@ -1,6 +1,7 @@
 package com.polyauth.service.structured.account;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.account.AccountUseCase;
+import com.polyauth.service.port.account.UserAccountData;
 
 import com.polyauth.service.port.account.SensitiveUserView;
 import com.polyauth.service.port.account.UserView;
@@ -172,7 +173,7 @@ public class AccountService implements AccountUseCase {
     /**
      * 实体转安全视图：解密姓名、电话脱敏。
      */
-    public UserView toView(IamUser user) {
+    public UserView toView(UserAccountData user) {
         UserView view = new UserView();
         view.setId(user.getId());
         view.setUserNo(user.getUserNo());

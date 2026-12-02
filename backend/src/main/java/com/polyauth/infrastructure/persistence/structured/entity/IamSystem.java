@@ -1,5 +1,6 @@
 package com.polyauth.infrastructure.persistence.structured.entity;
 
+import com.polyauth.service.port.system.SystemData;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @Data
 @Entity
 @Table(name = "iam_system")
-public class IamSystem {
+public class IamSystem implements SystemData {
 
     public static final String STATUS_ACTIVE = "ACTIVE";
 

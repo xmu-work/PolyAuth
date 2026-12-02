@@ -15,6 +15,7 @@ import com.polyauth.service.ddd.domain.repository.RoleGrantRepository;
 import com.polyauth.service.ddd.domain.repository.TokenSessionRepository;
 import com.polyauth.service.ddd.domain.repository.UserAccountRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +30,7 @@ import java.util.Map;
  * 用户账号生命周期用例。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional
 public class AccountManagementUseCase {
 

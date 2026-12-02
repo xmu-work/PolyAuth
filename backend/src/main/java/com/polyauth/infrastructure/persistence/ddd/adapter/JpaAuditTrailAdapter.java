@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.polyauth.service.ddd.application.port.AuditTrail;
 import com.polyauth.infrastructure.persistence.ddd.entity.AuditLogEntity;
 import com.polyauth.infrastructure.persistence.ddd.repository.AuditLogJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +18,7 @@ import java.util.Map;
  * 统一审计端口的只追加 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaAuditTrailAdapter implements AuditTrail {
 
     private static final String TYPE_ACTION = "ACTION";

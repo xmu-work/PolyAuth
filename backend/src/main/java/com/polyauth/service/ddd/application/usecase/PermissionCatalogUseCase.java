@@ -8,6 +8,7 @@ import com.polyauth.service.ddd.domain.model.PermissionNode;
 import com.polyauth.service.ddd.domain.repository.ApiAdministrationRepository;
 import com.polyauth.service.ddd.domain.repository.PermissionAdministrationRepository;
 import com.polyauth.service.ddd.domain.repository.SystemRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +19,7 @@ import java.util.List;
  * 前端权限树管理和 API 映射用例。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional
 public class PermissionCatalogUseCase {
 

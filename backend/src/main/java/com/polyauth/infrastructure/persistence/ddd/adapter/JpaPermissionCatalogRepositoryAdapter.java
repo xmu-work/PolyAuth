@@ -7,6 +7,7 @@ import com.polyauth.infrastructure.persistence.ddd.entity.PermissionEntity;
 import com.polyauth.infrastructure.persistence.ddd.entity.SystemEntity;
 import com.polyauth.infrastructure.persistence.ddd.repository.PermissionJpaRepository;
 import com.polyauth.infrastructure.persistence.ddd.repository.SystemJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -20,6 +21,7 @@ import java.util.stream.Collectors;
  * 权限事实只读查询的 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaPermissionCatalogRepositoryAdapter implements PermissionCatalogRepository {
 
     private final PermissionJpaRepository permissionRepository;

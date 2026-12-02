@@ -1,5 +1,6 @@
 package com.polyauth.service.structured.log;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import com.polyauth.service.port.log.LogData;
 import com.polyauth.service.port.log.LogUseCase;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -128,11 +129,11 @@ public class LogService implements LogUseCase {
     /**
      * 将审计日志转换为防 CSV 公式注入的 CSV 文本。
      */
-    public String toCsv(List<IamLog> logs) {
+    public String toCsv(List<? extends LogData> logs) {
         StringBuilder csv = new StringBuilder();
         csv.append("logId,logType,operateTime,userId,username,action,success,target,ip,systemCode,")
                 .append("detail,beforeSnapshot,afterSnapshot,decisionId,requestId\r\n");
-        for (IamLog entry : logs) {
+        for (LogData entry : logs) {
             csv.append(escapeCsv(entry.getLogId()))
                     .append(',').append(escapeCsv(entry.getLogType()))
                     .append(',').append(escapeCsv(entry.getOperateTime()))

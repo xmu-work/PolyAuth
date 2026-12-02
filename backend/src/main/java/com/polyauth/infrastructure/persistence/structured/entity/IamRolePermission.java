@@ -1,5 +1,6 @@
 package com.polyauth.infrastructure.persistence.structured.entity;
 
+import com.polyauth.service.port.role.RolePermissionData;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -13,7 +14,7 @@ import java.time.LocalDateTime;
 @Data
 @Entity
 @Table(name = "iam_role_permission")
-public class IamRolePermission {
+public class IamRolePermission implements RolePermissionData {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

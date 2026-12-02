@@ -35,6 +35,7 @@ import java.util.Set;
 import java.util.HashSet;
 import java.util.UUID;
 import java.util.function.Function;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 角色管理用例编排，负责事务边界之外的领域调用顺序。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional
 public class RoleManagementUseCase {
 

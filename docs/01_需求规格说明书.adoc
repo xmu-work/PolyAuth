@@ -254,12 +254,14 @@ e. 课程要求：第一次检查用面向功能（结构化）方式实现 RBAC
 本系统严格区分**核心概念模型（E-R 图）**与**物理运行支撑/扩展表**（详细字段与约束见《ER 图实体说明》`05_ER图实体说明.adoc` 与《数据库设计说明书》`03_数据库设计.adoc`）：
 
 * *核心业务实体（共 6 个，呈现在核心 E-R 图中）*：
-** *RBAC 标准核心（3 个）*：用户（`iam_user`，员工统一账号、所属组织、敏感字段加密、账号状态）、角色（`iam_role`，纯功能角色 `role_type = 'FUNC'`，无写死的管理员标志，支持可选自关联 `parent_id` 实现 RBAC1 角色继承）、前端权限（`iam_permission`，菜单/按钮树 `MENU / BUTTON`，通过 `parent_id` 自关联构成层级）。
+** *RBAC 标准核心（3 个）*：用户（`iam_user`，员工统一账号、所属组织、敏感字段加密、账号状态）、角色（`iam_role`，纯功能角色 `role_type = 'FUNC'`，无写死的管理员标志，通过 `iam_role_parent` 边表支持一个角色继承多个父角色）、前端权限（`iam_permission`，菜单/按钮树 `MENU / BUTTON`，通过 `parent_id` 自关联构成层级）。
 ** *服务端安全边界（1 个）*：后端 API（`iam_api`，独立建模 HTTP 接口 `api_path + http_method` 与 `system_id + api_code`，通过 `permission_id` 与前端权限构成 `1:N` 映射，防绕过前端直调）。
 ** *必要业务扩展（2 个）*：多系统（`iam_system`，统一管控管理后台 `ADMIN` 与各接入业务系统，界定权限与 API 的系统归属）、分层组织部门（`iam_org`，因员工超 7000 人而扩展，通过 `parent_id` 自关联与 `ancestors` 路径表达四级树，支撑组织归属与部门管理范围判定）。
 * *多对多联系（E-R 图中以菱形联系表达，物理落地为带属性的关系表）*：
 ** `用户 M:N 角色`（分配，`iam_user_role`，承载有效期 `effective_time / expire_time`、授权人、授权原因、状态与乐观锁版本）。
 ** `角色 M:N 权限`（授权，`iam_role_permission`，承载操作权限取值 `allowed_action`）。
+
+所有角色内置 `DATA_VIEW`（数据查看）权限：拥有该权限的用户自动获得目标系统内全部 `action=VIEW` 的菜单与只读按钮；新建、修改、删除、授权等 `action=ALL` 权限不会授予。数据查看为内置权限，角色权限界面不展示且不允许取消。
 * *物理支撑与阶段扩展表（不画入核心 E-R 图）*：
 ** 运行支撑表：令牌表（`iam_token`，支持吊销）、统一日志表（`iam_log`，永久只追加，以 `log_type` 区分普通操作 `ACTION` 与带前后快照的权限变更 `PERMISSION_CHANGE`）。
 ** RBAC2/RBAC3 扩展约束表：角色互斥表（`iam_role_exclusion`，`CHECK (role_id < excluded_role_id)` 防止对称重复）。
@@ -341,7 +343,7 @@ image::ER图.png[ER 图,width=100%]
 
 | FR-12 | 高 | 系统应支持角色定义：角色编码、名称、功能角色类型（固定 `FUNC`）、描述、状态；不写死管理员标志字段，管理员能力完全来自角色所授权限。 | 已实现
 
-| FR-13 | 高 | 系统应支持 RBAC1 角色继承：子角色继承父角色的功能权限，可叠加扩展；禁止自继承与循环继承，父角色停用时自动截断该支路继承。 | 已实现（双后端均实现并覆盖单测与黑盒契约测试）
+| FR-13 | 高 | 系统应支持 RBAC1 多继承：子角色可继承一个或多个父角色的功能权限并叠加；禁止自继承与任意分支循环继承，父角色停用时自动截断该支路继承。 | 已实现（双实现均覆盖单测与黑盒契约测试）
 
 | FR-14 | 高 | 系统应支持角色互斥：互斥角色不能同时授予同一用户（如会计与出纳操作互斥），授予与配置互斥规则时均校验并拒绝冲突。 | 已实现
 
@@ -588,14 +590,14 @@ a| 3a. 用户已停用 / 封存 / 锁定：拒绝分配。
 | 用例名称：角色继承管理与权限解析（RBAC1）
 | 级别：用户目标
 | 参与者：管理员（E2）、鉴权服务
-| 描述：通过 `iam_role.parent_id` 建立角色继承层次，子角色自动继承启用状态父角色（及更上级祖先角色）的功能权限，同时防止自继承与循环继承。
+| 描述：通过 `iam_role_parent` 继承边建立角色多继承层次，子角色自动继承全部启用父角色（及更上级祖先角色）的功能权限，同时防止自继承与任意分支循环继承。
 | 触发事件：管理员创建/修改角色父级关系，或调整父角色授权/状态。
 | 主成功场景：
-a| 1. 管理员在创建或更新角色（`POST /roles`、`PUT /roles/{roleId}`）时指定有效的父角色 `parentId`。
-2. 系统遍历父角色祖先链，确认目标父角色存在、非自身且不会形成环路后保存继承关系，并使权限缓存失效。
+a| 1. 管理员在创建或更新角色（`POST /roles`、`PUT /roles/{roleId}`）时指定一个或多个有效父角色 `parentIds`。
+2. 系统沿全部父角色分支遍历祖先链，确认父角色存在、非自身且不会形成环路后保存继承边，并使权限缓存失效。
 3. 用户被分配子角色后，访问系统时鉴权服务展开其有效角色及全部启用祖先角色集合，合并计算目标系统下的有效前端权限。
 4. 管理员为父角色新增或撤销某项权限后，子角色对应的用户下一次请求即时生效，无需重新登录。
-| 信息：角色、父角色 `parentId`、角色状态、祖先链、目标系统有效权限集合
+| 信息：角色、父角色 `parentIds`、角色状态、祖先链、目标系统有效权限集合
 | 扩展场景：
 a| 2a. 将角色父级设为自身或设为自身的后代角色（如 A → B → A）：拒绝修改，返回继承成环冲突错误（`ROLE_INHERIT_CYCLE`）。
 3a. 继承链上某个中间父角色被停用（`DISABLED`）：解析时自动在停用节点处截断，不再向上继承该停用父角色及其祖先的权限。
@@ -668,7 +670,7 @@ a| 3a. 导出明文敏感信息需授权，导出动作本身记录日志。
 . 用户在前端发起业务请求，携带 Bearer JWT 令牌。
 . 服务端校验令牌签名、有效期以及 `iam_token` 未被吊销（失败返回 `401`）。
 . 按匹配路由模板 + HTTP 方法查 `iam_api`（或外部系统按 `operationId` 查询 `api_code`），若 API 未登记或未映射前端权限 `permission_id`，默认拒绝（`403`）。
-. 校验用户为正常状态 → 取有效用户—角色分配（`ACTIVE` 且在 `[effective_time, expire_time)` 有效期内）→ 过滤停用角色并沿 `parent_id` 展开 RBAC1 启用祖先角色链（遇停用父角色自动截断）→ 汇总角色所授前端权限（仅保留属于当前目标系统且启用状态的权限）→ 校验目标权限存在且 `allowed_action` 覆盖所需操作。
+. 校验用户为正常状态 → 取有效用户—角色分配（`ACTIVE` 且在 `[effective_time, expire_time)` 有效期内）→ 过滤停用角色并沿 `iam_role_parent` 全部继承边展开 RBAC1 启用祖先角色链（遇停用父角色自动截断该分支）→ 汇总角色所授前端权限（仅保留属于当前目标系统且启用状态的权限）→ 校验目标权限存在且 `allowed_action` 覆盖所需操作。
 . 校验通过则执行业务并返回；不通过返回 `403`，记录审计日志（含成功与否与 `X-Request-Id`）。
 . 全程不得仅依赖前端隐藏；管理员账号亦走完全相同的鉴权链，无任何角色名硬编码后门。
 
@@ -822,7 +824,7 @@ a| 3a. 导出明文敏感信息需授权，导出动作本身记录日志。
 |===
 | 验收用例 | 对应需求 | 结构化后端测试（`backend` 的 `service.structured`） | 面向对象后端测试（`backend` 的 `service.ddd`） | 契约 / 前端测试
 
-| UC-01、UC-03 | FR-19、FR-36、FR-37、NFR-03 | `ApiControllerTest`（未登记/未映射 API 默认 403、数据权限已下线）、`AuthInterceptorTest`、`ApiServiceTest`、`PermissionServiceTest` | `OopApiSmokeTest`（默认拒绝守卫）、`ApiParityContractTest`（50 端点一致与已下线端点校验）、`PermissionAccessUseCaseTest` | `DualBackendContractTest`、`web/.../menu-permission-guard.spec.ts`、`SidebarMenu.spec.ts`、`PermissionPage.spec.ts`
+| UC-01、UC-03 | FR-19、FR-36、FR-37、NFR-03 | `ApiControllerTest`（未登记/未映射 API 默认 403、数据权限已下线）、`AuthInterceptorTest`、`ApiServiceTest`、`PermissionServiceTest` | `OopApiSmokeTest`（默认拒绝守卫）、`ApiParityContractTest`（52 端点一致与已下线端点校验）、`PermissionAccessUseCaseTest` | `DualBackendContractTest`、`web/.../menu-permission-guard.spec.ts`、`SidebarMenu.spec.ts`、`PermissionPage.spec.ts`
 
 | UC-02 | FR-01、FR-02、FR-05、FR-32、FR-34 | `AccountServiceTest`（封存撤角色吊令牌、禁用态拒改）、`AuthServiceTest`（封存/停用拒登、同错提示、令牌吊销） | `AuthenticationUseCaseTest`（登录签发、同错提示、改密全吊销）、`OopApiSmokeTest`（改密吊销令牌） | `DualBackendContractTest`（未认证拒访、无令牌校验报错）、`web/.../auth.api.spec.ts`
 

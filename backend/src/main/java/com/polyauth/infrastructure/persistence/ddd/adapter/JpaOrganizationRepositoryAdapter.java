@@ -4,6 +4,7 @@ import com.polyauth.service.ddd.domain.model.Organization;
 import com.polyauth.service.ddd.domain.repository.OrganizationRepository;
 import com.polyauth.infrastructure.persistence.ddd.mapper.OrganizationMapper;
 import com.polyauth.infrastructure.persistence.ddd.repository.OrganizationJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.Optional;
  * 组织聚合仓储端口的 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaOrganizationRepositoryAdapter implements OrganizationRepository {
 
     private final OrganizationJpaRepository repository;

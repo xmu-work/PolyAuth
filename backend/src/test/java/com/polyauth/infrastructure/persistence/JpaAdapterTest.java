@@ -32,6 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 验证 OOP 领域端口与 JPA Adapter 的持久化映射。
  */
 @DataJpaTest(properties = {
+        "app.backend-strategy=ddd",
         "spring.jpa.hibernate.ddl-auto=create-drop",
         "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect"
 })

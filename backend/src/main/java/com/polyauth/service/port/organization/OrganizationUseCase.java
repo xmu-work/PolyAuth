@@ -1,7 +1,5 @@
 package com.polyauth.service.port.organization;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamOrg;
-
 import java.util.List;
 
 /**
@@ -9,17 +7,17 @@ import java.util.List;
  */
 public interface OrganizationUseCase {
 
-    IamOrg createOrg(String orgCode, String orgName, String orgType, Integer orgLevel,
-                     Long parentId, Integer sortNo);
+    OrganizationData createOrg(String orgCode, String orgName, String orgType, Integer orgLevel,
+                               Long parentId, Integer sortNo);
 
-    IamOrg updateOrg(Long orgId, String orgName, Integer sortNo, Long leaderUserId,
-                     String status, Long operatorId);
+    OrganizationData updateOrg(Long orgId, String orgName, Integer sortNo, Long leaderUserId,
+                               String status, Long operatorId);
 
-    List<IamOrg> getOrgTree(Long rootId);
+    List<? extends OrganizationData> getOrgTree(Long rootId);
 
-    IamOrg getOrg(Long orgId);
+    OrganizationData getOrg(Long orgId);
 
-    IamOrg moveOrg(Long orgId, Long newParentId);
+    OrganizationData moveOrg(Long orgId, Long newParentId);
 
-    List<IamOrg> getChildren(Long parentId);
+    List<? extends OrganizationData> getChildren(Long parentId);
 }

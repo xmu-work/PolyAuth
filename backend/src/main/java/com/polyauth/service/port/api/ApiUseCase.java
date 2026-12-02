@@ -1,7 +1,5 @@
 package com.polyauth.service.port.api;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamApi;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -10,12 +8,12 @@ import java.util.Optional;
  */
 public interface ApiUseCase {
 
-    IamApi registerApi(Long systemId, String apiCode, String apiName,
-                       String apiPath, String httpMethod);
+    ApiData registerApi(Long systemId, String apiCode, String apiName,
+                        String apiPath, String httpMethod);
 
-    List<IamApi> listApis(Long systemId);
+    List<? extends ApiData> listApis(Long systemId);
 
-    Optional<IamApi> findByRequest(String apiPath, String httpMethod);
+    Optional<? extends ApiData> findByRequest(String apiPath, String httpMethod);
 
-    IamApi getApi(Long apiId);
+    ApiData getApi(Long apiId);
 }

@@ -1,27 +1,29 @@
 package com.polyauth.service.port.account;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 /**
  * 用户账号用例契约：结构化与 DDD 两套实现共享。
+ *
+ * <p>返回值使用端口模型，不向调用方暴露持久化实体。
  */
 public interface AccountUseCase {
 
-    IamUser createUser(String userNo, String password, String realName, String phone, Long orgId, String post);
+    UserAccountData createUser(String userNo, String password, String realName, String phone,
+                               Long orgId, String post);
 
-    Page<IamUser> listUsers(Pageable pageable, Long orgId, String accountStatus);
+    Page<? extends UserAccountData> listUsers(Pageable pageable, Long orgId, String accountStatus);
 
-    IamUser getUser(Long userId);
+    UserAccountData getUser(Long userId);
 
-    IamUser changeStatus(Long userId, String targetStatus, String reason);
+    UserAccountData changeStatus(Long userId, String targetStatus, String reason);
 
-    IamUser changeStatus(Long userId, String targetStatus, String reason, Long operatorId);
+    UserAccountData changeStatus(Long userId, String targetStatus, String reason, Long operatorId);
 
-    IamUser transferUser(Long userId, Long orgId, String post, Long operatorId);
+    UserAccountData transferUser(Long userId, Long orgId, String post, Long operatorId);
 
-    UserView toView(IamUser user);
+    UserView toView(UserAccountData user);
 
     SensitiveUserView getSensitiveView(Long userId);
 }

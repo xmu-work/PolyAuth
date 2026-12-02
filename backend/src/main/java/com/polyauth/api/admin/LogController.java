@@ -4,7 +4,7 @@ import com.polyauth.service.port.log.LogUseCase;
 import com.polyauth.api.shared.PageResult;
 import com.polyauth.api.shared.Result;
 import com.polyauth.api.admin.vo.LogVO;
-import com.polyauth.infrastructure.persistence.structured.entity.IamLog;
+import com.polyauth.service.port.log.LogData;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
@@ -72,7 +72,7 @@ public class LogController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime endTime) {
-        Page<IamLog> result = logService.queryLogs(
+        Page<? extends LogData> result = logService.queryLogs(
                 PageRequest.of(Math.max(page, 1) - 1, size, Sort.by(Sort.Direction.DESC, "operateTime")),
                 userId, systemCode, logType, username, action, success, startTime, endTime);
         return Result.success(PageResult.of(result.getTotalElements(), page, size,
@@ -109,7 +109,7 @@ public class LogController {
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
             LocalDateTime endTime) {
-        List<IamLog> logs = logService.exportLogs(
+        List<? extends LogData> logs = logService.exportLogs(
                 userId, systemCode, logType, username, action, success, startTime, endTime);
         String filename = "audit-logs-"
                 + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")) + ".csv";

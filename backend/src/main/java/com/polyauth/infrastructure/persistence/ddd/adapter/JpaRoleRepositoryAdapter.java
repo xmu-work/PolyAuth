@@ -7,6 +7,7 @@ import com.polyauth.infrastructure.persistence.ddd.repository.RoleJpaRepository;
 import com.polyauth.infrastructure.persistence.ddd.repository.RoleParentJpaRepository;
 import com.polyauth.service.ddd.domain.model.Role;
 import com.polyauth.service.ddd.domain.repository.RoleRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import java.util.Optional;
  * 角色领域端口的关系数据库适配器，负责同步多继承边。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaRoleRepositoryAdapter implements RoleRepository {
 
     private final RoleJpaRepository repository;

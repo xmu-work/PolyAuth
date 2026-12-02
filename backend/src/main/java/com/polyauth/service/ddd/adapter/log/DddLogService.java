@@ -6,6 +6,7 @@ import com.polyauth.service.ddd.application.usecase.AuditQueryUseCase;
 import com.polyauth.service.ddd.domain.model.AuditEntry;
 import com.polyauth.service.ddd.domain.model.AuditQuery;
 import com.polyauth.service.ddd.domain.model.DomainPage;
+import com.polyauth.service.port.log.LogData;
 import com.polyauth.service.port.log.LogUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -67,7 +68,7 @@ public class DddLogService implements LogUseCase {
     }
 
     @Override
-    public String toCsv(List<IamLog> logs) {
+    public String toCsv(List<? extends LogData> logs) {
         return queryUseCase.csv(logs.stream().map(this::toDomain).toList());
     }
 
@@ -104,7 +105,7 @@ public class DddLogService implements LogUseCase {
         return log;
     }
 
-    private AuditEntry toDomain(IamLog log) {
+    private AuditEntry toDomain(LogData log) {
         return new AuditEntry(log.getLogId(), log.getLogType(), log.getUserId(),
                 log.getUsername(), log.getAction(), log.getOperateTime(),
                 log.getSuccess(), log.getTarget(), log.getIp(), log.getSystemCode(),

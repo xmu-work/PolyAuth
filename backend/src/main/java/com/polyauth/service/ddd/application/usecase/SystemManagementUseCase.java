@@ -4,6 +4,7 @@ import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
 import com.polyauth.service.ddd.application.exception.UseCaseException;
 import com.polyauth.service.ddd.domain.model.BusinessSystem;
 import com.polyauth.service.ddd.domain.repository.SystemRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +15,7 @@ import java.util.List;
  * 接入系统登记用例。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional
 public class SystemManagementUseCase {
 

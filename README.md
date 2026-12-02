@@ -7,7 +7,7 @@ PolyAuth 是面向多业务系统的统一身份与功能权限平台，集中�
 本项目实现课程要求的 RBAC3 核心能力，并提供两套可切换的 Service 实现。
 
 - `backend/src/main/java/com/polyauth/api`：共享 Controller、DTO/VO、异常映射、认证与过滤器。
-- `backend/src/main/java/com/polyauth/service/port`：两套实现共同遵守的用例接口与结果模型。
+- `backend/src/main/java/com/polyauth/service/port`：两套实现共同遵守的用例接口与只读结果模型（不暴露 JPA Entity）。
 - `backend/src/main/java/com/polyauth/service/structured`：结构化事务脚本实现。
 - `backend/src/main/java/com/polyauth/service/ddd`：DDD 应用服务与领域模型实现。
 - `api/openapi.yaml`：两套实现共用的唯一 API 契约源，`api/openapi.json` 为对应生成物。
@@ -132,6 +132,10 @@ infrastructure → 共享 JPA / 缓存 / 加密 / 外部适配
 ```
 
 `domain` 与 `application` 不引用 JPA Entity、Spring Data Repository、Redis 或 infrastructure。
+
+启动时只装载与策略匹配的一套 JPA 映射：`StructuredPersistenceConfiguration` 或
+`DddPersistenceConfiguration` 通过 `@EntityScan` + `@EnableJpaRepositories` 按
+`app.backend-strategy` 选择实体与 Repository，避免两套映射同时注册到同一个 SessionFactory。
 
 数据库核心模型为：
 
@@ -296,11 +300,13 @@ pnpm build
 
 ## 验证状态
 
-合并后的 `backend` 模块共 184 项测试通过，覆盖结构化 Service、DDD 用例与领域模型、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过。
+合并后的 `backend` 模块共 205 项测试，其中 19 个黑盒契约场景在未指定 `contract.baseUrl` 时跳过，其余覆盖结构化 Service、DDD 用例与领域模型、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过；`StructuredApiSmokeTest` 额外覆盖结构化策略从真实 HTTP 到 Controller、Service、JPA 与 H2 的全链路。
 
-前端 29 项 Vitest 测试通过，`pnpm typecheck`、`pnpm build` 和 `pnpm lint` 均通过。
+GitHub Actions（`.github/workflows/ci.yml`）在每次推送与 PR 时运行后端测试、前端测试/类型检查/构建，并使用真实 MySQL 8.4 与 Redis 依次启动 `structured`、`ddd` 两种策略执行 19 个共享黑盒契约场景。
 
-`backend/src/test/java/com/polyauth/contract` 共 16 个共享黑盒场景；未指定 `contract.baseUrl` 时会明确跳过，不伪造通过。要确认两种策略等价，必须分别以 `structured` 与 `ddd` 启动后端并执行契约脚本。
+前端 41 项 Vitest 测试通过，`pnpm typecheck`、`pnpm build` 和 `pnpm lint` 均通过。
+
+`backend/src/test/java/com/polyauth/contract` 共 19 个共享黑盒场景；未指定 `contract.baseUrl` 时会明确跳过，不伪造通过。要确认两种策略等价，必须分别以 `structured` 与 `ddd` 启动后端并执行契约脚本。
 
 两套实现共用同一份 `service.port`，结构化与 DDD 均覆盖 52 个功能权限端点。真实契约联调仍需在运行中的服务上执行，不能用自动跳过结果替代。
 

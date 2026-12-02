@@ -6,6 +6,7 @@ import com.polyauth.service.ddd.application.usecase.AccountManagementUseCase;
 import com.polyauth.service.ddd.domain.model.DomainPage;
 import com.polyauth.service.ddd.domain.model.UserAccount;
 import com.polyauth.service.port.account.AccountUseCase;
+import com.polyauth.service.port.account.UserAccountData;
 import com.polyauth.service.port.account.SensitiveUserView;
 import com.polyauth.service.port.account.UserView;
 import lombok.RequiredArgsConstructor;
@@ -62,7 +63,7 @@ public class DddAccountService implements AccountUseCase {
     }
 
     @Override
-    public UserView toView(IamUser user) {
+    public UserView toView(UserAccountData user) {
         UserView view = new UserView();
         view.setId(user.getId());
         view.setUserNo(user.getUserNo());

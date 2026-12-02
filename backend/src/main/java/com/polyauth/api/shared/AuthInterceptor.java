@@ -7,7 +7,7 @@ import com.polyauth.service.port.decision.DecisionUseCase;
 import com.polyauth.service.port.log.LogUseCase;
 import com.polyauth.service.common.enums.ErrorCode;
 import com.polyauth.service.common.exception.BusinessException;
-import com.polyauth.infrastructure.persistence.structured.entity.IamApi;
+import com.polyauth.service.port.api.ApiData;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -82,7 +82,7 @@ public class AuthInterceptor implements HandlerInterceptor {
             }
 
             String pattern = (String) request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
-            IamApi api = apiService.findByRequest(pattern, request.getMethod())
+            ApiData api = apiService.findByRequest(pattern, request.getMethod())
                     .orElseThrow(() -> new BusinessException(ErrorCode.NO_FUNCTION_PERM,
                             "接口未登记为 API，默认拒绝: " + request.getMethod() + " " + path));
             if (api.getPermissionId() == null

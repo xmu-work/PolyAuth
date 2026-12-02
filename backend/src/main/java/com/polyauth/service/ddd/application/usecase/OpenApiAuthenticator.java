@@ -7,6 +7,7 @@ import com.polyauth.service.ddd.application.port.ReplayGuard;
 import com.polyauth.service.ddd.domain.model.BusinessSystem;
 import com.polyauth.service.ddd.domain.repository.SystemRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -16,6 +17,7 @@ import java.security.MessageDigest;
  * 开放 API 接入方 HMAC 认证用例。
  */
 @Service("dddOpenApiAuthenticator")
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class OpenApiAuthenticator {
 
     private final SystemRepository systemRepository;

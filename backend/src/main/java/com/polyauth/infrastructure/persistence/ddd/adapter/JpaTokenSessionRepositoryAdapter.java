@@ -4,6 +4,7 @@ import com.polyauth.service.ddd.domain.model.TokenSession;
 import com.polyauth.service.ddd.domain.repository.TokenSessionRepository;
 import com.polyauth.infrastructure.persistence.ddd.mapper.TokenSessionMapper;
 import com.polyauth.infrastructure.persistence.ddd.repository.TokenJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -15,6 +16,7 @@ import java.util.Optional;
  * 令牌会话领域端口的 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaTokenSessionRepositoryAdapter implements TokenSessionRepository {
 
     private final TokenJpaRepository repository;

@@ -1,9 +1,5 @@
 package com.polyauth.service.port.role;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamRole;
-import com.polyauth.infrastructure.persistence.structured.entity.IamRolePermission;
-import com.polyauth.infrastructure.persistence.structured.entity.IamUserRole;
-
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -14,19 +10,19 @@ import java.util.Map;
  */
 public interface RoleUseCase {
 
-    IamRole createRole(String roleCode, String roleName, String roleType, String description);
+    RoleData createRole(String roleCode, String roleName, String roleType, String description);
 
-    IamRole createRole(String roleCode, String roleName, String roleType, String description,
-                       Long parentId);
+    RoleData createRole(String roleCode, String roleName, String roleType, String description,
+                        Long parentId);
 
-    IamRole createRole(String roleCode, String roleName, String roleType, String description,
-                       List<Long> parentIds);
+    RoleData createRole(String roleCode, String roleName, String roleType, String description,
+                        List<Long> parentIds);
 
-    IamRole updateRole(Long roleId, String roleName, String description, String status,
-                       Long parentId, Long operatorId);
+    RoleData updateRole(Long roleId, String roleName, String description, String status,
+                        Long parentId, Long operatorId);
 
-    IamRole updateRole(Long roleId, String roleName, String description, String status,
-                       List<Long> parentIds, Long operatorId);
+    RoleData updateRole(Long roleId, String roleName, String description, String status,
+                        List<Long> parentIds, Long operatorId);
 
     List<Long> getParentIds(Long roleId);
 
@@ -38,12 +34,12 @@ public interface RoleUseCase {
 
     List<Long> listRoleExclusions(Long roleId);
 
-    IamRole getRole(Long roleId);
+    RoleData getRole(Long roleId);
 
-    List<IamRole> listRoles();
+    List<? extends RoleData> listRoles();
 
-    IamUserRole grantRole(Long userId, Long roleId, LocalDateTime expireTime,
-                          Long grantBy, String grantReason);
+    RoleGrantData grantRole(Long userId, Long roleId, LocalDateTime expireTime,
+                            Long grantBy, String grantReason);
 
     void grantRoles(Long userId, List<Long> roleIds, LocalDateTime expireTime,
                     Long grantBy, String grantReason);
@@ -54,14 +50,14 @@ public interface RoleUseCase {
 
     void revokeAllRoles(Long userId, Long operatorId);
 
-    List<IamUserRole> getUserRoles(Long userId);
+    List<? extends RoleGrantData> getUserRoles(Long userId);
 
-    List<IamUserRole> getRoleUsers(Long roleId);
+    List<? extends RoleGrantData> getRoleUsers(Long roleId);
 
     void bindRolePermissions(Long roleId, List<Long> permissionIds,
                              String allowedAction, Long createdBy);
 
     void unbindRolePermissions(Long roleId, List<Long> permissionIds, Long operatorId);
 
-    List<IamRolePermission> getRolePermissions(Long roleId);
+    List<? extends RolePermissionData> getRolePermissions(Long roleId);
 }

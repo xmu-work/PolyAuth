@@ -1,8 +1,6 @@
 package com.polyauth.api.admin.vo;
 
-import cn.edu.xmu.clonefactory.CopyFrom;
-import cn.edu.xmu.clonefactory.util.CloneFactory;
-import com.polyauth.infrastructure.persistence.structured.entity.IamRole;
+import com.polyauth.service.port.role.RoleData;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -12,7 +10,6 @@ import java.util.List;
  * 角色 API 响应视图。
  */
 @Data
-@CopyFrom(IamRole.class)
 public class RoleVO {
 
     private Long id;
@@ -30,20 +27,31 @@ public class RoleVO {
     private Long updatedBy;
 
     /**
-     * 将角色实体转换为 VO。
+     * 将端口角色模型转换为 VO。
      */
-    public static RoleVO from(IamRole role) {
+    public static RoleVO from(RoleData role) {
         RoleVO vo = new RoleVO();
-        CloneFactory.copy(vo, role);
+        vo.setId(role.getId());
+        vo.setRoleCode(role.getRoleCode());
+        vo.setRoleName(role.getRoleName());
+        vo.setRoleType(role.getRoleType());
+        vo.setParentId(role.getParentId());
+        vo.setStatus(role.getStatus());
+        vo.setDescription(role.getDescription());
+        vo.setIsDeleted(role.getIsDeleted());
+        vo.setCreatedAt(role.getCreatedAt());
+        vo.setUpdatedAt(role.getUpdatedAt());
+        vo.setCreatedBy(role.getCreatedBy());
+        vo.setUpdatedBy(role.getUpdatedBy());
         vo.setParentIds(role.getParentId() == null
                 ? List.of() : List.of(role.getParentId()));
         return vo;
     }
 
     /**
-     * 将角色实体与多继承父角色转换为 VO。
+     * 将端口角色模型与多继承父角色转换为 VO。
      */
-    public static RoleVO from(IamRole role, List<Long> parentIds) {
+    public static RoleVO from(RoleData role, List<Long> parentIds) {
         RoleVO vo = from(role);
         vo.setParentIds(parentIds == null ? List.of() : List.copyOf(parentIds));
         return vo;

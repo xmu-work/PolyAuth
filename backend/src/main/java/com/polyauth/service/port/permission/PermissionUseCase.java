@@ -1,7 +1,6 @@
 package com.polyauth.service.port.permission;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamApi;
-import com.polyauth.infrastructure.persistence.structured.entity.IamPermission;
+import com.polyauth.service.port.api.ApiData;
 
 import java.util.List;
 
@@ -10,17 +9,17 @@ import java.util.List;
  */
 public interface PermissionUseCase {
 
-    IamPermission createPermission(Long systemId, Long parentId, String permissionCode,
-                                   String permissionName, String permissionType,
-                                   String routePath, String action, Integer sortNo);
+    PermissionData createPermission(Long systemId, Long parentId, String permissionCode,
+                                    String permissionName, String permissionType,
+                                    String routePath, String action, Integer sortNo);
 
-    IamPermission getPermission(Long permissionId);
+    PermissionData getPermission(Long permissionId);
 
-    List<IamPermission> listPermissions(Long systemId);
+    List<? extends PermissionData> listPermissions(Long systemId);
 
-    IamApi bindApi(Long permissionId, Long apiId);
+    ApiData bindApi(Long permissionId, Long apiId);
 
     void unbindApi(Long permissionId, Long apiId);
 
-    List<IamApi> getPermissionApis(Long permissionId);
+    List<? extends ApiData> getPermissionApis(Long permissionId);
 }

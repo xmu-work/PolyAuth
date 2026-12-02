@@ -5,6 +5,7 @@ import com.polyauth.service.ddd.application.exception.UseCaseException;
 import com.polyauth.service.ddd.domain.model.ApiEndpoint;
 import com.polyauth.service.ddd.domain.repository.ApiAdministrationRepository;
 import com.polyauth.service.ddd.domain.repository.SystemRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +17,7 @@ import java.util.Locale;
  * 后端 API 目录登记用例。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional
 public class ApiCatalogUseCase {
 

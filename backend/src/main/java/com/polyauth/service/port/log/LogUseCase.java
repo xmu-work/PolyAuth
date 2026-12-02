@@ -1,6 +1,5 @@
 package com.polyauth.service.port.log;
 
-import com.polyauth.infrastructure.persistence.structured.entity.IamLog;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -19,18 +18,20 @@ public interface LogUseCase {
                                 String target, Object before, Object after,
                                 String clientIp, String requestId);
 
-    Page<IamLog> queryLogs(Pageable pageable, Long userId, String systemCode, String logType,
-                           LocalDateTime startTime, LocalDateTime endTime);
+    Page<? extends LogData> queryLogs(Pageable pageable, Long userId, String systemCode,
+                                      String logType, LocalDateTime startTime,
+                                      LocalDateTime endTime);
 
-    Page<IamLog> queryLogs(Pageable pageable, Long userId, String systemCode, String logType,
-                           String username, String action, Integer success,
-                           LocalDateTime startTime, LocalDateTime endTime);
+    Page<? extends LogData> queryLogs(Pageable pageable, Long userId, String systemCode,
+                                      String logType, String username, String action,
+                                      Integer success, LocalDateTime startTime,
+                                      LocalDateTime endTime);
 
-    List<IamLog> exportLogs(Long userId, String systemCode, String logType,
-                            String username, String action, Integer success,
-                            LocalDateTime startTime, LocalDateTime endTime);
+    List<? extends LogData> exportLogs(Long userId, String systemCode, String logType,
+                                       String username, String action, Integer success,
+                                       LocalDateTime startTime, LocalDateTime endTime);
 
-    String toCsv(List<IamLog> logs);
+    String toCsv(List<? extends LogData> logs);
 
-    Page<IamLog> getUserHistory(Long userId, Pageable pageable);
+    Page<? extends LogData> getUserHistory(Long userId, Pageable pageable);
 }

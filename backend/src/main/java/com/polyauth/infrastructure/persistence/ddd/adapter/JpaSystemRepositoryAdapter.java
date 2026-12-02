@@ -4,6 +4,7 @@ import com.polyauth.service.ddd.domain.model.BusinessSystem;
 import com.polyauth.service.ddd.domain.repository.SystemRepository;
 import com.polyauth.infrastructure.persistence.ddd.mapper.CatalogMapper;
 import com.polyauth.infrastructure.persistence.ddd.repository.SystemJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import java.util.Optional;
  * 业务系统仓储端口的 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaSystemRepositoryAdapter implements SystemRepository {
 
     private final SystemJpaRepository repository;

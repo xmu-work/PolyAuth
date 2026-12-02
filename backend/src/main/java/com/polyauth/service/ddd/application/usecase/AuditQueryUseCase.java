@@ -6,6 +6,7 @@ import com.polyauth.service.ddd.domain.model.AuditEntry;
 import com.polyauth.service.ddd.domain.model.AuditQuery;
 import com.polyauth.service.ddd.domain.model.DomainPage;
 import com.polyauth.service.ddd.domain.repository.AuditQueryRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +19,7 @@ import java.util.Set;
  * 审计日志查询和 CSV 导出用例。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 @Transactional(readOnly = true)
 public class AuditQueryUseCase {
 

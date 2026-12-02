@@ -4,12 +4,14 @@ import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
 import com.polyauth.service.ddd.application.exception.UseCaseException;
 import com.polyauth.service.ddd.domain.repository.ApiPermissionLookup;
 import com.polyauth.service.ddd.domain.repository.OperationCatalogRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 /**
  * 管理端 API 默认拒绝判定用例。
  */
 @Service
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class OperationAccessUseCase {
 
     private static final String ADMIN_SYSTEM_CODE = "ADMIN";

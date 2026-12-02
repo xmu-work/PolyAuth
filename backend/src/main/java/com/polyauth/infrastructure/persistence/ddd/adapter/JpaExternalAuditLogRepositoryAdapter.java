@@ -10,6 +10,7 @@ import com.polyauth.infrastructure.persistence.ddd.repository.AuditLogJpaReposit
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -23,6 +24,7 @@ import java.util.Optional;
  * 复用只追加 {@code iam_log} 表的外部统一身份审计日志 JPA 适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRepository {
 
     private static final String LOG_TYPE_ACTION = "ACTION";

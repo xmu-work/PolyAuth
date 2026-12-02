@@ -6,6 +6,7 @@ import com.polyauth.service.ddd.domain.repository.UserAccountRepository;
 import com.polyauth.infrastructure.persistence.ddd.entity.UserAccountEntity;
 import com.polyauth.infrastructure.persistence.ddd.mapper.UserAccountMapper;
 import com.polyauth.infrastructure.persistence.ddd.repository.UserAccountJpaRepository;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -17,6 +18,7 @@ import java.util.Optional;
  * 用户账号领域端口的只读关系数据库适配器。
  */
 @Repository
+@ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
 public class JpaUserAccountRepositoryAdapter implements UserAccountRepository {
 
     private final UserAccountJpaRepository repository;
