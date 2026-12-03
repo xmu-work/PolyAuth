@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1720" viewBox="0 0 2300 1720" font-family="SimSun, 宋体, serif">
+<rect width="2300" height="1720" fill="#ffffff"/>
+<text x="1150.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">图 2-10  M07 鉴权决策核心类图</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">以 PermissionAccessUseCase 为中心；OperationAccessUseCase 负责 API 入口，纯函数领域服务负责规则计算。</text>
+<path d="M380.0,294.0 L850.0,620.0" fill="none" stroke="#415269" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<line x1="850.0" y1="620.0" x2="837.1" y2="617.6" stroke="#415269" stroke-width="1.5"/><line x1="850.0" y1="620.0" x2="843.2" y2="608.7" stroke="#415269" stroke-width="1.5"/>
+<path d="M850.0,620.0 L1150.0,315.0" fill="none" stroke="#415269" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<line x1="1150.0" y1="315.0" x2="1145.4" y2="327.3" stroke="#415269" stroke-width="1.5"/><line x1="1150.0" y1="315.0" x2="1137.7" y2="319.8" stroke="#415269" stroke-width="1.5"/>
+<path d="M1470.0,620.0 L1680.0,336.0" fill="none" stroke="#415269" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<line x1="1680.0" y1="336.0" x2="1677.2" y2="348.9" stroke="#415269" stroke-width="1.5"/><line x1="1680.0" y1="336.0" x2="1668.5" y2="342.4" stroke="#415269" stroke-width="1.5"/>
+<path d="M850.0,764.5 L620.0,703.5" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="620.0" y1="703.5" x2="633.0" y2="701.4" stroke="#415269" stroke-width="1.5"/><line x1="620.0" y1="703.5" x2="630.2" y2="711.8" stroke="#415269" stroke-width="1.5"/>
+<path d="M1470.0,764.5 L1680.0,703.5" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="1680.0" y1="703.5" x2="1670.0" y2="712.0" stroke="#415269" stroke-width="1.5"/><line x1="1680.0" y1="703.5" x2="1667.0" y2="701.7" stroke="#415269" stroke-width="1.5"/>
+<path d="M850.0,909.0 L1410.0,1210.0" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="1410.0" y1="1210.0" x2="1396.9" y2="1209.1" stroke="#415269" stroke-width="1.5"/><line x1="1410.0" y1="1210.0" x2="1402.0" y2="1199.6" stroke="#415269" stroke-width="1.5"/>
+<path d="M1160.0,909.0 L1940.0,1210.0" fill="none" stroke="#415269" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<line x1="1940.0" y1="1210.0" x2="1926.9" y2="1210.7" stroke="#415269" stroke-width="1.5"/><line x1="1940.0" y1="1210.0" x2="1930.7" y2="1200.6" stroke="#415269" stroke-width="1.5"/>
+<rect x="850.0" y="620.0" width="620.0" height="289.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#1f4e8c" stroke-width="2.0"/>
+<path d="M857.0,620.0 H1463.0 Q1470.0,620.0 1470.0,627.0 V684.0 H850.0 V627.0 Q850.0,620.0 857.0,620.0 Z" fill="#e8f1fc" stroke="none"/>
+<line x1="850.0" y1="684.0" x2="1470.0" y2="684.0" stroke="#1f4e8c" stroke-width="1.5"/>
+<line x1="850.0" y1="828.0" x2="1470.0" y2="828.0" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="1160.0" y="642.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«application service»</text>
+<text x="1160.0" y="666.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">PermissionAccessUseCase</text>
+<text x="862.0" y="703.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- userRepository: UserAccountRepository</text>
+<text x="862.0" y="724.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- roleGrantRepository: RoleGrantRepository</text>
+<text x="862.0" y="745.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- roleRepository: RoleRepository</text>
+<text x="862.0" y="766.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- rolePermissionRepository: RolePermissionRepository</text>
+<text x="862.0" y="787.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- permissionCatalogRepository: PermissionCatalogRepository</text>
+<text x="862.0" y="808.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- clock: Clock</text>
+<text x="862.0" y="847.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ permissions(Long, String): Set&lt;Long&gt;</text>
+<text x="862.0" y="868.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ hasPermission(Long, String, Long): boolean</text>
+<text x="862.0" y="889.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ roleCodes(Long): Set&lt;String&gt;</text>
+<rect x="100.0" y="110.0" width="560.0" height="184.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#6b5b95" stroke-width="2.0"/>
+<path d="M107.0,110.0 H653.0 Q660.0,110.0 660.0,117.0 V174.0 H100.0 V117.0 Q100.0,110.0 107.0,110.0 Z" fill="#f5f1fb" stroke="none"/>
+<line x1="100.0" y1="174.0" x2="660.0" y2="174.0" stroke="#6b5b95" stroke-width="1.5"/>
+<line x1="100.0" y1="234.0" x2="660.0" y2="234.0" stroke="#6b5b95" stroke-width="1.2"/>
+<text x="380.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«application service»</text>
+<text x="380.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">OperationAccessUseCase</text>
+<text x="112.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- operationCatalogRepository: OperationCatalogRepository</text>
+<text x="112.0" y="214.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- permissionAccessUseCase: PermissionAccessUseCase</text>
+<text x="112.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ requireRequest(Long, String, String): void</text>
+<text x="112.0" y="274.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ operationAllowed(Long, String, String): boolean</text>
+<rect x="890.0" y="110.0" width="520.0" height="205.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
+<path d="M897.0,110.0 H1403.0 Q1410.0,110.0 1410.0,117.0 V174.0 H890.0 V117.0 Q890.0,110.0 897.0,110.0 Z" fill="#fffaf0" stroke="none"/>
+<line x1="890.0" y1="174.0" x2="1410.0" y2="174.0" stroke="#a17a2c" stroke-width="1.5"/>
+<line x1="890.0" y1="276.0" x2="1410.0" y2="276.0" stroke="#a17a2c" stroke-width="1.2"/>
+<text x="1150.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«domain entity»</text>
+<text x="1150.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">UserAccount</text>
+<text x="902.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- id: Long</text>
+<text x="902.0" y="214.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- userNo: String</text>
+<text x="902.0" y="235.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- status: AccountStatus</text>
+<text x="902.0" y="256.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- deleted: boolean</text>
+<text x="902.0" y="295.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ canAuthenticate(): boolean</text>
+<rect x="1680.0" y="110.0" width="520.0" height="226.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
+<path d="M1687.0,110.0 H2193.0 Q2200.0,110.0 2200.0,117.0 V174.0 H1680.0 V117.0 Q1680.0,110.0 1687.0,110.0 Z" fill="#fffaf0" stroke="none"/>
+<line x1="1680.0" y1="174.0" x2="2200.0" y2="174.0" stroke="#a17a2c" stroke-width="1.5"/>
+<line x1="1680.0" y1="297.0" x2="2200.0" y2="297.0" stroke="#a17a2c" stroke-width="1.2"/>
+<text x="1940.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«domain entity»</text>
+<text x="1940.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">RoleGrant</text>
+<text x="1692.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- userId: Long</text>
+<text x="1692.0" y="214.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- roleId: Long</text>
+<text x="1692.0" y="235.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- effectiveTime: Instant</text>
+<text x="1692.0" y="256.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- expireTime: Instant</text>
+<text x="1692.0" y="277.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- status: RoleGrantStatus</text>
+<text x="1692.0" y="316.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ isEffective(Instant): boolean</text>
+<rect x="100.0" y="640.0" width="520.0" height="127.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
+<path d="M107.0,640.0 H613.0 Q620.0,640.0 620.0,647.0 V704.0 H100.0 V647.0 Q100.0,640.0 107.0,640.0 Z" fill="#eef7f1" stroke="none"/>
+<line x1="100.0" y1="704.0" x2="620.0" y2="704.0" stroke="#3d7a57" stroke-width="1.5"/>
+<line x1="100.0" y1="728.0" x2="620.0" y2="728.0" stroke="#3d7a57" stroke-width="1.2"/>
+<text x="360.0" y="662.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
+<text x="360.0" y="686.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">UserAccountRepository</text>
+<text x="112.0" y="747.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findById(Long): Optional&lt;UserAccount&gt;</text>
+<rect x="1680.0" y="640.0" width="520.0" height="127.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
+<path d="M1687.0,640.0 H2193.0 Q2200.0,640.0 2200.0,647.0 V704.0 H1680.0 V647.0 Q1680.0,640.0 1687.0,640.0 Z" fill="#eef7f1" stroke="none"/>
+<line x1="1680.0" y1="704.0" x2="2200.0" y2="704.0" stroke="#3d7a57" stroke-width="1.5"/>
+<line x1="1680.0" y1="728.0" x2="2200.0" y2="728.0" stroke="#3d7a57" stroke-width="1.2"/>
+<text x="1940.0" y="662.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
+<text x="1940.0" y="686.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">RoleGrantRepository</text>
+<text x="1692.0" y="747.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findByUserId(Long): List&lt;RoleGrant&gt;</text>
+<rect x="890.0" y="1210.0" width="520.0" height="148.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
+<path d="M897.0,1210.0 H1403.0 Q1410.0,1210.0 1410.0,1217.0 V1274.0 H890.0 V1217.0 Q890.0,1210.0 897.0,1210.0 Z" fill="#eef7f1" stroke="none"/>
+<line x1="890.0" y1="1274.0" x2="1410.0" y2="1274.0" stroke="#3d7a57" stroke-width="1.5"/>
+<line x1="890.0" y1="1298.0" x2="1410.0" y2="1298.0" stroke="#3d7a57" stroke-width="1.2"/>
+<text x="1150.0" y="1232.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
+<text x="1150.0" y="1256.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">PermissionCatalogRepository</text>
+<text x="902.0" y="1317.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findFacts(Collection&lt;Long&gt;): List&lt;PermissionFact&gt;</text>
+<text x="902.0" y="1338.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findViewFacts(String): List&lt;PermissionFact&gt;</text>
+<rect x="1680.0" y="1210.0" width="520.0" height="127.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
+<path d="M1687.0,1210.0 H2193.0 Q2200.0,1210.0 2200.0,1217.0 V1274.0 H1680.0 V1217.0 Q1680.0,1210.0 1687.0,1210.0 Z" fill="#fffaf0" stroke="none"/>
+<line x1="1680.0" y1="1274.0" x2="2200.0" y2="1274.0" stroke="#a17a2c" stroke-width="1.5"/>
+<line x1="1680.0" y1="1298.0" x2="2200.0" y2="1298.0" stroke="#a17a2c" stroke-width="1.2"/>
+<text x="1940.0" y="1232.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«MetaClass · domain service»</text>
+<text x="1940.0" y="1256.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">PermissionResolver</text>
+<text x="1692.0" y="1317.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ resolve(...): Set&lt;Long&gt;</text>
+<rect x="676.1" y="704.0" width="117.7" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="735.0" y="721.0" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">userRepository</text>
+<rect x="1498.2" y="704.0" width="153.6" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="1575.0" y="721.0" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">roleGrantRepository</text>
+<rect x="1024.6" y="1029.5" width="210.8" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="1130.0" y="1046.5" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">permissionCatalogRepository</text>
+<line x1="42.0" y1="1650.0" x2="2258.0" y2="1650.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1674.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">本图仅展示核心类；RoleRepository、RolePermissionRepository、RoleHierarchy、PermissionFact、OperationCatalogRepository 见类说明表。PermissionResolver 与 RoleHierarchy 为无状态静态领域服务。</text>
+</svg>

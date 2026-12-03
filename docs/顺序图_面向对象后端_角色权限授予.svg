@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3520" height="1760" viewBox="0 0 3520 1760" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="3520" height="1760" fill="#ffffff"/>
+<text x="1760.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">面向对象后端 · 角色前端权限授予</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">RoleController → DddRoleService → RoleManagementUseCase；角色、已有绑定和权限事实全部来自领域仓储端口。</text>
+<rect x="1390.0" y="820.0" width="970.0" height="160.0" rx="0.0" fill="#f7fbff" fill-opacity="0.72" stroke="#72839a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="1390.0" y="1180.0" width="1820.0" height="150.0" rx="0.0" fill="#f7fbff" fill-opacity="0.72" stroke="#72839a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="65.0" y="108.0" width="250.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="190.0" y1="170.0" x2="190.0" y2="1706.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="190.0" y="143.5" font-size="12.6" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">bindPanel: RolePermissionBindCard</text>
+<rect x="520.9" y="108.0" width="258.3" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="650.0" y1="170.0" x2="650.0" y2="1706.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="650.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">roleController: RoleController</text>
+<rect x="909.0" y="108.0" width="242.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1030.0" y1="170.0" x2="1030.0" y2="1706.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1030.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">roleService: DddRoleService</text>
+<rect x="1290.0" y="108.0" width="320.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1450.0" y1="170.0" x2="1450.0" y2="1706.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1450.0" y="143.2" font-size="11.5" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">roleManagementUseCase: RoleManagementUseCase</text>
+<rect x="1705.0" y="108.0" width="250.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1830.0" y1="170.0" x2="1830.0" y2="1706.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1830.0" y="144.0" font-size="13.9" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">roleRepository: RoleRepository</text>
+<rect x="2045.0" y="108.0" width="330.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2210.0" y1="170.0" x2="2210.0" y2="1706.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2210.0" y="143.0" font-size="11.1" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">rolePermissionRepository: RolePermissionRepository</text>
+<rect x="2425.0" y="108.0" width="350.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2600.0" y1="170.0" x2="2600.0" y2="1706.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2600.0" y="142.8" font-size="10.5" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">permissionCatalogRepository: PermissionCatalogRepository</text>
+<rect x="2893.3" y="108.0" width="193.3" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2990.0" y1="170.0" x2="2990.0" y2="1706.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2990.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">auditTrail: AuditTrail</text>
+<rect x="183.0" y="170.0" width="14.0" height="1450.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="643.0" y="170.0" width="14.0" height="1450.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1023.0" y="235.0" width="14.0" height="1355.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1443.0" y="300.0" width="14.0" height="1240.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1823.0" y="380.0" width="14.0" height="90.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2203.0" y="520.0" width="14.0" height="90.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2593.0" y="660.0" width="14.0" height="90.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2203.0" y="860.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2203.0" y="1060.0" width="14.0" height="90.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2983.0" y="1210.0" width="14.0" height="90.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<line x1="197.0" y1="170.0" x2="643.0" y2="170.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="643.0,170.0 634.0,173.8 634.0,166.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="343.2" y="130.0" width="153.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="420.0" y="143.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">01 bindPermissions(</text>
+<rect x="273.8" y="147.0" width="292.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="420.0" y="160.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">roleId, permissionIds, allowedAction)</text>
+<line x1="657.0" y1="235.0" x2="1023.0" y2="235.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1023.0,235.0 1014.0,238.8 1014.0,231.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="746.3" y="195.0" width="187.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="840.0" y="208.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">02 bindRolePermissions(</text>
+<rect x="710.7" y="212.0" width="258.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="840.0" y="225.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif"> roleId, ids, action, operatorId)</text>
+<line x1="1037.0" y1="300.0" x2="1443.0" y2="300.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1443.0,300.0 1434.0,303.8 1434.0,296.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1161.5" y="260.0" width="157.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1240.0" y="273.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">03 bindPermissions(</text>
+<rect x="1114.8" y="277.0" width="250.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1240.0" y="290.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">roleId, ids, action, operatorId)</text>
+<line x1="1457.0" y1="380.0" x2="1823.0" y2="380.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1823.0,380.0 1814.0,383.8 1814.0,376.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1560.1" y="357.0" width="159.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1640.0" y="370.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">04 findById(roleId)</text>
+<line x1="1823.0" y1="470.0" x2="1457.0" y2="470.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1457.0" y1="470.0" x2="1467.0" y2="465.5" stroke="#415269" stroke-width="1.5"/><line x1="1457.0" y1="470.0" x2="1467.0" y2="474.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1555.6" y="447.0" width="168.7" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1640.0" y="460.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Role(status=ACTIVE)</text>
+<line x1="1457.0" y1="520.0" x2="2203.0" y2="520.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2203.0,520.0 2194.0,523.8 2194.0,516.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1642.5" y="497.0" width="375.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1830.0" y="510.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">05 findByRoleId(roleId) → before permissionIds</text>
+<line x1="2203.0" y1="610.0" x2="1457.0" y2="610.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1457.0" y1="610.0" x2="1467.0" y2="605.5" stroke="#415269" stroke-width="1.5"/><line x1="1457.0" y1="610.0" x2="1467.0" y2="614.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1754.9" y="587.0" width="150.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1830.0" y="600.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">before: List&lt;Long&gt;</text>
+<line x1="1457.0" y1="660.0" x2="2593.0" y2="660.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2593.0,660.0 2584.0,663.8 2584.0,656.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1913.3" y="637.0" width="223.3" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2025.0" y="650.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">06 findFacts(permissionIds)</text>
+<line x1="2593.0" y1="750.0" x2="1457.0" y2="750.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1457.0" y1="750.0" x2="1467.0" y2="745.5" stroke="#415269" stroke-width="1.5"/><line x1="1457.0" y1="750.0" x2="1467.0" y2="754.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1941.1" y="727.0" width="167.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2025.0" y="740.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">List&lt;PermissionFact&gt;</text>
+<line x1="1457.0" y1="860.0" x2="2203.0" y2="860.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2203.0,860.0 2194.0,863.8 2194.0,856.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1636.7" y="837.0" width="386.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1830.0" y="850.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">07 bind(roleId, permissionId, action, operatorId)</text>
+<line x1="1457.0" y1="1060.0" x2="2203.0" y2="1060.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2203.0,1060.0 2194.0,1063.8 2194.0,1056.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1646.5" y="1037.0" width="367.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1830.0" y="1050.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">08 findByRoleId(roleId) → after permissionIds</text>
+<line x1="2203.0" y1="1150.0" x2="1457.0" y2="1150.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1457.0" y1="1150.0" x2="1467.0" y2="1145.5" stroke="#415269" stroke-width="1.5"/><line x1="1457.0" y1="1150.0" x2="1467.0" y2="1154.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1758.9" y="1127.0" width="142.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1830.0" y="1140.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">after: List&lt;Long&gt;</text>
+<line x1="1457.0" y1="1210.0" x2="2983.0" y2="1210.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2983.0,1210.0 2974.0,1213.8 2974.0,1206.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1985.7" y="1187.0" width="468.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2220.0" y="1200.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">09 recordPermissionChange(..., BIND_ROLE_PERMISSION, ...)</text>
+<line x1="1443.0" y1="1390.0" x2="1037.0" y2="1390.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1037.0" y1="1390.0" x2="1047.0" y2="1385.5" stroke="#415269" stroke-width="1.5"/><line x1="1037.0" y1="1390.0" x2="1047.0" y2="1394.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1221.4" y="1367.0" width="37.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1240.0" y="1380.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">void</text>
+<line x1="1023.0" y1="1450.0" x2="657.0" y2="1450.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="657.0" y1="1450.0" x2="667.0" y2="1445.5" stroke="#415269" stroke-width="1.5"/><line x1="657.0" y1="1450.0" x2="667.0" y2="1454.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="821.4" y="1427.0" width="37.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="840.0" y="1440.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">void</text>
+<line x1="643.0" y1="1510.0" x2="197.0" y2="1510.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="197.0" y1="1510.0" x2="207.0" y2="1505.5" stroke="#415269" stroke-width="1.5"/><line x1="197.0" y1="1510.0" x2="207.0" y2="1514.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="337.5" y="1487.0" width="165.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="420.0" y="1500.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">200 Result.success()</text>
+<path d="M2470.0,790.0 H2884.0 L2900.0,806.0 V869.0 H2470.0 Z" fill="#fffbe8" stroke="#b18b2f" stroke-width="1.4"/>
+<path d="M2884.0,790.0 V806.0 H2900.0" fill="none" stroke="#b18b2f" stroke-width="1.2"/>
+<text x="2481.0" y="810.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">逐项校验 fact 存在且 active：</text>
+<text x="2481.0" y="829.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">缺失 → RESOURCE_NOT_FOUND</text>
+<text x="2481.0" y="848.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">停用 → PARAM_INVALID</text>
+<path d="M1390.0,820.0 H1454.0 V844.0 H1405.0 L1390.0,854.0 Z" fill="#eef4fb" stroke="#72839a" stroke-width="1.4"/>
+<rect x="1456.0" y="821.0" width="268.8" height="23.0" rx="0.0" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0.0"/>
+<text x="1422.0" y="837.0" font-size="13.5" fill="#40546d" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">loop</text>
+<text x="1467.0" y="838.0" font-size="13.5" fill="#40546d" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">permissionIds.stream().distinct()</text>
+<path d="M1390.0,1180.0 H1454.0 V1204.0 H1405.0 L1390.0,1214.0 Z" fill="#eef4fb" stroke="#72839a" stroke-width="1.4"/>
+<rect x="1456.0" y="1181.0" width="136.2" height="23.0" rx="0.0" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0.0"/>
+<text x="1422.0" y="1197.0" font-size="13.5" fill="#40546d" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">opt</text>
+<text x="1467.0" y="1198.0" font-size="13.5" fill="#40546d" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">before != after</text>
+<line x1="42.0" y1="1690.0" x2="3478.0" y2="1690.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1714.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">先校验全部权限事实，再对去重后的 permissionId 逐项 bind；loop 内每轮绑定拥有独立执行条，审计仅在快照变化时写入。</text>
+</svg>

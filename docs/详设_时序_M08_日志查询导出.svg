@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2600" height="1440" viewBox="0 0 2600 1440" font-family="SimSun, 宋体, serif">
+<rect width="2600" height="1440" fill="#ffffff"/>
+<text x="1300.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">图 2-18  M08 审计日志查询与导出正常流（方法级）</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">前置条件：查询条件合法（logType ∈ {ACTION, PERMISSION_CHANGE}，success ∈ {0,1}，时间范围有效）。</text>
+<rect x="84.7" y="108.0" width="190.5" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="180.0" y1="170.0" x2="180.0" y2="1386.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">auditPage: AuditPage</text>
+<rect x="577.3" y="108.0" width="245.4" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="700.0" y1="170.0" x2="700.0" y2="1386.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="700.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">logController: LogController</text>
+<rect x="1078.0" y="108.0" width="284.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1220.0" y1="170.0" x2="1220.0" y2="1386.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1220.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">auditUseCase: AuditQueryUseCase</text>
+<rect x="1578.4" y="108.0" width="323.2" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1740.0" y1="170.0" x2="1740.0" y2="1386.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1740.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">auditRepository: AuditQueryRepository</text>
+<rect x="2090.0" y="108.0" width="180.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2180.0" y1="170.0" x2="2180.0" y2="1386.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">entry: AuditEntry</text>
+<rect x="173.0" y="170.0" width="14.0" height="1150.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="693.0" y="170.0" width="14.0" height="390.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1213.0" y="240.0" width="14.0" height="300.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="693.0" y="610.0" width="14.0" height="740.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1213.0" y="680.0" width="14.0" height="620.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1733.0" y="330.0" width="14.0" height="120.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1733.0" y="760.0" width="14.0" height="140.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<line x1="187.0" y1="170.0" x2="693.0" y2="170.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="693.0,170.0 684.0,173.8 684.0,166.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="318.5" y="147.0" width="242.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="440.0" y="160.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">01 page(query, page=1, size=20)</text>
+<line x1="707.0" y1="240.0" x2="1213.0" y2="240.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1213.0,240.0 1204.0,243.8 1204.0,236.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="855.8" y="217.0" width="208.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="960.0" y="230.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">02 page(AuditQuery, 1, 20)</text>
+<line x1="1227.0" y1="330.0" x2="1733.0" y2="330.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1733.0,330.0 1724.0,333.8 1724.0,326.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1324.7" y="307.0" width="310.7" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1480.0" y="320.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">03 findPage(normalized, page, pageSize)</text>
+<line x1="1733.0" y1="450.0" x2="1227.0" y2="450.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1227.0" y1="450.0" x2="1237.0" y2="445.5" stroke="#415269" stroke-width="1.5"/><line x1="1227.0" y1="450.0" x2="1237.0" y2="454.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1385.6" y="427.0" width="188.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1480.0" y="440.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">DomainPage&lt;AuditEntry&gt;</text>
+<line x1="1213.0" y1="530.0" x2="707.0" y2="530.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="707.0" y1="530.0" x2="717.0" y2="525.5" stroke="#415269" stroke-width="1.5"/><line x1="707.0" y1="530.0" x2="717.0" y2="534.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="865.6" y="507.0" width="188.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="960.0" y="520.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">DomainPage&lt;AuditEntry&gt;</text>
+<line x1="187.0" y1="610.0" x2="693.0" y2="610.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="693.0,610.0 684.0,613.8 684.0,606.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="371.0" y="587.0" width="137.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="440.0" y="600.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">04 export(query)</text>
+<line x1="707.0" y1="680.0" x2="1213.0" y2="680.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1213.0,680.0 1204.0,683.8 1204.0,676.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="871.0" y="657.0" width="178.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="960.0" y="670.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">05 export(AuditQuery)</text>
+<line x1="1227.0" y1="760.0" x2="1733.0" y2="760.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1733.0,760.0 1724.0,763.8 1724.0,756.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1335.2" y="737.0" width="289.7" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1480.0" y="750.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">06 findForExport(normalized, 100000)</text>
+<line x1="1733.0" y1="900.0" x2="1227.0" y2="900.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1227.0" y1="900.0" x2="1237.0" y2="895.5" stroke="#415269" stroke-width="1.5"/><line x1="1227.0" y1="900.0" x2="1237.0" y2="904.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1412.3" y="877.0" width="135.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1480.0" y="890.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">List&lt;AuditEntry&gt;</text>
+<line x1="1213.0" y1="1120.0" x2="707.0" y2="1120.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="707.0" y1="1120.0" x2="717.0" y2="1115.5" stroke="#415269" stroke-width="1.5"/><line x1="707.0" y1="1120.0" x2="717.0" y2="1124.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="916.4" y="1097.0" width="87.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="960.0" y="1110.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">String csv</text>
+<line x1="693.0" y1="1200.0" x2="187.0" y2="1200.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="187.0" y1="1200.0" x2="197.0" y2="1195.5" stroke="#415269" stroke-width="1.5"/><line x1="187.0" y1="1200.0" x2="197.0" y2="1204.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="299.8" y="1177.0" width="280.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="440.0" y="1190.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">200 text/csv（Content-Disposition）</text>
+<path d="M1240.0,950.0 H1544.0 L1560.0,966.0 V1010.0 H1240.0 Z" fill="#fffbe8" stroke="#b18b2f" stroke-width="1.4"/>
+<path d="M1544.0,950.0 V966.0 H1560.0" fill="none" stroke="#b18b2f" stroke-width="1.2"/>
+<text x="1251.0" y="970.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="SimSun, 宋体, serif">AuditQueryUseCase.csv(entries)</text>
+<text x="1251.0" y="989.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="SimSun, 宋体, serif">→ 防公式注入转义</text>
+<line x1="42.0" y1="1370.0" x2="2558.0" y2="1370.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1394.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">对应需求 FR-44～FR-47、NFR-09；异常路径见 2.7.5 文字说明。</text>
+</svg>

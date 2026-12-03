@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3280" height="1540" viewBox="0 0 3280 1540" font-family="SimSun, 宋体, serif">
+<rect width="3280" height="1540" fill="#ffffff"/>
+<text x="1640.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">图 2-22  M10 写请求幂等与锁控制正常流（方法级）</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">前置条件：POST/PUT/DELETE/PATCH 请求携带合法 Idempotency-Key；Redis 可用；请求示例 PUT /users/{id}/status。</text>
+<rect x="90.0" y="108.0" width="180.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="180.0" y1="170.0" x2="180.0" y2="1486.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">browser: 管理端页面</text>
+<rect x="601.5" y="108.0" width="317.1" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="760.0" y1="170.0" x2="760.0" y2="1486.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="760.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">idempotencyFilter: IdempotencyFilter</text>
+<rect x="1142.9" y="108.0" width="314.3" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1300.0" y1="170.0" x2="1300.0" y2="1486.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1300.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">idempotencyStore: IdempotencyStore</text>
+<rect x="1689.6" y="108.0" width="300.8" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1840.0" y1="170.0" x2="1840.0" y2="1486.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1840.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">redisStore: RedisIdempotencyStore</text>
+<rect x="2208.9" y="108.0" width="302.2" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2360.0" y1="170.0" x2="2360.0" y2="1486.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2360.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">redisTemplate: StringRedisTemplate</text>
+<rect x="2744.4" y="108.0" width="231.1" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2860.0" y1="170.0" x2="2860.0" y2="1486.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2860.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">controller: UserController</text>
+<rect x="173.0" y="170.0" width="14.0" height="1250.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="753.0" y="170.0" width="14.0" height="1250.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1293.0" y="240.0" width="14.0" height="840.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1833.0" y="310.0" width="14.0" height="690.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2353.0" y="380.0" width="14.0" height="220.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2853.0" y="800.0" width="14.0" height="230.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1293.0" y="1100.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<line x1="187.0" y1="170.0" x2="753.0" y2="170.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="753.0,170.0 744.0,173.8 744.0,166.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="325.2" y="147.0" width="289.7" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="470.0" y="160.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">01 doFilter(request, response, chain)</text>
+<line x1="767.0" y1="240.0" x2="1293.0" y2="240.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1293.0,240.0 1284.0,243.8 1284.0,236.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="902.1" y="217.0" width="255.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1030.0" y="230.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">02 acquire(key, fingerprint, ttl)</text>
+<line x1="1307.0" y1="310.0" x2="1833.0" y2="310.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1833.0,310.0 1824.0,313.8 1824.0,306.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1442.1" y="287.0" width="255.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1570.0" y="300.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">03 acquire(key, fingerprint, ttl)</text>
+<line x1="1847.0" y1="380.0" x2="2353.0" y2="380.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2353.0,380.0 2344.0,383.8 2344.0,376.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1952.8" y="357.0" width="294.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2100.0" y="370.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">04 setIfAbsent(key, fingerprint, ttl)</text>
+<line x1="2353.0" y1="600.0" x2="1847.0" y2="600.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1847.0" y1="600.0" x2="1857.0" y2="595.5" stroke="#415269" stroke-width="1.5"/><line x1="1847.0" y1="600.0" x2="1857.0" y2="604.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2057.9" y="577.0" width="84.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2100.0" y="590.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">ACQUIRED</text>
+<line x1="1833.0" y1="680.0" x2="1307.0" y2="680.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1307.0" y1="680.0" x2="1317.0" y2="675.5" stroke="#415269" stroke-width="1.5"/><line x1="1307.0" y1="680.0" x2="1317.0" y2="684.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1500.5" y="657.0" width="139.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1570.0" y="670.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Status.ACQUIRED</text>
+<line x1="1293.0" y1="740.0" x2="767.0" y2="740.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="767.0" y1="740.0" x2="777.0" y2="735.5" stroke="#415269" stroke-width="1.5"/><line x1="767.0" y1="740.0" x2="777.0" y2="744.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="960.5" y="717.0" width="139.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1030.0" y="730.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Status.ACQUIRED</text>
+<line x1="767.0" y1="800.0" x2="2853.0" y2="800.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2853.0,800.0 2844.0,803.8 2844.0,796.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1624.6" y="777.0" width="370.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1810.0" y="790.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">05 changeStatus(userId, targetStatus, reason)</text>
+<line x1="2853.0" y1="1030.0" x2="767.0" y2="1030.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="767.0" y1="1030.0" x2="777.0" y2="1025.5" stroke="#415269" stroke-width="1.5"/><line x1="767.0" y1="1030.0" x2="777.0" y2="1034.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1743.3" y="1007.0" width="133.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1810.0" y="1020.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">HTTP 200 Result</text>
+<line x1="767.0" y1="1100.0" x2="1293.0" y2="1100.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1293.0,1100.0 1284.0,1103.8 1284.0,1096.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="890.6" y="1077.0" width="278.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1030.0" y="1090.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">06 complete(key, status, body, ttl)</text>
+<line x1="1293.0" y1="1180.0" x2="767.0" y2="1180.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="767.0" y1="1180.0" x2="777.0" y2="1175.5" stroke="#415269" stroke-width="1.5"/><line x1="767.0" y1="1180.0" x2="777.0" y2="1184.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1011.4" y="1157.0" width="37.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1030.0" y="1170.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">void</text>
+<line x1="753.0" y1="1260.0" x2="187.0" y2="1260.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="187.0" y1="1260.0" x2="197.0" y2="1255.5" stroke="#415269" stroke-width="1.5"/><line x1="187.0" y1="1260.0" x2="197.0" y2="1264.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="363.4" y="1237.0" width="213.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="470.0" y="1250.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">200 Result + X-Request-Id</text>
+<line x1="42.0" y1="1470.0" x2="3238.0" y2="1470.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1494.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">Redis 侧以 SETNX + EX 实现；对应需求 FR-41、NFR-08；异常路径（key 冲突、Redis 不可用）见 2.9.5 文字说明。</text>
+</svg>

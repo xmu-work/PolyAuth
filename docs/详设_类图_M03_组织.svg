@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1720" viewBox="0 0 2300 1720" font-family="SimSun, 宋体, serif">
+<rect width="2300" height="1720" fill="#ffffff"/>
+<text x="1150.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">图 2-13  M03 组织机构核心类图</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">以 OrganizationUseCase 为中心；Organization 自身维护 ancestors 路径与移动规则。</text>
+<path d="M360.0,294.0 L850.0,620.0" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="850.0" y1="620.0" x2="837.0" y2="617.8" stroke="#415269" stroke-width="1.5"/><line x1="850.0" y1="620.0" x2="843.0" y2="608.9" stroke="#415269" stroke-width="1.5"/>
+<path d="M1160.0,620.0 L1150.0,420.0" fill="none" stroke="#415269" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<line x1="1150.0" y1="420.0" x2="1156.0" y2="431.7" stroke="#415269" stroke-width="1.5"/><line x1="1150.0" y1="420.0" x2="1145.2" y2="432.3" stroke="#415269" stroke-width="1.5"/>
+<path d="M1470.0,620.0 L1680.0,237.0" fill="none" stroke="#415269" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<line x1="1680.0" y1="237.0" x2="1679.0" y2="250.1" stroke="#415269" stroke-width="1.5"/><line x1="1680.0" y1="237.0" x2="1669.5" y2="244.9" stroke="#415269" stroke-width="1.5"/>
+<path d="M850.0,743.5 L620.0,735.0" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="620.0" y1="735.0" x2="632.2" y2="730.0" stroke="#415269" stroke-width="1.5"/><line x1="620.0" y1="735.0" x2="631.8" y2="740.8" stroke="#415269" stroke-width="1.5"/>
+<path d="M1470.0,743.5 L1680.0,753.0" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="1680.0" y1="753.0" x2="1667.8" y2="757.9" stroke="#415269" stroke-width="1.5"/><line x1="1680.0" y1="753.0" x2="1668.3" y2="747.1" stroke="#415269" stroke-width="1.5"/>
+<path d="M1160.0,867.0 L1100.0,1210.0" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="1100.0" y1="1210.0" x2="1096.7" y2="1197.2" stroke="#415269" stroke-width="1.5"/><line x1="1100.0" y1="1210.0" x2="1107.4" y2="1199.1" stroke="#415269" stroke-width="1.5"/>
+<rect x="850.0" y="620.0" width="620.0" height="247.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#1f4e8c" stroke-width="2.0"/>
+<path d="M857.0,620.0 H1463.0 Q1470.0,620.0 1470.0,627.0 V684.0 H850.0 V627.0 Q850.0,620.0 857.0,620.0 Z" fill="#e8f1fc" stroke="none"/>
+<line x1="850.0" y1="684.0" x2="1470.0" y2="684.0" stroke="#1f4e8c" stroke-width="1.5"/>
+<line x1="850.0" y1="744.0" x2="1470.0" y2="744.0" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="1160.0" y="642.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«application service»</text>
+<text x="1160.0" y="666.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">OrganizationUseCase</text>
+<text x="862.0" y="703.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- repository: OrganizationRepository</text>
+<text x="862.0" y="724.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- auditTrail: AuditTrail</text>
+<text x="862.0" y="763.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(...): Organization</text>
+<text x="862.0" y="784.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ update(...): Organization</text>
+<text x="862.0" y="805.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ tree(Long): List&lt;Organization&gt;</text>
+<text x="862.0" y="826.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ move(Long, Long, Long): Organization</text>
+<text x="862.0" y="847.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ children(Long): List&lt;Organization&gt;</text>
+<rect x="100.0" y="110.0" width="520.0" height="184.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#6b5b95" stroke-width="2.0"/>
+<path d="M107.0,110.0 H613.0 Q620.0,110.0 620.0,117.0 V174.0 H100.0 V117.0 Q100.0,110.0 107.0,110.0 Z" fill="#f5f1fb" stroke="none"/>
+<line x1="100.0" y1="174.0" x2="620.0" y2="174.0" stroke="#6b5b95" stroke-width="1.5"/>
+<line x1="100.0" y1="213.0" x2="620.0" y2="213.0" stroke="#6b5b95" stroke-width="1.2"/>
+<text x="360.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«controller»</text>
+<text x="360.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">OrganizationController</text>
+<text x="112.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- organizationService: OrganizationUseCase</text>
+<text x="112.0" y="232.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(...): Result&lt;OrganizationVO&gt;</text>
+<text x="112.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ move(Long, Long): Result&lt;OrganizationVO&gt;</text>
+<text x="112.0" y="274.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ tree(Long): Result&lt;List&lt;OrganizationVO&gt;&gt;</text>
+<rect x="890.0" y="110.0" width="520.0" height="310.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
+<path d="M897.0,110.0 H1403.0 Q1410.0,110.0 1410.0,117.0 V174.0 H890.0 V117.0 Q890.0,110.0 897.0,110.0 Z" fill="#fffaf0" stroke="none"/>
+<line x1="890.0" y1="174.0" x2="1410.0" y2="174.0" stroke="#a17a2c" stroke-width="1.5"/>
+<line x1="890.0" y1="318.0" x2="1410.0" y2="318.0" stroke="#a17a2c" stroke-width="1.2"/>
+<text x="1150.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«domain entity»</text>
+<text x="1150.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">Organization</text>
+<text x="902.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- id: Long</text>
+<text x="902.0" y="214.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- parentId: Long</text>
+<text x="902.0" y="235.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- ancestors: String</text>
+<text x="902.0" y="256.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- orgCode: String</text>
+<text x="902.0" y="277.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- orgType: OrganizationType</text>
+<text x="902.0" y="298.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- status: OrganizationStatus</text>
+<text x="902.0" y="337.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ reparent(Organization, Long, LocalDateTime): Organization</text>
+<text x="902.0" y="358.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ withAncestors(String, Long, LocalDateTime): Organization</text>
+<text x="902.0" y="379.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ contains(Long): boolean</text>
+<text x="902.0" y="400.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ selfPath(): String</text>
+<rect x="1680.0" y="110.0" width="520.0" height="127.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
+<path d="M1687.0,110.0 H2193.0 Q2200.0,110.0 2200.0,117.0 V174.0 H1680.0 V117.0 Q1680.0,110.0 1687.0,110.0 Z" fill="#eef7f1" stroke="none"/>
+<line x1="1680.0" y1="174.0" x2="2200.0" y2="174.0" stroke="#3d7a57" stroke-width="1.5"/>
+<line x1="1680.0" y1="198.0" x2="2200.0" y2="198.0" stroke="#3d7a57" stroke-width="1.2"/>
+<text x="1940.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
+<text x="1940.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">AuditTrail</text>
+<text x="1692.0" y="217.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordPermissionChange(...): void</text>
+<rect x="100.0" y="640.0" width="520.0" height="190.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
+<path d="M107.0,640.0 H613.0 Q620.0,640.0 620.0,647.0 V704.0 H100.0 V647.0 Q100.0,640.0 107.0,640.0 Z" fill="#eef7f1" stroke="none"/>
+<line x1="100.0" y1="704.0" x2="620.0" y2="704.0" stroke="#3d7a57" stroke-width="1.5"/>
+<line x1="100.0" y1="728.0" x2="620.0" y2="728.0" stroke="#3d7a57" stroke-width="1.2"/>
+<text x="360.0" y="662.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
+<text x="360.0" y="686.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">OrganizationRepository</text>
+<text x="112.0" y="747.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findById(Long): Optional&lt;Organization&gt;</text>
+<text x="112.0" y="768.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findByCode(String): Optional&lt;Organization&gt;</text>
+<text x="112.0" y="789.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findByAncestorsPrefix(String): List&lt;Organization&gt;</text>
+<text x="112.0" y="810.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ saveAll(List&lt;Organization&gt;): List&lt;Organization&gt;</text>
+<rect x="1680.0" y="640.0" width="420.0" height="226.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#52657a" stroke-width="2.0"/>
+<path d="M1687.0,640.0 H2093.0 Q2100.0,640.0 2100.0,647.0 V704.0 H1680.0 V647.0 Q1680.0,640.0 1687.0,640.0 Z" fill="#f1f5f9" stroke="none"/>
+<line x1="1680.0" y1="704.0" x2="2100.0" y2="704.0" stroke="#52657a" stroke-width="1.5"/>
+<line x1="1680.0" y1="806.0" x2="2100.0" y2="806.0" stroke="#52657a" stroke-width="1.2"/>
+<text x="1890.0" y="662.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«enumeration»</text>
+<text x="1890.0" y="686.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">OrganizationType</text>
+<text x="1692.0" y="723.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- HQ</text>
+<text x="1692.0" y="744.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- BRANCH</text>
+<text x="1692.0" y="765.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- DEPT</text>
+<text x="1692.0" y="786.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- PROJECT</text>
+<text x="1692.0" y="825.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ fromCode(String): OrganizationType</text>
+<text x="1692.0" y="846.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ level(): int</text>
+<rect x="890.0" y="1210.0" width="420.0" height="163.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#52657a" stroke-width="2.0"/>
+<path d="M897.0,1210.0 H1303.0 Q1310.0,1210.0 1310.0,1217.0 V1274.0 H890.0 V1217.0 Q890.0,1210.0 897.0,1210.0 Z" fill="#f1f5f9" stroke="none"/>
+<line x1="890.0" y1="1274.0" x2="1310.0" y2="1274.0" stroke="#52657a" stroke-width="1.5"/>
+<line x1="890.0" y1="1334.0" x2="1310.0" y2="1334.0" stroke="#52657a" stroke-width="1.2"/>
+<text x="1100.0" y="1232.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«enumeration»</text>
+<text x="1100.0" y="1256.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">OrganizationStatus</text>
+<text x="902.0" y="1293.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- ACTIVE</text>
+<text x="902.0" y="1314.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- DISABLED</text>
+<text x="902.0" y="1353.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ valueOf(String): OrganizationStatus</text>
+<rect x="708.0" y="502.0" width="64.0" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="740.0" y="519.0" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">«use»</text>
+<rect x="691.9" y="709.2" width="86.3" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="735.0" y="726.2" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">repository</text>
+<rect x="1543.0" y="718.2" width="64.0" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="1575.0" y="735.2" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">«uses»</text>
+<rect x="1098.0" y="1008.5" width="64.0" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="1130.0" y="1025.5" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">«uses»</text>
+<line x1="42.0" y1="1650.0" x2="2258.0" y2="1650.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1674.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">本图仅展示核心类；OrganizationVO、OrganizationDetailVO 为接口返回 DTO，不参与领域关系。</text>
+</svg>

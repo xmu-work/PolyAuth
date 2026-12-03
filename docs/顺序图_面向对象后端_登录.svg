@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="5100" height="2360" viewBox="0 0 5100 2360" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+<rect width="5100" height="2360" fill="#ffffff"/>
+<text x="2550.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">面向对象后端 · 登录成功与凭证失败</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">IdentityAuthController → DddAuthService → AuthenticationUseCase；账号、密码、令牌、时钟和审计全部通过应用端口调用。</text>
+<rect x="120.0" y="260.0" width="4900.0" height="1990.0" rx="0.0" fill="#f7fbff" fill-opacity="0.72" stroke="#72839a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="90.0" y="108.0" width="180.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="180.0" y1="170.0" x2="180.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">web: LoginPage</text>
+<rect x="420.0" y="108.0" width="280.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="560.0" y1="170.0" x2="560.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="560.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">controller: IdentityAuthController</text>
+<rect x="825.6" y="108.0" width="248.8" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="950.0" y1="170.0" x2="950.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="950.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">authService: DddAuthService</text>
+<rect x="1220.0" y="108.0" width="280.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1360.0" y1="170.0" x2="1360.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1360.0" y="142.8" font-size="10.5" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">authenticationUseCase: AuthenticationUseCase</text>
+<rect x="1660.0" y="108.0" width="280.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1800.0" y1="170.0" x2="1800.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1800.0" y="143.4" font-size="12.3" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">userRepository: UserAccountRepository</text>
+<rect x="2060.0" y="108.0" width="280.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2200.0" y1="170.0" x2="2200.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2200.0" y="143.8" font-size="13.5" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">passwordVerifier: PasswordVerifier</text>
+<rect x="2440.1" y="108.0" width="279.8" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2580.0" y1="170.0" x2="2580.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2580.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">tokenIssuer: AccessTokenIssuer</text>
+<rect x="2850.0" y="108.0" width="180.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2940.0" y1="170.0" x2="2940.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2940.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">clock: Clock</text>
+<rect x="3130.0" y="108.0" width="280.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="3270.0" y1="170.0" x2="3270.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="3270.0" y="143.4" font-size="12.3" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">tokenSecretHasher: TokenSecretHasher</text>
+<rect x="3499.7" y="108.0" width="240.6" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="3620.0" y1="170.0" x2="3620.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="3620.0" y="130.0" font-size="14.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">«MetaClass»</text>
+<text x="3620.0" y="154.0" font-size="14.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">: TokenSession</text>
+<rect x="3860.0" y="108.0" width="280.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="4000.0" y1="170.0" x2="4000.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="4000.0" y="143.2" font-size="11.8" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">tokenRepository: TokenSessionRepository</text>
+<rect x="4283.3" y="108.0" width="193.3" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="4380.0" y1="170.0" x2="4380.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="4380.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">auditTrail: AuditTrail</text>
+<rect x="4653.3" y="108.0" width="213.5" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="4760.0" y1="170.0" x2="4760.0" y2="2306.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="4760.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">nameCipher: NameCipher</text>
+<rect x="173.0" y="170.0" width="14.0" height="2050.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="553.0" y="170.0" width="14.0" height="2050.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="943.0" y="235.0" width="14.0" height="1945.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1353.0" y="300.0" width="14.0" height="1840.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1793.0" y="380.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2193.0" y="510.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2573.0" y="640.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2933.0" y="770.0" width="14.0" height="70.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="3263.0" y="890.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="3613.0" y="1020.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="3993.0" y="1150.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1793.0" y="1280.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="4753.0" y="1410.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="4373.0" y="1540.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1793.0" y="1860.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="4373.0" y="1990.0" width="14.0" height="80.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<line x1="187.0" y1="170.0" x2="553.0" y2="170.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="553.0,170.0 544.0,173.8 544.0,166.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="219.1" y="147.0" width="301.7" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="370.0" y="160.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">01 login(username, password, systems)</text>
+<line x1="567.0" y1="235.0" x2="943.0" y2="235.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="943.0,235.0 934.0,238.8 934.0,231.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="639.3" y="212.0" width="231.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="755.0" y="225.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">02 authService.login(request)</text>
+<line x1="957.0" y1="300.0" x2="1353.0" y2="300.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1353.0,300.0 1344.0,303.8 1344.0,296.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="996.3" y="277.0" width="317.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1155.0" y="290.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">03 authenticationUseCase.login(command)</text>
+<line x1="1367.0" y1="380.0" x2="1793.0" y2="380.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1793.0,380.0 1784.0,383.8 1784.0,376.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1472.4" y="357.0" width="215.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1580.0" y="370.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">04 findByUserNo(username)</text>
+<line x1="1793.0" y1="460.0" x2="1367.0" y2="460.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1367.0" y1="460.0" x2="1377.0" y2="455.5" stroke="#415269" stroke-width="1.5"/><line x1="1367.0" y1="460.0" x2="1377.0" y2="464.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1462.9" y="437.0" width="234.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1580.0" y="450.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Optional&lt;UserAccount&gt;(未删除)</text>
+<line x1="1367.0" y1="510.0" x2="2193.0" y2="510.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2193.0,510.0 2184.0,513.8 2184.0,506.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1641.3" y="487.0" width="277.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1780.0" y="500.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">05 verify(password, passwordHash)</text>
+<line x1="2193.0" y1="590.0" x2="1367.0" y2="590.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1367.0" y1="590.0" x2="1377.0" y2="585.5" stroke="#415269" stroke-width="1.5"/><line x1="1367.0" y1="590.0" x2="1377.0" y2="594.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1759.8" y="567.0" width="40.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1780.0" y="580.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">true</text>
+<line x1="1367.0" y1="640.0" x2="2573.0" y2="640.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2573.0,640.0 2564.0,643.8 2564.0,636.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1865.5" y="617.0" width="209.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1970.0" y="630.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">06 issue(userNo, systems)</text>
+<line x1="2573.0" y1="720.0" x2="1367.0" y2="720.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1367.0" y1="720.0" x2="1377.0" y2="715.5" stroke="#415269" stroke-width="1.5"/><line x1="1367.0" y1="720.0" x2="1377.0" y2="724.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1851.2" y="697.0" width="237.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1970.0" y="710.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">IssuedToken(value, expiresIn)</text>
+<line x1="1367.0" y1="770.0" x2="2933.0" y2="770.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2933.0,770.0 2924.0,773.8 2924.0,766.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2099.0" y="747.0" width="102.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2150.0" y="760.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">07 instant()</text>
+<line x1="2933.0" y1="840.0" x2="1367.0" y2="840.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1367.0" y1="840.0" x2="1377.0" y2="835.5" stroke="#415269" stroke-width="1.5"/><line x1="1367.0" y1="840.0" x2="1377.0" y2="844.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2099.0" y="817.0" width="102.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2150.0" y="830.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Instant now</text>
+<line x1="1367.0" y1="890.0" x2="3263.0" y2="890.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="3263.0,890.0 3254.0,893.8 3254.0,886.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2222.7" y="867.0" width="184.7" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2315.0" y="880.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">08 hash(issued.value())</text>
+<line x1="3263.0" y1="970.0" x2="1367.0" y2="970.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1367.0" y1="970.0" x2="1377.0" y2="965.5" stroke="#415269" stroke-width="1.5"/><line x1="1367.0" y1="970.0" x2="1377.0" y2="974.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2273.8" y="947.0" width="82.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2315.0" y="960.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">tokenHash</text>
+<line x1="1367.0" y1="1020.0" x2="3613.0" y2="1020.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="3613.0,1020.0 3604.0,1023.8 3604.0,1016.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2194.1" y="997.0" width="591.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2490.0" y="1010.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">09 TokenSession.issue(id, userId, systemCode, tokenHash, now, expireAt, ip)</text>
+<line x1="3613.0" y1="1100.0" x2="1367.0" y2="1100.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1367.0" y1="1100.0" x2="1377.0" y2="1095.5" stroke="#415269" stroke-width="1.5"/><line x1="1367.0" y1="1100.0" x2="1377.0" y2="1104.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2459.3" y="1077.0" width="61.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2490.0" y="1090.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">session</text>
+<line x1="1367.0" y1="1150.0" x2="3993.0" y2="1150.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="3993.0,1150.0 3984.0,1153.8 3984.0,1146.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2614.4" y="1127.0" width="131.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2680.0" y="1140.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">10 save(session)</text>
+<line x1="1367.0" y1="1280.0" x2="1793.0" y2="1280.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1793.0,1280.0 1784.0,1283.8 1784.0,1276.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1458.5" y="1257.0" width="242.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1580.0" y="1270.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">11 save(user.recordLogin(now))</text>
+<line x1="1367.0" y1="1410.0" x2="4753.0" y2="1410.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="4753.0,1410.0 4744.0,1413.8 4744.0,1406.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2951.4" y="1387.0" width="217.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="3060.0" y="1400.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">12 decrypt(user.nameEnc())</text>
+<line x1="4753.0" y1="1490.0" x2="1367.0" y2="1490.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1367.0" y1="1490.0" x2="1377.0" y2="1485.5" stroke="#415269" stroke-width="1.5"/><line x1="1367.0" y1="1490.0" x2="1377.0" y2="1494.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="3012.3" y="1467.0" width="95.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="3060.0" y="1480.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">displayName</text>
+<line x1="1367.0" y1="1540.0" x2="4373.0" y2="1540.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="4373.0,1540.0 4364.0,1543.8 4364.0,1536.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2730.1" y="1517.0" width="279.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2870.0" y="1530.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">13 recordLogin(..., LOGIN, true, ...)</text>
+<line x1="1353.0" y1="1690.0" x2="957.0" y2="1690.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="957.0" y1="1690.0" x2="967.0" y2="1685.5" stroke="#415269" stroke-width="1.5"/><line x1="957.0" y1="1690.0" x2="967.0" y2="1694.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1104.2" y="1650.0" width="101.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1155.0" y="1663.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">LoginResult(</text>
+<rect x="974.6" y="1667.0" width="360.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1155.0" y="1680.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif"> accessToken, expiresIn, displayName, status)</text>
+<line x1="943.0" y1="1740.0" x2="567.0" y2="1740.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="567.0" y1="1740.0" x2="577.0" y2="1735.5" stroke="#415269" stroke-width="1.5"/><line x1="567.0" y1="1740.0" x2="577.0" y2="1744.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="631.4" y="1717.0" width="247.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="755.0" y="1730.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">LoginResponse(accessToken, ...)</text>
+<line x1="553.0" y1="1790.0" x2="187.0" y2="1790.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="187.0" y1="1790.0" x2="197.0" y2="1785.5" stroke="#415269" stroke-width="1.5"/><line x1="187.0" y1="1790.0" x2="197.0" y2="1794.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="297.3" y="1767.0" width="145.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="370.0" y="1780.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">200 LoginResponse</text>
+<line x1="1367.0" y1="1860.0" x2="1793.0" y2="1860.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1793.0,1860.0 1784.0,1863.8 1784.0,1856.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1474.1" y="1837.0" width="211.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1580.0" y="1850.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">14 findByUserNo(username)</text>
+<line x1="1793.0" y1="1940.0" x2="1367.0" y2="1940.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1367.0" y1="1940.0" x2="1377.0" y2="1935.5" stroke="#415269" stroke-width="1.5"/><line x1="1367.0" y1="1940.0" x2="1377.0" y2="1944.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1466.5" y="1917.0" width="227.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1580.0" y="1930.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">Optional.empty() / 过滤后为空</text>
+<line x1="1367.0" y1="1990.0" x2="4373.0" y2="1990.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="4373.0,1990.0 4364.0,1993.8 4364.0,1986.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2639.5" y="1967.0" width="461.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2870.0" y="1980.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">15 recordLogin(null, username, systemCode, false, code, ...)</text>
+<line x1="1353.0" y1="2130.0" x2="957.0" y2="2130.0" stroke="#8e3f4f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="957.0" y1="2130.0" x2="967.0" y2="2125.5" stroke="#8e3f4f" stroke-width="1.5"/><line x1="957.0" y1="2130.0" x2="967.0" y2="2134.5" stroke="#8e3f4f" stroke-width="1.5"/>
+<rect x="985.1" y="2107.0" width="339.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1155.0" y="2120.0" font-size="14.0" fill="#8e3f4f" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">UseCaseException(UNAUTHENTICATED, 2001)</text>
+<line x1="943.0" y1="2165.0" x2="567.0" y2="2165.0" stroke="#8e3f4f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="567.0" y1="2165.0" x2="577.0" y2="2160.5" stroke="#8e3f4f" stroke-width="1.5"/><line x1="567.0" y1="2165.0" x2="577.0" y2="2169.5" stroke="#8e3f4f" stroke-width="1.5"/>
+<rect x="670.4" y="2142.0" width="169.3" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="755.0" y="2155.0" font-size="14.0" fill="#8e3f4f" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">UseCaseException(...)</text>
+<line x1="553.0" y1="2200.0" x2="187.0" y2="2200.0" stroke="#8e3f4f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="187.0" y1="2200.0" x2="197.0" y2="2195.5" stroke="#8e3f4f" stroke-width="1.5"/><line x1="187.0" y1="2200.0" x2="197.0" y2="2204.5" stroke="#8e3f4f" stroke-width="1.5"/>
+<rect x="302.4" y="2177.0" width="135.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="370.0" y="2190.0" font-size="14.0" fill="#8e3f4f" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">401 账号或密码错误</text>
+<line x1="120.0" y1="340.0" x2="5020.0" y2="340.0" stroke="#8a9aac" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="128.0" y="319.0" width="150.1" height="23.0" rx="0.0" fill="#ffffff" fill-opacity="0.95" stroke="none" stroke-width="0.0"/>
+<text x="137.0" y="335.0" font-size="13.0" fill="#4f647a" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">[账号存在且密码正确]</text>
+<line x1="120.0" y1="1835.0" x2="5020.0" y2="1835.0" stroke="#8a9aac" stroke-width="1.1" stroke-dasharray="5 4"/>
+<rect x="128.0" y="1814.0" width="254.1" height="23.0" rx="0.0" fill="#ffffff" fill-opacity="0.95" stroke="none" stroke-width="0.0"/>
+<text x="137.0" y="1830.0" font-size="13.0" fill="#4f647a" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">[账号不存在、密码错误或账号状态非法]</text>
+<path d="M1810.0,1975.0 H2174.0 L2190.0,1991.0 V2054.0 H1810.0 Z" fill="#fffbe8" stroke="#b18b2f" stroke-width="1.4"/>
+<path d="M2174.0,1975.0 V1991.0 H2190.0" fill="none" stroke="#b18b2f" stroke-width="1.2"/>
+<text x="1821.0" y="1995.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">账号不存在或密码校验失败：</text>
+<text x="1821.0" y="2014.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">orElseThrow(UNAUTHENTICATED / 2001)</text>
+<text x="1821.0" y="2033.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">账号被封存/停用：validateAccount 抛异常</text>
+<path d="M120.0,260.0 H184.0 V284.0 H135.0 L120.0,294.0 Z" fill="#eef4fb" stroke="#72839a" stroke-width="1.4"/>
+<rect x="186.0" y="261.0" width="76.0" height="23.0" rx="0.0" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0.0"/>
+<text x="152.0" y="277.0" font-size="13.5" fill="#40546d" text-anchor="middle" font-weight="bold" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">alt</text>
+<text x="197.0" y="278.0" font-size="13.5" fill="#40546d" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">登录校验</text>
+<line x1="42.0" y1="2290.0" x2="5058.0" y2="2290.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="2314.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">TokenSession 为静态工厂（MetaClass）。alt 区分成功与失败；失败分支在 catch 中写入失败审计后直接返回 401。</text>
+</svg>

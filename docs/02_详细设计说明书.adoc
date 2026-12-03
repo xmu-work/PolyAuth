@@ -1,1002 +1,2155 @@
 = 统一应用软件权限管理系统 详细设计说明书
 :doctype: book
+:author: 统一应用软件权限管理系统项目组
+:revdate: 2026-12-02
 :toc: left
+:toc-title: 目录
 :toclevels: 3
+:imagesdir: .
+:figure-caption!:
+:table-caption!:
+:docinfo: private
+:pdf-page-size: A4
+:pdf-layout: landscape
 
+.表 1-1 文档信息
 [cols="1,3"]
 |===
 | 项目 | 内容
 
 | 文档名称 | 统一应用软件权限管理系统 详细设计说明书
 
-| 项目全称 | 统一应用软件权限管理系统（RBAC 统一身份与权限平台）
+| 项目全称 | 统一应用软件权限管理系统（PolyAuth RBAC 统一身份与权限平台）
 
-| 文档版本 | V3.0
-
-| 修订说明 | V3.0（2026-11-22）：以当前双后端代码为事实源，更新模块、接口、数据表、角色继承/互斥、审计和错误处理描述。API 详细契约以《API 设计说明书》V4.0 和《RBAC 后端 API 使用手册》2.0 为准
+| 文档版本 | V4.0
 
 | 编制单位 | 信息中心 / 系统架构组
 
-| 上游依据 | 《需求规格说明书》V1.1、《数据库设计说明书》V1.2
+| 上游依据 | 《需求规格说明书》V1.1、《概要设计说明书》V1.0、《数据库设计说明书》V2.0、《API 设计说明书》V4.0
 
-| 配套文档 | 《API 设计说明书》（本文档的接口部分）、《数据库设计说明书》（数据部分）、《ER 图实体说明》
+| 设计基线 | `backend` 当前代码（`structured` 与 `ddd` 双实现共享 API、端口、表结构与错误码）
 
-| 适用阶段 | 详细设计（第一次检查：RBAC0，面向功能实现）
+| 适用阶段 | 详细设计（RBAC3，可编码状态）
 
 | 密级 | 内部
+|===
+
+== 版本变更记录
+
+[cols="1,2,2,5"]
+|===
+| 版本号 | 修改人 | 修改日期 | 修改内容简述
+
+| V1.0 | 架构组 | 2026-10-26 | 初稿完成：RBAC0 数据流分析、模块结构图与基本模块过程设计。
+
+| V2.0 | 架构组 | 2026-11-08 | 补充双后端分层、接口清单与 RBAC1 角色继承、互斥说明。
+
+| V3.0 | 架构组 | 2026-11-22 | 以双后端代码为事实源，更新模块、接口、数据表、审计与错误处理描述。
+
+| V4.0 | 霍俊燃 | 2026-12-02 | 按详细设计模板重构：新增版本页、团队分工、核心/非核心模块清单与判定理由；逐模块补齐类图、方法级时序图（核心模块正常流 + 异常流）、伪代码、模块内数据结构；新增完整表结构、字段字典、索引设计、接口详细定义、界面设计、异常与安全机制、非功能落实与追溯矩阵。
 |===
 
 == 1 引言
 
 === 1.1 编写目的
 
-本文档在《需求规格说明书》的基础上，用结构化（面向功能）设计方法给出系统的数据流分析、模块划分、模块结构图和 RBAC0 各模块的详细设计，作为编码、测试和后续两次迭代（RBAC1、RBAC3）的依据。
+本文档在《需求规格说明书》和《概要设计说明书》确定的模块边界内，回答“每个模块内部具体怎么做”。文档给出模块级类设计、方法级时序、关键算法、完整数据表结构、接口详细定义、界面与后台对应关系、异常与安全实现机制，以及需求—模块—类—接口—数据表的追溯关系，作为编码、测试与验收的直接依据。
 
-=== 1.2 范围与标注
+本文档不重复概要设计中的架构图、包图/组件图、模块划分、ATAM 评估与部署设计；需要时只引用其编号。
 
-文档同时描述两层内容：
+=== 1.2 背景与范围
 
-* *目标设计*：完整的统一权限平台（SSO、功能权限、审计、变更推送等），对应需求文档中的全部需求；
-* *当前实现*：结构化后端与 OOP 后端均覆盖认证、统一身份、账号、组织、角色治理、功能权限目录、审计和开放接口。第 6 章以结构化过程设计为主，OOP 对照见第 8、9 章。
+系统面向 10000 名员工与 18 套业务系统，提供统一身份认证、功能权限判定、角色继承与互斥、账号生命周期、组织树、审计日志和开放接口。当前代码同时保留两套等价实现：
 
-实现状态的标注与《需求规格说明书》1.4.2 相同：*已实现*、*部分实现*、*RBAC1 阶段*、*RBAC3 阶段*、*扩展*。
+* `service.structured`：结构化事务脚本实现，按“校验 → 处理 → 落库”组织；
+* `service.ddd`：面向对象实现，按“应用用例 → 领域对象/领域服务 → 仓储端口”组织。
 
-=== 1.3 设计方法
+两套实现共享 Controller、`service.port` 用例契约、数据库表、错误码与黑盒契约测试。为避免同一设计出现两套类模型，*本文档的类设计与方法级时序以 `service.ddd` 为设计模型*；结构化实现的同名 Service 作为等价实现列在模块概述的“实现对照”中。凡涉及事务、锁、缓存、加密等基础设施，两者共用同一实现。
 
-课程要求第一次检查用*面向功能*的方式实现 RBAC0，第二、三次检查再分别用面向功能和面向对象两种方式实现 RBAC1、RBAC3。本文档按课件《结构化软件设计》的路线进行：
+=== 1.5 团队分工
 
-. *需求 → 数据流图*：从用例和需求条目画出 0 级（系统边界）、1 级（主要加工）、2 级（加工分解）数据流图，检查父子图平衡和 DFD 规则（第 4 章）。
-. *数据流图 → 模块结构图*：对 2 级图做*事务分析*（P2 按请求类型分派）和*变换分析*（P3 输入→变换→输出），导出调用层次（第 5.3 节）。
-. *模块评价*：用课件的内聚、耦合分级审查模块边界（第 5.4 节）。
-. *模块详细设计*：对每个 RBAC0 模块给出接口、输入—处理—输出、异常与数据访问（第 6 章）。
-
-选择面向功能的理由与这种方法在本系统中暴露的问题，见第 8 章。
-
-=== 1.4 文档关系
-
-[cols="1,3"]
+.表 1-3 团队分工
+[cols="2,4,5"]
 |===
-| 文档 | 与本文档的关系
+| 成员 | 负责模块 / 章节 | 主要贡献
 
-| 01 需求规格说明书 | 上游依据。本文档引用的 FR / NFR / UC 编号均指该文档
+| 霍俊燃（组长） | M01 统一认证、M02 账号管理、M07 鉴权决策；第 1、6、7 章 | 总体设计、认证与决策类图/时序图、异常与安全机制、非功能落实、全文统稿
 
-| 03 数据库设计说明书 | 数据存储 D1～D7 对应的表结构、索引、建表脚本
+| 郑宗豪 | M04 角色与授权、M08 审计日志；第 4 章 | 角色继承/互斥/授权时序图、审计表结构与接口定义、接口清单维护
 
-| 04 API 设计说明书 | 本文档第 6 章各模块对外接口的 HTTP 形式（路径、参数、响应、错误码）
+| Felix | M03 组织机构、M05 权限目录、M10 缓存与并发；第 3、5 章 | 组织与权限目录类图、数据库表结构与字段字典、前端界面与接口对应
 
-| 05 ER 图实体说明 | 实体与业务板块的对照
+| jwh | M09 安全与加解密、M11 接口适配与前端；附录 | 加密组件类图、请求管线时序图、图表生成脚本、追溯矩阵与附录 SQL 核对
 |===
 
-== 2 设计目标与设计原则
+[.table-note]
+说明：姓名取自仓库 git 贡献者（`git log --format=%an`）；具体模块认领、学号与贡献比例请组长在提交前按实际情况确认，分工内容可按实际调整。
 
-=== 2.1 设计目标
+=== 1.6 设计概述
 
-[cols="3,2,2"]
+==== 1.6.1 模块清单与核心/非核心判定
+
+模块编号沿用《概要设计说明书》表 3-1 的 M01～M12，不重新编号。核心模块判定标准（满足任一即核心）：承载关键业务规则/状态流转；承载 ATAM 中重要性 H、难度 H 的场景；涉及数据一致性、事务边界或安全敏感操作。
+
+.表 1-4 模块清单与核心/非核心判定
+[cols="1,3,1,5,2,1"]
 |===
-| 目标 | 对应需求 | 当前状态
+| 编号 | 模块名称 | 类型 | 判定理由 | 对应需求 | 概设章节
 
-| 统一身份与统一鉴权：一套平台承载 10000 名员工的统一账号，向 18 套业务系统提供认证与统一授权 | FR-01、FR-31～FR-35、NFR-06 | 课程系统所需 8 个统一身份接口已实现；浏览器 SSO 跳转为扩展
-
-| 功能权限可判定、前后端同源：系统→模块→功能点→操作四级结构，前端权限查询与后端鉴权使用同一判定逻辑 | FR-17～FR-19、FR-36～FR-39 | 已实现
-
-| 变更即时生效：权限变更后无需重新登录 | FR-40、FR-43 | 部分实现（后端实时判定；推送为扩展）
-
-| 审计永久可追溯：日志只追加、永久保存 | FR-44～FR-47、NFR-09 | 已实现（归档为扩展）
-
-| 敏感信息保护：姓名、电话加密存储、展示脱敏 | FR-48～FR-50、NFR-01 | 部分实现
-
-| 可扩展接入：第 19 套系统只需登记与配置 | FR-35、NFR-13 | 已实现
-|===
-
-=== 2.2 设计原则
-
-[cols="1,3"]
-|===
-| 原则 | 在本系统中的落地
-
-| 按功能分解（结构化） | 模块按"系统要做什么"划分：认证、账号、角色、功能权限、授权、鉴权……；每个模块的处理写成"校验 → 处理 → 落库"的线性过程，实体类只承载数据
-
-| 分级实现 RBAC | RBAC0：用户—角色—权限三层绑定（本次实现）；RBAC1 增加角色继承（FR-13）；RBAC2 增加角色互斥等约束（FR-14）；RBAC3 = RBAC1 + RBAC2。角色继承与互斥不属于 RBAC0
-
-| 高内聚低耦合 | 一个 Service 只负责一类业务数据；Service 之间只传简单数据（用户 ID、角色 ID），不传控制标志；横切能力（加密、异常、响应包）集中在独立组件
-
-| 最小权限 / 默认拒绝 | 新用户无角色即无任何功能点（NFR-02）；管理端 API 登记为功能点后，未授权一律 403
-
-| 后端独立鉴权 | 每个请求在拦截器中认证并鉴权，不依赖前端隐藏（FR-37）
-
-| 前后端同源 | 前端权限查询接口与后端鉴权调用同一个 `DecisionService`（FR-38）
-
-| 账号与数据不物理删除 | 封存、回收都改状态，保留历史（FR-05）
+| M01 | 统一认证 | 核心 | 承载令牌签发/校验/吊销的状态与安全边界；对应 ATAM S2（安全，H/H）、S4（即时生效，H/M），涉及认证敏感操作 | FR-31～FR-34、NFR-04 | 3.2
+| M02 | 账号管理 | 核心 | 账号状态机（NORMAL/DISABLED/SEALED/LOCKED）与离职封存级联吊销令牌、回收角色，涉及事务一致性；对应 ATAM S7 | FR-01～FR-07、FR-48～FR-49 | 3.2
+| M04 | 角色与授权 | 核心 | 角色继承、互斥、授权有效期、防越权授予等关键业务规则；写操作涉及事务、分布式锁与变更快照；对应 ATAM S4 | FR-12～FR-16、FR-20、FR-27～FR-29、FR-41～FR-42 | 3.2
+| M07 | 鉴权决策 | 核心 | 系统最核心的判定规则（默认拒绝、角色继承展开、操作覆盖）；对应 ATAM S1（性能，H/M）、S2（安全，H/H）、S3（可用性，H/H） | FR-33、FR-37～FR-39、NFR-03、NFR-07 | 3.2
+| M03 | 组织机构 | 非核心 | 组织树为主数据维护，规则以层级校验与路径刷新为主，无独立状态机；为账号归属与审计快照提供支撑 | FR-08～FR-09 | 3.2
+| M05 | 权限目录 | 非核心 | 系统、菜单/按钮、API 的登记与映射属于配置型功能，业务规则相对稳定 | FR-17～FR-19、FR-35、NFR-13 | 3.2
+| M08 | 审计日志 | 非核心 | 横切支撑能力，无独立业务状态机；虽承载 ATAM S5（可审计性，H/H），但实现以只追加写入、查询与导出为主，按辅助模块展开，安全约束在第 6 章强化 | FR-42、FR-44～FR-47、NFR-09 | 3.2
+| M09 | 安全与加解密 | 非核心 | 被认证、账号、日志多处复用的工具型组件；不持有业务状态 | FR-48～FR-49、NFR-01 | 3.2
+| M10 | 缓存与并发控制 | 非核心 | 基础设施能力（版本缓存、分布式锁、幂等、防重放），服务于 M04/M07 | FR-40～FR-41、NFR-08 | 3.2
+| M11 | 接口适配与前端 | 非核心 | HTTP 适配、请求追踪、统一响应与 Vue 管理后台，属于边界层 | FR-36、FR-39、NFR-12 | 3.2
+| M06 | 数据权限 | 核心 | 数据范围字典、角色-数据范围授权、有效范围合并与资源级联合判定；涉及数据一致性、安全敏感操作，并参与 ATAM S1/S2 判定链 | FR-22～FR-26、NFR-03 | 3.2
+| M12 | 部署与运维 | 不适用 | 部署设计属概要设计范围，按阶段边界不重复；见 2.12 说明 | NFR-11、NFR-13 | 3.2
 |===
 
-== 3 总体结构
+核心模块共 5 个（M01、M02、M04、M06、M07），满足“不少于 3 个”的要求。M08 虽对应 ATAM S5，但按模板“日志属于辅助性功能”的分类口径列为非核心，并在 2.7 节给出类图、正常流时序图、异常文字说明与只追加安全机制，不影响审计要求的落实。
 
-=== 3.1 实际分层结构（单应用、双 Service 实现）
+*篇幅说明*：A4 横向导出约 70 页；正文（第 1～7 章，不含附录）约 50 页，处于 30～50 页建议区间；附录约 10 页（含完整 DDL）。为压缩正文，已删除重复的模块类清单表、非核心数据结构表、第二/第三段伪代码及部分重复接口详表，保留每模块类图、时序图、类说明与关键算法；完整表结构与 SQL 仍在第 3 章与附录 C。
 
-后端是一个 Spring Boot 模块，通过 `app.backend-strategy=structured|ddd` 选择 Service 实现：
+==== 1.6.2 建模与编号约定
 
+* *类图*：只画属性与方法签名、可见性、类间关系与多重性；不画方法体，不逐个画 getter/setter。每个类的属性统一配套标准 get/set 访问器，类说明表不再重复。
+* *时序图*：生命线为对象或类实例（`objectName: ClassName`），消息为方法调用并标注方法名与参数；核心模块正常流、异常流各 1 张，非核心模块正常流 1 张，异常路径在图下文字说明。
+* *伪代码*：使用结构化伪代码，标注输入、输出、关键步骤与异常；单块不超过 50 行；不写 import、框架注解与完整类定义。
+* *编号*：图 `图 2-N`，表 `表 2-N`（第 2 章按模块连续编号）；类名、方法名、表名、接口编号沿用代码与《API 设计说明书》。
+* *边界*：类图不写方法体；时序图不画方法内部 if/局部变量；数据库正文不贴建库 SQL；接口正文 JSON 示例不超过 5 行。
+* *公式约定*：本文档不含数学公式；如后续增加，公式本身使用 Times New Roman、居中，编号右对齐（(1)、(2)），公式内中文说明使用宋体小四。
+
+
+== 2 模块详细设计
+
+本章按 1.6.1 的模块顺序展开：先展开 M01/M02/M04/M07，再展开非核心模块，最后补充 M06 数据权限与两个不适用模块；M06 与 M07 判定链紧密，按 2.11 展开。每个模块的 2.X.1～2.X.5 结构一致；非核心模块的异常流以文字说明替代第二张时序图。
+
+=== 2.1 M01 统一认证（核心）
+
+==== 2.1.1 模块概述
+
+*职责*：账号密码登录、JWT 签发、令牌认证/校验/吊销、登出、自助改密；为管理端与统一身份接口提供认证入口。
+
+*边界*：只回答“你是谁”，不计算“你能做什么”；功能权限判定委托 M07。令牌只保存哈希，不保存明文。
+
+*对应*：概要设计 M01；需求 FR-31～FR-34、NFR-04；ATAM S2（安全）、S4（即时生效）。
+
+*实现对照*：DDD 为 `AuthenticationUseCase + DddAuthService`；结构化为 `AuthService`。两者共享 `AuthInterceptor`、`AccessTokenIssuer`、`CryptoComponent` 等基础设施；OpenAPI 接入方签名与防重放由 `OpenApiAuthenticator` 与 M10 `ReplayGuard` 协作。
+
+==== 2.1.2 类设计
+
+.图 2-1 M01 统一认证核心类图
+image::详设_类图_M01_认证.png[M01 统一认证核心类图,width=100%]
+
+.表 2-2 M01 类说明
+[cols="2,1,4,4,4,1"]
+|===
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
+
+| `AuthenticationUseCase` | 控制 | 认证用例编排；只依赖端口，不依赖 JPA/JJWT 实现 | `userRepository`、`tokenRepository`、`passwordVerifier`、`nameCipher`、`tokenSecretHasher`、`tokenIssuer`、`accountCrypto`、`auditTrail`、`clock` | `login(LoginCommand)`、`authenticate(String)`、`logout(String)`、`validate(String)`、`changePassword(Long,String,String)` | FR-31～FR-34
+| `IdentityAccessUseCase` | 控制 | 统一身份查询用例编排；只读账号/组织/权限事实 | `userRepository`、`organizationRepository`、`permissionAccessUseCase`、`auditTrail` | `getCurrentUser(Long,String)`、`hasPermissionCode(Long,String,String)`、`hasApiOperation(Long,String,String)`、`pageDepartments(...)`、`lookupUser(...)` | FR-33
+| `UserAccount` | 实体 | 账号状态与登录时间的行为归属 | `id`、`userNo`、`passwordHash`、`nameEnc`、`orgId`、`status`、`deleted`、`version` | `canAuthenticate()`、`recordLogin(LocalDateTime)`、`changePassword(String,Long,LocalDateTime)` | FR-01、FR-31
+| `TokenSession` | 实体 | 令牌会话生命周期 | `tokenId`、`userId`、`systemCode`、`tokenHash`、`issuedAt`、`expireAt`、`revoked`、`clientIp` | `issue(...)`、`restore(...)`、`isActive(Instant)`、`revoke(Instant)` | FR-32、FR-34
+|===
+
+[.table-note]
+说明：`NameCipher`、`TokenSecretHasher`、`AccountCrypto`、`Clock` 与 `LoginCommand`、`LoginResult`、`AuthenticatedPrincipal` 为辅助类型，未画入图 2-1；完整清单见表 2-2。所有属性配套标准 get 访问器，不再逐个列出。
+
+⚠️ *边界声明*：类图只给出属性与方法签名，不写方法体；方法内部的分支、局部变量与异常捕获在 2.1.4 伪代码中表达。
+
+*完整类清单*：`AuthenticationUseCase`（认证编排）、`IdentityAccessUseCase`（统一身份查询）、`UserAccount`（账号状态）、`TokenSession`（令牌会话）、`UserAccountRepository`/`TokenSessionRepository`（持久化端口）、`PasswordVerifier`/`AccessTokenIssuer`（认证端口）、`IdentityAuthController`（HTTP 边界）。
+
+==== 2.1.3 方法级时序图
+
+*前置条件*：账号存在、未删除、密码正确、账号状态为 `NORMAL`；登录目标系统列表非空且不重复。
+
+.图 2-2 M01 登录认证正常流（方法级）
+image::详设_时序_M01_登录正常.png[M01 登录认证正常流,width=100%]
+
+*调用顺序*：`LoginPage → IdentityAuthController.login(...)` → `DddAuthService.login(...)` → `AuthenticationUseCase.login(...)`；用例先 `UserAccountRepository.findByUserNo`，再 `PasswordVerifier.verify`，然后 `AccessTokenIssuer.issue`，用 `TokenSecretHasher.hash` 计算令牌哈希后交 `TokenSessionRepository.save`，最后 `UserAccountRepository.save(user.recordLogin(now))` 与 `AuditTrail.recordLogin(true)`。
+
+*关键判断*：账号查询与密码校验合并为一次 `Optional` 过滤；任一失败即进入异常流。账号状态在 `validateAccount` 中判断：`SEALED → ACCOUNT_SEALED`，非 `NORMAL → ACCOUNT_DISABLED`。
+
+*事务与回滚*：`AuthenticationUseCase` 类级 `@Transactional`；令牌、最近登录时间与成功审计在同一事务内提交。登录失败时 `AuditTrail.recordLogin(false)` 使用独立事务（`LogService.record` 为 `REQUIRES_NEW`），即使外层回滚也保留失败审计；不会产生令牌记录。
+
+*对应*：概要设计系统级时序图图 4-5；需求 FR-31、FR-32、FR-34。
+
+.图 2-3 M01 登录认证异常流（方法级）
+image::详设_时序_M01_登录异常.png[M01 登录认证异常流,width=100%]
+
+*异常路径*：账号不存在或密码错误时，`findByUserNo` 返回空或 `verify` 返回 `false`，用例统一抛出 `UseCaseException(UNAUTHENTICATED, 2001)`；适配器与 `GlobalExceptionHandler` 将其翻译为 HTTP 401，响应体 `{code:2001, message:"账号或密码错误。"}`。失败审计记录 `username`、目标系统、客户端 IP 与错误码，不记录密码。
+
+*为什么合并两种错误*：账号不存在与密码错误返回同一提示，避免攻击者通过响应差异枚举账号。
+
+⚠️ *边界声明*：时序图只表达跨对象的调用、异常抛出与响应；方法内部的 `Optional` 过滤、字符串判空等局部逻辑不画在图中，见 2.1.4。
+
+==== 2.1.4 算法与处理逻辑
+
+*算法 1：登录认证（输入：LoginCommand；输出：LoginResult；异常：UseCaseException）*
+
+[source,text]
 ----
-com.polyauth
-├── PolyAuthApplication
-├── api                    共享接口层
-│   ├── admin              管理端 Controller、DTO、VO（认证、账号、组织、角色、权限、接口、系统、日志）
-│   ├── identity           统一身份外部契约 Controller
-│   ├── openapi            开放鉴权接口
-│   └── shared             Result / PageResult、异常映射、认证拦截器、过滤器、Web 配置与校验
-├── service
-│   ├── port               共享用例接口、命令与结果模型
-│   ├── common             枚举与业务异常
-│   ├── structured         结构化事务脚本实现
-│   └── ddd                DDD 实现
-│       ├── application    应用服务、命令、结果
-│       ├── adapter        领域实现到共享端口的适配器
-│       └── domain         聚合、领域服务与仓储端口
-└── infrastructure         共享基础设施
-    ├── persistence/structured  结构化实体、Repository 与多继承边
-    ├── persistence/ddd         DDD 实体、Repository、Mapper 与适配器
-    ├── cache                  Redis 缓存、业务锁、幂等与防重放
-    ├── crypto                 加解密与密码校验
-    ├── logging                分层日志切面
-    ├── scheduling             授权到期扫描
-    └── security               JWT 令牌签发
-----
-
-分层约束：
-
-* `api → service.port`，`structured/ddd → service.port + infrastructure`，两套实现不互相调用；
-* Controller 不写业务规则，只做参数接收、调用用例接口、包装 `Result`；
-* `service.structured` 以事务脚本组织业务流程；`service.ddd` 由应用服务编排聚合与领域仓储；
-* 两套实现共享 API、端口、数据库表结构、错误码和黑盒契约测试；
-* `service.port` 只暴露共享只读模型（`UserAccountData`、`RoleData`、`ApiData` 等），不引用 JPA Entity；
-* 启动时按策略只装载一套 Entity 与 Repository：`StructuredPersistenceConfiguration` 或
-  `DddPersistenceConfiguration`，同一进程内不会同时注册两套映射。
-
-=== 3.2 目标部署结构（演进方向）
-
-目标系统按调用频次和安全边界拆分为多个组件，RBAC0 阶段全部合并在一个应用中：
-
-[cols="1,2,1,1"]
-|===
-| 组件 | 职责 | 对应需求 | 当前状态
-
-| 统一认证服务 | 登录认证、统一身份契约、令牌签发/校验/吊销 | FR-31、FR-32、FR-34 | 8 个外部接口已实现；浏览器跳转和续期为扩展
-
-| 授权决策服务（PDP） | 令牌校验、功能权限查询和功能权限决策；无状态、可水平扩展 | FR-33、FR-37 | 部分实现（在单体应用内）
-
-| 权限管理后台 | 账号、组织、角色、功能权限和授权回收的可视化管理 | FR-01～FR-30 | 部分实现
-
-| 审计服务 | 日志只追加写入、查询、导出、归档 | FR-44～FR-47 | 已实现查询、导出与只追加；归档为扩展
-
-| 通知 / 推送服务 | 变更事件发布、WebSocket 推送、业务系统回调 | FR-40、FR-43 | 扩展
-
-| Redis 集群 | 决策缓存、分布式锁、幂等与防重放 | NFR-08、FR-41 | 已实现
-
-| 业务系统 SDK / 拦截器 | 18 套系统侧集成：令牌透传、调用鉴权接口、本地短缓存降级 | FR-33、NFR-11 | 扩展
-|===
-
-拆分的理由见 5.2 节决策 D2、D3。
-
-== 4 数据流分析
-
-=== 4.1 数据流图元素
-
-[cols="1,2,3"]
-|===
-| 编号 | 名称 | 说明
-
-| E1 | 普通员工 | 登录、查询自己的菜单/按钮权限
-
-| E2 | 管理员 | 系统管理员、部门经理、项目经理等，提交账号、授权、配置、日志查询请求
-
-| E3 | 18 套业务系统 | 携带令牌调用鉴权接口，接收变更回调
-
-| E4 | HR 人力资源系统 | 人事事件源（入职、调岗、离职）
-
-| P1 | 登录认证 | 核对账号密码、签发令牌（M01）
-
-| P2 | 账号与授权管理 | 建立账号、变更账号状态与封存、授予/撤销用户角色、绑定/解绑角色功能点（M02、M07）
-
-| P3 | 鉴权决策 | 令牌认证、账号状态校验、计算功能点集合、生成功能权限判定结果（M01、M08）
-
-| P4 | 日志审计 | 写入与查询审计日志（M09）
-
-| P5 | 变更通知 | 权限变更后使决策缓存失效、推送前端、回调业务系统（M10）
-
-| P6 | 组织与角色维护 | 维护组织树、角色定义、系统/模块/功能点登记（M03、M04、M05、M12）
-
-| D1 | 账号库 | `iam_user`
-
-| D2 | 组织库 | `iam_org`
-
-| D3 | 角色权限库 | `iam_role`、`iam_user_role`、`iam_system`、`iam_permission`、`iam_api`、`iam_role_permission`、`iam_role_exclusion`
-
-| D5 | 令牌库 | `iam_token`
-
-| D6 | 统一日志库 | `iam_log`（`log_type` 区分普通操作与权限变更）
-
-| D7 | 决策缓存 | Redis，不建表；当前已启用版本号缓存
-|===
-
-=== 4.2 0 级数据流图（系统边界）
-
-.0 级数据流图
-image::数据流图_0级图.png[0级数据流图,width=100%]
-
-0 级图只画系统边界和外部实体。每个外部实体与系统之间的数据流，都在 1 级图中以同名数据流出现：
-
-[cols="1,3,3"]
-|===
-| 外部实体 | 流入系统 | 流出系统
-
-| E1 普通员工 | 登录凭证、前端权限查询 | 令牌、菜单/按钮权限集合、权限变更推送
-
-| E2 管理员 | 账号/授权指令、组织/角色/功能点配置、日志查询条件 | 操作结果、配置结果、日志查询结果
-
-| E3 业务系统 | 鉴权请求（带令牌） | 鉴权结果/权限集合、变更回调
-
-| E4 HR 系统 | 人事事件 | —
-|===
-
-=== 4.3 1 级数据流图（主要加工）
-
-.1 级数据流图
-image::数据流图_1级图.png[1级数据流图,width=100%]
-
-1 级图把系统分解为 P1～P6 六个加工和 D1～D7 七个数据存储。主要数据流：
-
-. *登录*：E1 提交登录凭证 → P1 从 D1 读取账号状态与密码哈希 → 写入 D5 令牌记录 → 向 E1 返回令牌，向 P4 发送登录日志。
-. *账号与授权*：E2 提交账号/授权指令、E4 推送人事事件 → P2 读写 D1（账号信息与状态）、读写 D3（用户-角色、角色-功能点绑定）、写 D5（吊销令牌）→ 向 E2 返回操作结果，向 P5 发布变更事件，向 P4 发送授权/封存日志。
-. *配置*：E2 提交组织/角色/功能点配置 → P6 写 D2（组织树）、写 D3（角色与功能点定义）→ 返回配置结果。
-. *鉴权*：E3 携带令牌发起鉴权请求、E1 发起前端权限查询 → P3 读取 D5 令牌记录、D1 账号状态、D3 用户角色与功能点，读写 D7 决策缓存 → 向 E3 返回鉴权结果，向 E1 返回菜单/按钮权限集合，向 P4 发送鉴权日志。
-. *变更通知*：P5 接收变更事件 → 使 D7 中的决策缓存失效 → 回调 E3，向 E1 推送权限变更。
-. *审计*：P4 把审计记录写入 D6；E2 提交日志查询条件 → P4 从 D6 读取历史日志 → 返回日志查询结果。
-
-=== 4.4 2 级数据流图
-
-==== 4.4.1 P2 账号与授权管理
-
-.P2 账号与授权管理 2 级数据流图
-image::数据流图_2级图_P2账号与授权管理.png[P2 2级数据流图,width=100%]
-
-P2 分解为 5 个子加工，每个子加工对应一个 Service 方法：
-
-[cols="1,2,2"]
-|===
-| 子加工 | 处理 | 实现
-
-| P2.1 建立账号 | 校验账号唯一 → 加密姓名电话、哈希密码 → 写入 D1 | `AccountService.createUser`
-
-| P2.2 变更账号状态/封存 | 读当前状态 → 写新状态 → 非正常状态吊销 D5 中全部令牌 → 封存时回收 D3 中全部用户角色 | `AccountService.changeStatus`
-
-| P2.3 授予/撤销用户角色 | 读 D1 账号状态、D3 角色状态与已有绑定 → 写 D3 用户-角色绑定 | `RoleService.grantRole / revokeRole`
-
-| P2.4 绑定/解绑角色前端权限 | 读 D3 角色与前端权限 → 写 D3 角色-权限绑定 | `RoleService.bindRolePermissions / unbindRolePermissions`
-
-|===
-
-*与父图的平衡核对*：
-
-[cols="2,3"]
-|===
-| 1 级图中 P2 的数据流 | 2 级图中的对应
-
-| E2 → 账号/授权指令 | 建账号请求 + 状态变更请求 + 授予/撤销请求 + 绑定/解绑请求
-
-| P2 → E2 操作结果 | P2.1～P2.4 的操作结果
-
-| E4 → 人事事件 | 入职事件（→P2.1）+ 离职/调岗事件（→P2.2），均为扩展
-
-| D1 ↔ P2 | 账号是否已存在、当前账号状态、账号状态（读）；账号记录、新账号状态（写）
-
-| D3 ↔ P2 | 角色状态/已有绑定、角色/功能点（读）；回收用户角色、用户-角色绑定、角色-功能点绑定（写）
-
-| P2 → D5 | 吊销令牌（P2.2）
-
-| P2 → P5 / P4 | P2.2～P2.4 的变更事件；P2.1～P2.4 的账号/封存/授权/绑定日志
-|===
-
-==== 4.4.2 P3 鉴权决策
-
-.P3 鉴权决策 2 级数据流图
-image::数据流图_2级图_P3鉴权决策.png[P3 2级数据流图,width=100%]
-
-P3 是典型的*变换型*数据流：
-
-* *输入部分*：P3.1 令牌认证（读 D5）把"带令牌的请求"变换为"用户 ID"；P3.2 账号状态校验（读 D1）过滤掉非正常账号；
-* *变换中心*：P3.3 计算功能点集合并完成 API 功能权限判定（读 D3）；
-* *输出部分*：P3.5 生成判定结果，向 E3 返回鉴权结果、向 E1 返回菜单/按钮权限集合、向 P4 发送鉴权日志。
-
-*与父图的平衡核对*：1 级图中 P3 的输入（E3 鉴权请求、E1 前端权限查询、D5 令牌记录、D1 账号状态、D3 用户角色/功能点、D7 决策缓存）与输出（E3 鉴权结果/权限集合、E1 菜单/按钮权限集合、P4 鉴权日志）在 2 级图中全部出现，没有新增或丢失的外部数据流。子加工之间新增的"用户 ID""正常用户 ID""功能点集合"等是 P3 内部数据流。
-
-=== 4.5 DFD 规则符合性检查
-
-按课件《结构化软件设计》中的 DFD 规则逐条检查（V1.0 中发现的问题已在本版修正）：
-
-[cols="2,2,3"]
-|===
-| 规则 | 检查结果 | V1.0 问题及修正
-
-| 每个加工有输入也有输出 | 符合 | P4 原先只写不读、只出不入，现拆出"日志查询条件 → P4 → 日志查询结果"
-
-| 外部实体不能直接连数据存储 | 符合 | V1.0 中"日志查询/导出"从 E2 直接指向 D6，现改为经过 P4
-
-| 每个数据存储既有写入也有读出 | 符合 | V1.0 中 D1 账号库没有任何加工写入（建账号、封存都没画），现增加 P2 → D1；D7 只写不读，现改为 P3 读写、P5 失效
-
-| 父子图平衡 | 符合 | V1.0 中 0 级图缺 E1 的权限查询、推送数据流，又多出"系统 → E2 日志查询"，现两图逐条对应（4.2 节）
-
-| 数据流有名称、只描述数据不描述控制 | 符合 | 锁、事务顺序等实现细节不进 DFD，放在第 7 章
-
-| 读写方向正确 | 符合 | V1.0 中多条"读"数据流箭头指向数据存储，现统一为"存储 → 加工"表示读
-|===
-
-=== 4.6 数据字典（主要数据流）
-
-[cols="1,3"]
-|===
-| 数据流 | 组成
-
-| 登录凭证 | 账号（user_no）+ 密码 +［验证码 ID + 验证码］+［客户端 IP］
-
-| 令牌 | JWT = 令牌 ID（jti）+ 用户 ID（sub）+ 账号（userNo）+ 签发方（iss）+ 签发时间（iat）+ 过期时间（exp）+ 签名（HMAC-SHA384）
-
-| 令牌记录 | 令牌 ID + 用户 ID + 系统编码 + 令牌哈希 + 签发时间 + 过期时间 + 是否吊销 + 状态
-
-| 账号/授权指令 | 建账号请求 \| 状态变更请求 \| 授予/撤销请求 \| 绑定/解绑请求
-
-| 建账号请求 | 账号 + 姓名 + 所属组织 +［密码］+［电话］+［岗位］
-
-| 状态变更请求 | 用户 ID + 目标状态（NORMAL/DISABLED/SEALED/LOCKED）+［原因］
-
-| 授予/撤销请求 | 用户 ID + 角色 ID +［失效时间］+［授权人］+［授权原因］
-
-| 绑定/解绑请求 | 角色 ID + 功能点 ID 列表 + 授予的操作（12 种取值之一）
-
-| 鉴权请求 | 令牌 + 用户 ID + 系统编码 + 功能点 ID（或 API 路径模板 + HTTP 方法）
-
-| 功能点集合 | {功能点 ID}
-
-| 鉴权结果 | 是否允许 \| 错误码（401 类：未登录/令牌无效/过期/吊销；403 类：无功能权限）
-
-| 操作结果 | 统一响应包 = 业务码 + 信息 +［数据］+ 时间戳
-|===
-
-== 5 模块设计
-
-=== 5.1 模块清单
-
-[cols="1,2,3,2,2"]
-|===
-| 编号 | 模块 | 职责 | 依赖 | 实现 / 状态
-
-| M01 | 统一认证 | 登录认证、令牌签发/校验/吊销、8 个统一身份接口；（扩展）浏览器跳转、续期 | M11 | `AuthService`、`IdentityAuthController`、`IdentityService`；已实现外部契约
-
-| M02 | 用户与账号管理 | 账号建立、状态管理（正常/停用/封存/锁定）、账号查询；（扩展）批量导入 | M01（吊销令牌）、M07（回收角色）、M11 | `AccountService`；已实现
-
-| M03 | 组织机构管理 | 多级组织树、节点移动、修改和停用 | 无 | `OrganizationService`；已实现（结构化后端）
-
-| M04 | 角色管理 | 角色定义、继承、互斥和状态治理 | 无 | `RoleService`；已实现（结构化后端）
-
-| M05 | 功能权限管理 | 系统、前端权限树、独立 API 目录及 API 权限映射 | M04（角色状态） | `SystemService`、`PermissionService`、`ApiService`；已实现
-
-| M07 | 授权管理 | 用户-角色授予/撤销/全部回收、角色权限绑定、继承和互斥 | M04（角色状态） | `RoleService`；已实现
-
-| M08 | 鉴权决策 | 计算用户在某系统的前端权限集合，按 operationId 判定 API 功能权限 | 无（只读数据） | `DecisionService`、`IdentityService`；已实现
-
-| M09 | 统一日志 | 普通操作与权限变更统一写入 `iam_log`，权限变更保存前后快照 | 无 | `LogService`；已实现，归档为扩展
-
-| M10 | 变更通知与缓存失效 | 变更事件、缓存失效、推送、业务系统回调 | M08 | 缓存失效已实现；推送和回调为扩展
-
-| M11 | 加密脱敏组件 | 字段加解密、密码哈希、检索哈希、展示脱敏 | 无 | `CryptoComponent`；已实现
-
-| M12 | 业务系统接入 | 系统登记（编码、回调地址、密钥）、第 19 套系统扩展接入 | M05 | `SystemService`；已实现基础登记
-|===
-
-说明：V1.0 中"M02 依赖 M08（授权）"为笔误，授权模块是 M07，已改正。
-
-=== 5.2 模块划分决策
-
-[cols="1,2,1,4"]
-|===
-| 编号 | 决策问题 | 结论 | 理由
-
-| D1 | 用户管理与组织管理是否合并？ | 拆分（M02 / M03） | 组织树是稳定主数据，被账号归属和审计快照多方复用；账号生命周期变化频繁且与 HR 事件相关。合并会让组织变更牵动账号写入
-
-| D2 | 认证与鉴权决策是否拆分？ | 拆分（M01 / M08） | 认证回答"你是谁"，决策回答"你能做什么"；决策是业务系统高频调用路径（NFR-07），需要无状态、可单独扩展。RBAC0 中二者已是两个 Service，拦截器分别调用
-
-| D3 | 日志如何建模？ | 普通操作与权限变更统一（M09） | 同一只追加表 `iam_log`，用 `log_type` 区分；权限变更额外保存前后快照
-
-| D5 | 授权管理是否并入角色管理？ | 拆分（M04 / M07） | 角色管理维护"角色是什么"，授权管理维护"谁在何时被授予了什么"；授权是高频写操作，角色定义是低频配置
-
-| D6 | 通知是否并入授权管理？ | 拆分（M07 / M10） | 授权只负责"产生变更"，不关心"如何送达"；新增消费方不改授权代码
-
-| D7 | 加密脱敏是否独立？ | 独立组件（M11） | 被账号、登录、日志导出多处复用；密钥管理需要独立边界。作为本地组件而非服务，避免每次脱敏走网络
-
-| D8 | 接入登记是否并入功能权限？ | 已拆分 | 系统登记由 `SystemService` 负责，前端权限由 `PermissionService` 负责，后端 API 目录由 `ApiService` 负责
-
-| D9 | 令牌是否并入账号表？ | 拆分存储（`iam_token`） | 令牌有独立生命周期（签发、吊销），读写频次远高于账号；令牌只存哈希
-
-| D10 | 鉴权判定是否单独成模块？ | 独立（M08） | 判定规则是最容易变化的设计决策（RBAC1 继承、运行时权限集合与缓存），集中在一个模块里，变化只影响 M08
-|===
-
-*原评审结论的处理*（V1.0 第 9 章提出、本版并入）：
-
-[cols="3,1,3"]
-|===
-| 评审建议 | 处理 | 说明
-
-| M07 只对外暴露 `grant()` / `revoke()` 窄接口，内部封装校验与落库 | 已采用 | `RoleService.grantRole / revokeRole`，调用方不需要知道校验顺序
-
-| M08 判定逻辑集中、前后端复用 | 已采用 | 拦截器、开放接口都调用 `DecisionService`
-
-| M10 拆成缓存失效 / 推送 / 回调三个处理器 | 扩展 | 实现通知时采用
-
-| M09 拆为写模型与读模型 | 已采用 | 写：只追加；读：分页、导出
-
-| "明文查看授权"从 M11 上移到授权判定 | 已采用 | M11 只做加解密与脱敏，明文查看由接口权限独立保护
-
-| 为第 19 套系统定义适配层、为 HR 事件定契约 | 扩展 | 课程范围外
-|===
-
-=== 5.3 模块结构图
-
-.RBAC0 后端模块结构图
-image::模块结构图_RBAC0.png[RBAC0 模块结构图,width=100%]
-
-结构图由 2 级数据流图导出：
-
-* *事务分析（P2 → 左侧）*：P2 的输入是多种类型的管理请求，属于事务型数据流。事务中心是管理端 Controller（Spring MVC 按 URL 分派），每种请求对应一个事务模块：`createUser`、`changeStatus`、`grantRole`、`revokeRole`、`bind/unbindRoleFunctions`、`createRole`、`register*`。`changeStatus` 在封存时再调用 `revokeUserTokens` 和 `revokeAllRoles`。
-* *变换分析（P3 → 右侧）*：P3 是"输入 → 变换 → 输出"的变换型数据流。主控模块是拦截器 `preHandle`：输入分支 `authenticate`（令牌 → 用户 ID），变换分支 `findByApi`（API 模板 → 功能点）与 `hasPermission`（用户、系统、功能点 → 是否允许），输出分支为放行或抛出 401/403。`hasPermission` 下层的 `getUserFunctionPoints` 按 ①～⑤ 五步计算功能点集合，对应 2 级图的 P3.2、P3.3。
-* *P1 登录认证*：登录主控 `AuthService.login` 依次调用核对密码、校验账号状态、签发令牌、记录令牌。
-* *公共下层模块*：数据访问（JPA Repository）、加密脱敏、统一异常与响应、状态常量被多数模块调用，图中只在底部列出。
-
-=== 5.4 内聚与耦合分析（按 RBAC0 实际代码）
-
-==== 5.4.1 模块内聚
-
-[cols="1,1,3"]
-|===
-| 模块 | 内聚等级 | 理由
-
-| M01 `AuthService` | 功能内聚 | 登录、登出、令牌认证、吊销都围绕"令牌"这一件事；`login` 内部是顺序内聚（核对密码的结果是签发令牌的前提）
-
-| M02 `AccountService` | 通信内聚 | 建账号、查询、状态变更、视图转换都操作同一个"账号"数据
-
-| M04 `RoleService` | 通信内聚 | 围绕"角色"数据；互斥相关方法尚未实现
-
-| M05 `PermissionService`、`ApiService` | 功能内聚 | 前端权限树与后端 API 目录独立建模，并通过 `permission_id` 映射
-
-| M07 `RoleService` | 功能内聚 | 负责角色生命周期、用户角色、角色权限、继承和互斥
-
-| M08 `DecisionService` | 功能内聚 | 只做一件事：计算并判定功能权限；`getUserFunctionPoints` 内部五步为顺序内聚
-
-| M11 `CryptoComponent` | 功能内聚 | 只负责密码学相关处理
-
-| `AuthInterceptor` | 顺序内聚 | 认证的输出（用户 ID）是鉴权的输入
-|===
-
-==== 5.4.2 模块间耦合
-
-[cols="2,1,3"]
-|===
-| 交互关系 | 耦合等级 | 说明
-
-| `AccountService` → `AuthService.revokeUserTokens(userId)` | 数据耦合 | 只传用户 ID
-
-| `AccountService` → `RoleService.revokeAllRoles(userId)` | 数据耦合 | 只传用户 ID
-
-| `AuthInterceptor` → `AuthService.authenticate(token)` | 数据耦合 | 传令牌字符串、返回用户 ID
-
-| `AuthInterceptor` → `DecisionService.hasPermission(userId, systemCode, functionPointId)` | 数据耦合 | 只传三个简单值、返回布尔
-
-| `AuthInterceptor` → `ApiService.findByRequest` | 标记耦合 | 返回 API 实体，拦截器读取权限 ID 和名称
-
-| Controller → 前端（返回 `RoleVO`、`UserRoleVO`、`SystemVO`） | 数据耦合 | Controller 已通过 VO 隔离 JPA 实体，前端不依赖表结构
-
-| 各 Service 共用 Repository 与数据库表 | 公共耦合（数据库） | 例如 `RoleService` 与 `DecisionService` 都读写 `iam_user_role`；靠表结构与状态常量约定一致
-
-| `RoleService`、`DecisionService` 等使用实体状态常量 | 数据耦合（常量） | 状态码集中定义，避免各自写死字符串
-|===
-
-结论：Service 之间的调用都是数据耦合，没有控制耦合（不传 `isXxx` 这类控制标志）。Controller 通过 VO 返回数据；多个 Service 共用数据库表时仍存在公共耦合，见第 8 章。
-
-== 6 RBAC0 模块详细设计
-
-本章各模块的 HTTP 接口形式见《API 设计说明书》，表结构见《数据库设计说明书》第 3 章。
-
-=== 6.1 M01 统一认证（AuthService / AuthInterceptor）
-
-*职责*：账号密码登录、签发与记录令牌、令牌认证、登出与吊销；拦截每个请求完成认证与鉴权。
-
-*对外接口*
-
-[cols="2,2,2,1"]
-|===
-| 方法 | 输入 | 输出 | 需求
-
-| `login(LoginRequest)` | 账号、密码、［客户端 IP］ | `LoginResponse`（令牌、类型、有效期、用户 ID、姓名、账号状态） | FR-31、FR-32
-
-| `logout(accessToken)` | 令牌 | 无 | FR-32
-
-| `authenticate(token)` | 令牌 | 用户 ID | FR-32、FR-34
-
-| `validateToken(token)` | 令牌 | 是否有效 | FR-32
-
-| `revokeUserTokens(userId)` | 用户 ID | 无 | FR-05、FR-34
-|===
-
-*处理流程：login*
-
-. 校验账号、密码非空，否则 `PARAM_MISSING`。
-. 按账号查 D1，过滤已删除账号，用 PBKDF2 核对密码；账号不存在与密码错误返回同一错误 `UNAUTHENTICATED`"账号或密码错误"，防止账号枚举。
-. 校验账号状态：`SEALED` → `ACCOUNT_SEALED`；非 `NORMAL` → `ACCOUNT_DISABLED`。
-. 签发 JWT（HS384，2 小时），载荷为令牌 ID、用户 ID、账号、签发方、签发与过期时间。
-. 把令牌*哈希*写入 D5（不存明文），记录客户端 IP；更新最近登录时间。
-. 返回令牌与解密后的姓名。
-
-*处理流程：authenticate*
-
-. 校验签名、签发方、有效期：过期 → `TOKEN_EXPIRED`；格式或签名错误 → `TOKEN_INVALID`。
-. 按令牌哈希查 D5：查不到 → `TOKEN_INVALID`；已吊销 → `TOKEN_REVOKED`。
-. 返回用户 ID。
-
-*处理流程：AuthInterceptor.preHandle*（除 `POST /auth/login` 外的每个请求）
-
-. 取 `Authorization: Bearer <令牌>`，缺失 → `UNAUTHENTICATED`。
-. 调用 `authenticate` 得到用户 ID，存入请求属性。
-. 取 Spring MVC 匹配到的映射模板（如 `/users/{userId}`）与 HTTP 方法，调用 `findByRequest` 定位 API 及其前端权限映射。
-. 调用 `findByRequest` 定位 API。查不到、未映射前端权限或用户无权限均返回 `NO_FUNCTION_PERM`（403），实现默认拒绝。
-
-*数据访问*：读 D1（`iam_user`）；读写 D5（`iam_token`）。
-
-=== 6.2 M02 用户与账号管理（AccountService）
-
-*职责*：建立账号、查询账号、变更账号状态与离职封存、把实体转为安全视图。
-
-*对外接口*
-
-[cols="2,2,2,1"]
-|===
-| 方法 | 输入 | 输出 | 需求
-
-| `createUser(userNo, password, realName, phone, orgId, post)` | 账号、［密码］、姓名、［电话］、组织、［岗位］ | 账号实体 | FR-01、FR-03、FR-48
-
-| `listUsers(pageable, orgId, accountStatus)` | 分页、［组织］、［状态］ | 账号分页 | FR-07
-
-| `getUser(userId)` | 用户 ID | 账号实体 | FR-07
-
-| `changeStatus(userId, targetStatus, reason)` | 用户 ID、目标状态、［原因］ | 账号实体 | FR-02、FR-05
-
-| `toView(user)` | 账号实体 | `UserView`（姓名解密、电话脱敏） | FR-49
-|===
-
-*处理流程：createUser*
-
-. 按账号查重，已存在 → `RESOURCE_DUPLICATE`。
-. 未给密码时使用初始密码（配置项 `iam.default-password`）；密码做 PBKDF2 加盐哈希。
-. 姓名、电话用 AES-256-GCM 加密，另存检索哈希；电话为空时不加密。
-. 状态置 `NORMAL`、软删除标记置 0，写入 D1。
-
-*处理流程：changeStatus*
-
-. 校验目标状态是 `NORMAL / DISABLED / SEALED / LOCKED` 之一，否则参数错误（400）。
-. 查账号，不存在 → `RESOURCE_NOT_FOUND`；已封存 → `USER_ALREADY_SEALED`（封存不可逆）。
-. 更新状态与修改时间。
-. 目标状态不是 `NORMAL`：调用 M01 吊销该用户全部令牌（下一次请求即 401）。
-. 目标状态是 `SEALED`：记录离职时间，调用 M07 回收全部有效角色。账号本身不删除。
-
-*数据访问*：读写 D1；经 M01 写 D5；经 M07 写 D3（`iam_user_role`）。
-
-=== 6.3 M04 角色管理（RoleService）
-
-*职责*：角色定义、查询、修改、多继承、互斥，以及用户角色和角色前端权限分配。继承使用 `iam_role_parent` 边表，互斥使用 `iam_role_exclusion`。
-
-*内置权限*：每个角色自动绑定 `DATA_VIEW`（数据查看）。判定时在该系统内隐式开放全部 `action=VIEW` 权限（菜单与只读按钮），但不会授予 `action=ALL` 的写、删除或授权权限；角色权限界面隐藏该权限并禁止解绑。
-
-[cols="2,2,2,1"]
-|===
-| 方法 | 输入 | 输出 | 需求
-
-| `createRole(roleCode, roleName, roleType, description)` | 编码、名称、类型（FUNC/DATA）、［描述］ | 角色实体 | FR-12
-
-| `getRole(roleId)` | 角色 ID | 角色实体 | FR-12
-
-| `listRoles()` | 无 | 未删除的角色列表 | FR-12
-|===
-
-*处理流程：createRole*：校验角色类型合法（否则 400）→ 编码查重（`RESOURCE_DUPLICATE`）→ 状态置 `ACTIVE` 写入 D3（`iam_role`）。
-
-=== 6.4 M05 前端权限与 API 目录（PermissionService、ApiService）
-
-*职责*：登记系统、前端菜单/按钮权限树和独立后端 API；维护 API 到前端权限的映射；按路径和方法查找 API 供拦截器默认拒绝判定。
-
-[cols="2,2,2,1"]
-|===
-| 方法 | 输入 | 输出 | 需求
-
-| `registerSystem(systemCode, systemName, description)` | 系统编码、名称 | 系统实体 | FR-35、NFR-13
-
-| `registerModule(systemId, moduleCode, moduleName, sortNo)` | 系统 ID、模块编码、名称、［排序］ | 模块实体 | FR-17
-
-| `registerFunctionPoint(moduleId, pointCode, pointName, action, apiPath, apiMethod)` | 模块 ID、编码、名称、操作取值、［API 模板、方法］ | 功能点实体 | FR-17～FR-19
-
-| `bindRoleFunctions(roleId, functionPointIds, allowedAction, createdBy)` | 角色 ID、功能点 ID 列表、授予的操作 | 无 | FR-27
-
-| `unbindRoleFunctions(roleId, functionPointIds)` | 角色 ID、功能点 ID 列表 | 无 | FR-28
-
-| `getRoleFunctions(roleId)` | 角色 ID | 绑定列表 | FR-07
-
-| `findByApi(apiPath, apiMethod)` | API 模板、HTTP 方法 | 功能点（可能为空） | FR-19、FR-37
-
-| `listSystems()` | 无 | 系统列表 | FR-35
-|===
-
-*处理流程：registerFunctionPoint*：校验模块存在（`RESOURCE_NOT_FOUND`）→ 校验操作取值为 12 种之一（400）→ HTTP 方法转大写，API 模板 + 方法已登记 → `RESOURCE_DUPLICATE` → 写入 D3。`apiPath` 必须写 Controller 的映射模板（如 `/users/{userId}`），拦截器按模板精确匹配。
-
-*处理流程：bindRolePermissions*：校验角色存在且为 `ACTIVE` → 校验操作取值 → 校验前端权限存在 → 已绑定的跳过 → 写入 D3（`iam_role_permission`）并记录权限变更快照。
-
-=== 6.5 M07 授权管理（RoleService）
-
-*职责*：用户-角色的授予、撤销、全部回收与查询。这是 RBAC0"用户—角色"关系的唯一写入口。
-
-[cols="2,2,2,1"]
-|===
-| 方法 | 输入 | 输出 | 需求
-
-| `grantRole(userId, roleId, expireTime, grantBy, grantReason)` | 用户 ID、角色 ID、［失效时间、授权人、原因］ | 绑定实体 | FR-27
-
-| `grantRoles(userId, roleIds, ...)` | 用户 ID、角色 ID 列表 | 无（一个事务，任一失败整体回滚） | FR-20
-
-| `revokeRole(userId, roleId)` | 用户 ID、角色 ID | 无 | FR-28
-
-| `revokeAllRoles(userId)` | 用户 ID | 无 | FR-05
-
-| `getUserRoles(userId)` | 用户 ID | 该用户全部绑定（含已回收） | FR-07
-|===
-
-*处理流程：grantRole*
-
-. 用户存在且未删除（`RESOURCE_NOT_FOUND`），状态为 `NORMAL`（否则 `TARGET_USER_ABNORMAL`，3010。这里校验的是被授权的用户，不能用 2006，否则前端会把操作人登出）。
-. 角色存在且未删除（`RESOURCE_NOT_FOUND`），状态为 `ACTIVE`（否则 `PARAM_INVALID`）。
-. 失效时间不为空时必须晚于当前时间（`PARAM_INVALID`）。
-. 查该用户与该角色的绑定：已是 `ACTIVE` → `GRANT_DUPLICATE`；已回收 → 复用原记录；没有 → 新建。
-. 写入生效时间、失效时间、授权人、原因，状态置 `ACTIVE`。
-
-同一用户同一角色只保留一行，由唯一约束 `uk_user_role(user_id, role_id)` 保证；并发重复授予时数据库拒绝第二条。角色互斥校验（FR-14）已插入角色有效性与重复授权判断之间。
-
-*处理流程：revokeRole*：查有效绑定，不存在 → `RESOURCE_NOT_FOUND`"用户未被授予该角色"→ 状态置 `REVOKED`（不删除记录）。
-
-=== 6.6 M08 鉴权决策（DecisionService）
-
-*职责*：计算用户在某系统下被授予的功能点集合，并据此做单点或批量判定。拦截器、开放接口、前端权限查询都调用本模块（FR-38）。
-
-[cols="2,2,2,1"]
-|===
-| 方法 | 输入 | 输出 | 需求
-
-| `getUserFunctionPoints(userId, systemCode)` | 用户 ID、系统编码 | 功能点 ID 集合 | FR-33、FR-39
-
-| `hasPermission(userId, systemCode, functionPointId)` | 用户 ID、系统编码、功能点 ID | 是否允许 | FR-37
-
-| `checkPermissions(userId, systemCode, functionPointIds)` | 用户 ID、系统编码、功能点 ID 列表 | 每个功能点是否允许（只计算一次集合） | FR-33
-|===
-
-*处理流程：getUserFunctionPoints*（RBAC0 判定规则）
-
-. 用户存在、未删除、状态为 `NORMAL`，否则返回空集合。
-. 取该用户状态为 `ACTIVE` 的用户-角色绑定，只保留在有效期内的（生效时间不晚于现在、失效时间为空或晚于现在）。
-. 过滤掉已删除或状态不是 `ACTIVE` 的角色；没有有效角色则返回空集合。
-. 取这些角色（含父角色）的角色权限候选，过滤未删除、启用且属于目标系统的权限。
-. 按授予操作是否覆盖请求操作做最后过滤，聚合去重后返回权限 ID 集合。
-
-判定语义：`允许 = 令牌有效 ∧ 账号正常 ∧ 功能点 ∈ 集合 ∧ 授予操作覆盖所需操作`。目标数据另由 `DataPermissionService` 联合判定（见 7.2）。
-
-*数据访问*：只读 D1、D3（`iam_user`、`iam_user_role`、`iam_role`、`iam_role_permission`、`iam_permission`、`iam_api`、`iam_system`）。
-
-=== 6.7 M11 加密脱敏组件（CryptoComponent）
-
-[cols="2,3"]
-|===
-| 方法 | 说明
-
-| `encrypt / decrypt` | AES-256-GCM，随机 12 字节 IV，密文格式 `Base64(IV + 密文 + Tag)`
-
-| `hashPassword / verifyPassword` | PBKDF2-HMAC-SHA256，16 字节随机盐，65536 次迭代，格式 `Base64(盐):Base64(哈希)`；校验用常量时间比较
-
-| `hash` | 检索哈希：SHA-256(原文 + 密钥)，用于姓名、电话、令牌的等值匹配
-
-| `maskName / maskPhone` | 姓名保留首字（`张*`），电话保留前三后四（`138****5678`）
-|===
-
-密钥读取自 `application.yml` 的 `crypto.aes-key`，部署时必须用环境变量覆盖（FR-48 中"密钥独立管理"为扩展）。
-
-=== 6.8 公共：统一响应与异常处理
-
-* 所有接口返回 `Result{code, message, data, timestamp}`，成功时 `code = 0`；分页数据为 `PageResult{total, page, pageSize, list}`。
-* 业务规则违反统一抛出 `BusinessException(ErrorCode)`，由 `GlobalExceptionHandler` 转换为对应 HTTP 状态码与业务码（单一出口，Service 中不写 try-catch）。
-* 参数缺失、类型错误、枚举取值非法、请求体无法解析 → 400；未知路径 → 404；其他未预期异常 → 500 并记录错误日志。
-* 错误码表见《API 设计说明书》1.4 节。
-
-=== 6.9 M03 组织机构管理（OrganizationService）
-
-*职责*：维护总公司→分公司→部门→项目经理部四级组织树。新建账号必须选择所属组织，组织树同时为审计快照提供稳定的归属信息。
-
-[cols="2,2,2,1"]
-|===
-| 方法 | 输入 | 输出 | 需求
-
-| `createOrg(orgCode, orgName, orgType, orgLevel, parentId, sortNo)` | 编码、名称、类型（HQ/BRANCH/DEPT/PROJECT）、层级、［上级、排序］ | 组织实体 | FR-08、FR-09
-
-| `getOrgTree(rootId)` | ［根节点 ID］ | 不传：顶层节点；传：该节点及全部下级的扁平列表 | FR-08
-
-| `getChildren(parentId)` | 上级 ID | 直接下级列表 | FR-08
-
-| `getOrg(orgId)` | 组织 ID | 组织实体 | FR-08
-
-| `moveOrg(orgId, newParentId)` | 组织 ID、新上级 ID | 组织实体 | FR-09
-|===
-
-*祖先路径*：`ancestors` 存"0,根ID,…,父ID"，根节点为 `0`。子树查询按"本节点路径"前缀匹配，并要求路径等于前缀或以"前缀,"开头，避免 `0,1` 误匹配 `0,12`。
-
-*处理流程：createOrg*：类型合法（否则 400）且层级与类型一致（HQ=1 … PROJECT=4，否则 `PARAM_INVALID`）→ 编码查重（`RESOURCE_DUPLICATE`）→ 有上级时上级必须存在（`RESOURCE_NOT_FOUND`）且层级更高（`PARAM_INVALID`）→ 祖先路径 = 上级路径 + 上级 ID → 写入 D2。
-
-*处理流程：moveOrg*：节点与新上级都存在 → 新上级不能是自己或自己的下级（成环，`ORG_MOVE_INVALID`）→ 新上级层级必须更高（跨级，`ORG_MOVE_INVALID`）→ 更新本节点的上级与祖先路径 → 把全部下级祖先路径中的旧前缀替换为新前缀，在同一事务中保存。
-
-== 7 关键处理流程
-
-=== 7.1 一次管理端请求的处理顺序
-
-. 请求到达 `/api/v1/...`，`WebConfig` 注册的拦截器先执行（登录接口除外）。
-. `AuthInterceptor` 认证令牌 → 定位功能点 → 判定权限（6.1）。
-. 通过后进入 Controller，Controller 接收参数并调用 Service。
-. Service 按"校验 → 处理 → 落库"执行，写操作在 `@Transactional` 事务中完成。
-. Controller 用 `Result.success(...)` 包装返回；任一步抛出 `BusinessException` 则由全局异常处理器返回错误响应。
-
-=== 7.2 鉴权决策流程（PDP）
-
-----
-输入：令牌、系统编码、功能点（或 API 模板 + 方法）、［目标数据］
-  ├─① 令牌校验：签名有效？未过期？未吊销？      ──否──▶ 401（TOKEN_INVALID / EXPIRED / REVOKED）
-  ├─② 账号状态：状态 = NORMAL？                  ──否──▶ 功能点集合为空 → 403
-  ├─③ 功能权限：功能点 ∈ 用户经角色获得的集合？   ──否──▶ 403（NO_FUNCTION_PERM）
-  ├─④ 操作取值：授予的操作覆盖本次请求所需操作？ （已实现）
-  └─⑤ 全部通过 ──▶ 放行
+输入: username, password, systems[], clientIp, requestId
+输出: LoginResult(accessToken, tokenType, expiresIn, userId, displayName, status)
+异常: PARAM_INVALID / UNAUTHENTICATED / ACCOUNT_SEALED / ACCOUNT_DISABLED
+
+01  username ← trim(command.username)
+02  systemCode ← systems[0]
+03  若 username 为空 或 password 为空: 抛 PARAM_INVALID("账号和密码不能为空")
+04  若 systemCode 为空: 抛 PARAM_INVALID("登录目标系统不能为空")
+05  若 systems 有重复: 抛 PARAM_INVALID("登录目标系统不能重复")
+06  user ← userRepository.findByUserNo(username)
+07           .filter(u -> !u.deleted())
+08           .filter(u -> passwordVerifier.verify(password, u.passwordHash()))
+09  若 user 为空: 抛 UNAUTHENTICATED("账号或密码错误。")   // 不区分账号不存在/密码错误
+10  若 user.status == SEALED: 抛 ACCOUNT_SEALED
+11  若 user.status != NORMAL: 抛 ACCOUNT_DISABLED
+12  issued ← tokenIssuer.issue(user.userNo, systems)       // JWT: jti/sub/userNo/aud/iss/iat/exp
+13  now ← clock.instant()
+14  session ← TokenSession.issue(UUID, user.id, systemCode,
+15              tokenSecretHasher.hash(issued.value), now,
+16              now + issued.expiresIn, clientIp)
+17  tokenRepository.save(session)                          // 只存哈希，不存明文
+18  userRepository.save(user.recordLogin(now))
+19  auditTrail.recordLogin(user.id, user.userNo, systemCode, true, null, clientIp, requestId)
+20  返回 LoginResult(issued.value, "Bearer", issued.expiresIn,
+21              user.id, nameCipher.decrypt(user.nameEnc), user.status)
+22 异常分支: auditTrail.recordLogin(null, username, systemCode, false,
+23              errorCode, clientIp, requestId); 原样抛出
 ----
 
-当前结构化实现包含第 ①②③③′④ 步，判定语义为 `令牌有效 ∧ 账号正常 ∧ 功能点允许 ∧ 操作覆盖 ∧ 数据在范围内`。第 ③ 步计算功能点集合时已展开父角色（角色继承）。
+==== 2.1.5 模块内数据结构
 
-=== 7.3 权限变更即时生效
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
 
-* *当前实现*：Redis 权限快照缓存带版本号；授权、撤销、绑定和解绑后递增版本号使旧缓存失效。停用、封存时同步吊销令牌，用户下一次请求即 401。前端每 60 秒轮询权限集合，并在每次菜单切换时调用后端权限校验接口。
-* *扩展*：通知服务通过 WebSocket 推送"权限已变更"，并回调业务系统（FR-43）。
+=== 2.2 M02 账号管理（核心）
 
-=== 7.4 并发与一致性
+==== 2.2.1 模块概述
 
-* *当前实现*：写操作在单个数据库事务中完成；唯一约束 `uk_user_role`、`uk_role_permission`、`uk_api_code` 等由数据库兜底；`grantRoles` 批量授予任一失败整体回滚。
-* *并发控制*：授权、回收、封存和角色治理以用户或角色为粒度加 Redis 分布式锁，锁内校验角色互斥（FR-14、FR-41）；权限变更写入前后快照（FR-42）。
+*职责*：账号建立、分页查询、详情、状态变更（正常/停用/封存/锁定）、调岗、脱敏视图与敏感明文视图。
 
-== 8 设计评价与存在的问题
+*边界*：只维护账号生命周期；令牌吊销委托 M01，角色回收委托 M04；不物理删除账号。
 
-=== 8.1 为什么第一次检查采用面向功能的设计
+*对应*：概要设计 M02；需求 FR-01～FR-07、FR-48～FR-49；ATAM S7（账号全生命周期与封存一致性）。
 
-* RBAC0 的业务以"增删改查 + 一条判定规则"为主，按功能分解直观，DFD 中的加工与 Service 方法一一对应，便于从需求追踪到代码。
-* 每个处理过程是线性步骤，便于逐步写单元测试。结构化后端当前有 109 项测试通过；OOP 后端 38 项测试通过。
-* 面向对象版本作为 `backend` 的 `service.ddd` 包实现相同 52 个功能权限端点，可与 `service.structured` 对照。
+*实现对照*：DDD 为 `AccountManagementUseCase`；结构化为 `AccountService`。
 
-=== 8.2 存在的问题
+==== 2.2.2 类设计
 
-. *同一业务规则散落多处*："账号为正常状态"在 `AuthService.validateAccountStatus`、`RoleService.grantRole`、`DecisionService` 中的判定分别出现；规则变化时需要同步审查多个调用点，这是当前结构化实现仍需收敛的变更放大风险。
-. *数据与处理分离*：实体类只有字段，"角色是否有效""绑定是否在有效期内"这类判断写在各个 Service 里，没有统一的归属。
-. *判定链较长*：一次判定需要读取用户、角色继承链和角色权限；当前已用 Redis 快照缓存，但仍需在生产数据量下压测 NFR-07。
-. *OOP 进程内基础设施*：OOP 当前部署单副本，幂等和 nonce 防重放使用进程内存储；若未来扩展为多副本，必须迁移到 Redis 等共享存储。
-. *变更通知未实现*：权限缓存失效已经实现，但 WebSocket 推送和业务系统回调仍为扩展。
-. *日志归档未实现*：统一日志已经支持普通操作与权限变更快照、查询和导出，但容量归档策略仍需后续完善。
+.图 2-4 M02 账号管理核心类图
+image::详设_类图_M02_账号.png[M02 账号管理核心类图,width=100%]
 
-=== 8.3 与面向对象版本的对照
-
-`backend` 的 `service.ddd` 对全部业务能力使用领域对象与端口隔离，当前对照如下：
-
-* 把规则放到拥有数据的对象上（GRASP 信息专家）：`UserAccount.canAuthenticate()`、`RoleGrant.isEffective(now)`、`Role.update(...)`；
-* 角色继承由 `RoleHierarchy` 纯函数展开，权限集合由 `PermissionResolver` 过滤，应用用例只编排读取与计算；
-* `application` 只依赖领域对象、领域仓储接口和应用端口，JPA、JWT、AES 与 Redis 等实现留在 `infrastructure`；
-* 结构化版本保留线性 Service 过程，用于对照规则散落、实体贫血与依赖方向差异。
-
-=== 8.4 V1.0 遗留问题的处理
-
-[cols="3,1,2"]
+.表 2-6 M02 类说明
+[cols="2,1,4,4,4,1"]
 |===
-| V1.0 第 9.5 节指出的问题 | 状态 | 处理
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
 
-| 只有模块清单，没有结构图 | 已解决 | 5.3 节模块结构图
-
-| DFD 中 D7 语义含糊、决策缓存未登记、P4 黑洞/奇迹混合、P1↔P3 经 D5 的读写未画 | 已解决 | 第 4 章重画并逐条检查
-
-| M08 与 M10 共享 Redis 的公共耦合 | 已采用 | 统一经 `PermissionCacheComponent` 访问
-
-| 第 19 套系统适配层、HR 事件契约 | 扩展 | 课程范围外
+| `AccountManagementUseCase` | 控制 | 账号生命周期编排；类级事务 | `userRepository`、`organizationRepository`、`roleGrantRepository`、`tokenRepository`、`crypto`、`auditTrail`、`clock` | `create(...)`、`page(...)`、`changeStatus(...)`、`transfer(...)`、`toView(...)` | FR-01～FR-05
+| `UserAccount` | 实体 | 账号状态与归属的行为归属 | `id`、`userNo`、`passwordHash`、`nameEnc`、`orgId`、`post`、`status`、`leaveTime`、`version` | `changeStatus(AccountStatus,Long,LocalDateTime)`、`transferTo(...)`、`canAuthenticate()` | FR-02、FR-04
+| `Organization` | 实体 | 组织有效性校验 | `id`、`status`、`deleted` | `isActive()`、`isDeleted()` | FR-01
 |===
 
-== 9 关键包图、类图与顺序图
-
-本章图中的类名、字段、方法、消息顺序和异常路径均来自当前 `backend/src/main/java/com/polyauth/service/structured/`、`backend/src/main/java/com/polyauth/service/ddd/` 与 `web/` 实现。`RBAC_UML.drawio` 是包含全部页面、可直接编辑的多页源图；SVG 由 Draw.io 导出并保留矢量结构，PNG 是文档插图。
-
-=== 9.1 双后端包图
-
-包图直接对应当前 Java 包的编译期依赖。结构化后端按功能过程分层；OOP 后端把领域模型放在中心，基础设施通过端口适配。
-
-.结构化后端与 OOP 后端包图
-image::包图_双后端.png[PolyAuth 双后端包图,width=100%]
-
-=== 9.2 结构化后端类图
-
-认证图以 `AuthService` 为几何中心和视觉中心；控制器、拦截器、加密组件、日志组件与两个仓储分布在四周。对象字段对应实线空心箭头关联，箭头旁标注实际 `role name`。
-
-.AuthService 认证核心类图
-image::类图_结构化后端_认证.png[AuthService 认证核心类图,width=100%]
-
-权限决策图以 `DecisionService` 为中心。调用方位于上侧和左右两侧，四个 Repository 位于下侧；判定线不会穿过任何非端点类框。
-
-.DecisionService 权限决策类图
-image::类图_结构化后端_权限决策.png[DecisionService 权限决策类图,width=100%]
-
-=== 9.3 面向对象后端类图
-
-认证类图以 `AuthenticationUseCase` 为中心，应用层字段类型均为业务端口；JWT、JPA、密码哈希、姓名加密等具体实现不反向进入用例层。
-
-.AuthenticationUseCase 认证用例类图
-image::类图_面向对象后端_认证.png[AuthenticationUseCase 认证用例类图,width=100%]
-
-权限类图以 `PermissionAccessUseCase` 为中心。仓储只提供授权事实，`PermissionResolver` 与 `RoleHierarchy` 负责静态纯计算，体现“数据读取”和“规则计算”分离。
-
-.PermissionAccessUseCase 权限查询类图
-image::类图_面向对象后端_权限决策.png[PermissionAccessUseCase 权限查询类图,width=100%]
-
-=== 9.4 结构化后端顺序图
-
-登录图使用 `alt` 区分成功登录和密码校验失败。同步调用编号；返回值、异常与 401 响应使用虚线空心箭头且不编号。异常直接从仍处于激活状态的 `AuthService` 执行条返回控制器执行条。
-
-.结构化后端登录成功与凭证失败
-image::顺序图_结构化后端_登录.png[结构化后端登录顺序图,width=100%]
-
-管理端鉴权图先完成令牌认证和 API 映射查询，再进入默认拒绝的 `alt`。成功分支包含用户状态、有效授权、父角色循环和权限候选过滤；失败分支从 `AuthInterceptor` 的活动执行条直接抛出 403 语义异常。
-
-.结构化后端管理端默认拒绝鉴权
-image::顺序图_结构化后端_管理端鉴权.png[结构化后端管理端鉴权顺序图,width=100%]
-
-角色权限授予图的 `loop` 完整框住逐项查询权限和保存绑定的两个独立执行条；循环前的角色/已有绑定查询、循环后的快照读取和审计记录均留在框外。
-
-.结构化后端角色前端权限授予
-image::顺序图_结构化后端_角色权限授予.png[结构化后端角色权限授予顺序图,width=100%]
-
-=== 9.5 面向对象后端顺序图
-
-权限查询主图展示 `AuthController → OperationAccessUseCase → OperationCatalogRepository → PermissionAccessUseCase` 的依赖方向，并进入 `PermissionResolver` 与 `RoleHierarchy`。为避免十一个 lifeline 被压进一张超宽图，仓储读取与静态计算细部单独成图。
-
-.面向对象后端按 operationId 查询权限
-image::顺序图_面向对象后端_权限查询.png[面向对象后端权限查询顺序图,width=100%]
-
-.面向对象后端权限决议细部
-image::顺序图_面向对象后端_权限决议细部.png[面向对象后端权限决议细部顺序图,width=100%]
-
-=== 9.6 API 与 GRASP 原则对照
-
-教师随机抽取 API 时，可按下列映射回答。每项都以当前 OOP 代码为依据，不把结构化后端的 Service 过程描述成领域对象行为。
-
-[cols="2,2,4"]
+.表 2-7 M02 账号状态迁移
+[cols="2,2,4,3"]
 |===
-| API / 组件 | GRASP 原则 | 代码证据
+| 当前状态 | 目标状态 | 允许 | 附加动作
 
-| `GET /auth/api-permissions/{operationId}` | 控制器、间接 | `AuthController` 只接收 HTTP 请求；`OperationAccessUseCase` 读取 operationId 映射并转交 `PermissionAccessUseCase`，控制器不计算权限
-
-| `PermissionAccessUseCase.hasPermission(...)` | 低耦合、受保护变化 | 用例只依赖 `RoleGrantRepository`、`RoleRepository`、`UserAccountRepository` 等领域端口；JPA 和 JWT 实现通过 infrastructure 适配
-
-| `UserAccount.canAuthenticate()` | 信息专家 | 账号状态由 `UserAccount` 自己判断，调用方不读取字段后重复拼装状态规则
-
-| `RoleGrant.isEffective(now)` | 信息专家 | 授权有效期由授权对象自己维护，应用用例只注入当前时间
-
-| `RoleHierarchy.activeRoleIds(...)` | 纯虚构、高内聚 | 角色继承展开是无副作用的领域服务，不需要持久化对象承担继承算法
-
-| `PermissionResolver.resolve(...)` | 纯虚构、低耦合 | 权限过滤与去重只处理已读取事实，不访问 Repository、事务或日志
-
-| `JpaRoleRepositoryAdapter` 等适配器 | 受保护变化、间接 | 领域仓储端口隔离数据库技术；替换 JPA 实现不改变 application 和 domain 的签名
+| NORMAL | DISABLED | 是 | 吊销全部令牌
+| NORMAL | LOCKED | 是 | 吊销全部令牌
+| NORMAL | SEALED | 是 | 记录离职时间、吊销令牌、回收全部角色
+| DISABLED / LOCKED | NORMAL | 是 | 无
+| SEALED | 任意 | 否 | 抛 `USER_ALREADY_SEALED`（封存不可逆）
+| 任意 | 非法枚举 | 否 | 抛 `PARAM_INVALID`
 |===
 
-=== 9.7 JavaEE 技术实现映射
+[.table-note]
+说明：`UserAccount.changeStatus` 内部校验“已封存不可再变更”，应用层把 `DomainRuleException` 翻译为 `UseCaseException(USER_ALREADY_SEALED)`。`changeStatus` 与封存级联在同一事务；令牌吊销使用 `revokeAllForUser`，角色回收逐条 `revoke` 后保存。
 
+⚠️ *边界声明*：类图只画签名，状态迁移规则在本表与 2.2.4 伪代码中表达；不在类图里写 if/else。
+
+*完整类清单*：`AccountManagementUseCase`（账号用例）、`UserAccount`（账号聚合）、`Organization`（组织校验）、`UserAccountRepository`/`OrganizationRepository`/`RoleGrantRepository`/`TokenSessionRepository`（端口）、`AccountCrypto`（加密/脱敏）、`AuditTrail`（审计）、`UserController`（HTTP 边界）。
+
+==== 2.2.3 方法级时序图
+
+*前置条件*：目标账号存在且未封存；目标状态为合法枚举；操作人来自请求属性，客户端不可伪造。
+
+.图 2-5 M02 账号状态变更正常流（方法级）
+image::详设_时序_M02_状态变更正常.png[M02 状态变更正常流,width=100%]
+
+*调用顺序*：`UserPage → UserController.changeStatus(...)` → `DddAccountService` → `AccountManagementUseCase.changeStatus(...)`；用例 `require` 读取账号，调用 `UserAccount.changeStatus` 生成新状态对象，`save` 落库；目标状态非 `NORMAL` 时调用 `TokenSessionRepository.revokeAllForUser`；最后写 `CHANGE_USER_STATUS` 前后快照审计。
+
+*关键判断*：`SEALED` 分支额外设置 `leaveTime` 并调用 `RoleGrantRepository.findByUserId` 逐条 `revoke`；`DISABLED/LOCKED` 只吊销令牌，不回收角色。
+
+*事务与回滚*：账号状态、令牌吊销、角色回收、审计在同一事务；任一步失败整体回滚，账号状态不会“改了一半”。令牌吊销是数据库状态更新，不依赖 Redis，故事务内可回滚。
+
+*对应*：概设图 4-2（账号状态图）与表 4-1；概设无对应系统级时序图；需求 FR-02、FR-05、FR-34。
+
+.图 2-6 M02 封存异常流（方法级）
+image::详设_时序_M02_封存异常.png[M02 封存异常流,width=100%]
+
+*异常路径*：账号已封存时，`UserAccount.changeStatus` 抛出 `DomainRuleException(USER_ALREADY_SEALED)`；应用层捕获并翻译为 `UseCaseException(USER_ALREADY_SEALED, 3004)`；全局异常处理器返回 HTTP 409。该分支不写库、不吊销令牌、不产生新的角色回收。
+
+⚠️ *边界声明*：时序图只画跨对象调用与异常返回；`require`、`snapshot` 等局部逻辑不画。
+
+==== 2.2.4 算法与处理逻辑
+
+*算法 1：账号状态变更（输入：userId、targetStatus、reason、operatorId；输出：UserAccount）*
+
+[source,text]
+----
+输入: userId, targetStatus, reason, operatorId
+输出: UserAccount(saved)
+异常: PARAM_INVALID / RESOURCE_NOT_FOUND / USER_ALREADY_SEALED
+
+01 target ← AccountStatus.valueOf(targetStatus)      // 非法枚举 → PARAM_INVALID
+02 user ← userRepository.findById(userId)
+03          .filter(!deleted).orElseThrow(RESOURCE_NOT_FOUND)
+04 before ← snapshot(user)                            // 只含 id/status/leaveTime/orgId/post
+05 changed ← user.changeStatus(target, operatorId, now)
+06           // 领域对象内部：若当前 SEALED → DomainRuleException(USER_ALREADY_SEALED)
+07 saved ← userRepository.save(changed)
+08 若 target != NORMAL:
+09     tokenRepository.revokeAllForUser(userId, clock.instant())
+10 若 target == SEALED:
+11     for grant in roleGrantRepository.findByUserId(userId):
+12         若 grant.status == ACTIVE: grant.revoke(now); roleGrantRepository.save(grant)
+13 auditTrail.recordPermissionChange(operatorId, "ADMIN",
+14     "CHANGE_USER_STATUS", "user:"+userId, before, snapshot(saved))
+15 返回 saved
+----
+
+==== 2.2.5 模块内数据结构
+
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
+
+=== 2.3 M04 角色与授权（核心）
+
+==== 2.3.1 模块概述
+
+*职责*：角色定义、修改、启停、多继承、互斥；用户—角色授予/撤销/查询；角色—前端权限绑定/解绑；授权有效期与防越权授予。
+
+*边界*：角色定义维护“角色是什么”，授权维护“谁在何时被授予了什么”；权限判定委托 M07，缓存失效委托 M10。
+
+*对应*：概要设计 M04；需求 FR-12～FR-16、FR-20、FR-27～FR-29、FR-41～FR-42；ATAM S4（即时生效）。
+
+*实现对照*：DDD 为 `RoleManagementUseCase`；结构化为 `RoleService`。两者共享 `RoleHierarchy` 展开规则、唯一约束与锁组件；临时授权到期由基础设施 `GrantExpirationScheduler` 扫描，将过期绑定置 `EXPIRED`。
+
+==== 2.3.2 类设计
+
+.图 2-7 M04 角色与授权核心类图
+image::详设_类图_M04_角色授权.png[M04 角色与授权核心类图,width=100%]
+
+.表 2-10 M04 类说明
+[cols="2,1,4,4,4,1"]
+|===
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
+
+| `RoleManagementUseCase` | 控制 | 角色生命周期与授权编排 | 角色/授权/权限/互斥仓储、`permissionAccessUseCase`、`auditTrail`、`clock` | `createRole`、`updateRole`、`grantRole`、`revokeRole`、`bindPermissions`、`unbindPermissions`、`userAssignments`、`roleAssignments`、`bindExclusion` | FR-12～FR-29
+| `Role` | 实体 | 角色定义与继承父集合 | `id`、`roleCode`、`roleName`、`roleType`、`parentIds`、`status`、`version` | `create(...)`、`update(...)`、`isActive()` | FR-12、FR-13
+| `RoleGrant` | 实体 | 授权有效期与状态 | `userId`、`roleId`、`effectiveTime`、`expireTime`、`grantBy`、`reason`、`status`、`revokedAt` | `grant(...)`、`reactivate(...)`、`revoke(Instant)`、`isEffective(Instant)` | FR-27～FR-29
+| `RolePermissionGrant` | 值对象 | 绑定允许的操作 | `roleId`、`permissionId`、`allowedAction`、`createdBy` | `covers(OperationAction)` | FR-18
+| `RoleExclusion` | 值对象 | 互斥对与对端计算 | `roleId`、`excludedRoleId` | `create(...)`、`peerOf(Long)` | FR-14
+|===
+
+.表 2-11 M04 关键关系与约束
+[cols="3,3,3"]
+|===
+| 关系 | 实现方式 | 约束/多重性
+
+| `Role` 自关联（多继承） | `iam_role_parent(role_id,parent_id)` 边表 | 一个子角色 0..N 个父角色；`UNIQUE(role_id,parent_id)`；禁止自继承
+| `RoleGrant` 用户—角色 | `iam_user_role(user_id,role_id)` | 同一用户同一角色最多 1 行；`UNIQUE(user_id,role_id)`；状态 ACTIVE/EXPIRED/REVOKED
+| `RolePermissionGrant` 角色—权限 | `iam_role_permission(role_id,permission_id)` | 同一角色同一权限最多 1 行；`UNIQUE(role_id,permission_id)`
+| `RoleExclusion` 角色—角色 | `iam_role_exclusion(role_id,excluded_role_id)` | 规范化 `role_id < excluded_role_id`；`UNIQUE`；对称关系只存一行
+| 授权有效期 | `effective_time`、`expire_time` | `expire_time > effective_time`；`NULL` 表示长期
+| 内置 DATA_VIEW | 每个角色自动绑定 `permission_id=10009` | 判定时隐式开放该系统全部 `action=VIEW` 权限，不允许解绑
+|===
+
+⚠️ *边界声明*：类图不画方法体；继承展开、互斥校验、操作覆盖的具体步骤见 2.3.4 与 2.4.4。
+
+*完整类清单*：`RoleManagementUseCase`（角色与授权编排）、`Role`/`RoleGrant`/`RolePermissionGrant`/`RoleExclusion`（领域对象）、`RoleRepository`/`RoleGrantRepository`/`RolePermissionRepository`/`PermissionCatalogRepository`（端口）、`AuditTrail`、`RoleController`。
+
+==== 2.3.3 方法级时序图
+
+*前置条件*：目标用户可认证；角色存在且为 `ACTIVE`；用户与角色无互斥冲突；操作人自身权限覆盖待授予角色；失效时间（如有）晚于当前时间。
+
+.图 2-8 M04 用户角色授予正常流（方法级）
+image::详设_时序_M04_授予正常.png[M04 用户角色授予正常流,width=100%]
+
+*调用顺序*：`RolePage → RoleController.assignUser(...)` → `DddRoleService` → `RoleManagementUseCase.grantRole(...)`；依次读取用户、角色、既有授权；`ensureNoExclusion` 校验互斥；`checkGrantBoundary` 校验操作人不能授予超出自身权限的角色；`RoleGrant.grant` 或 `reactivate` 创建/复用授权；保存后写 `GRANT_ROLE` 前后快照。
+
+*关键判断*：既有授权为 `ACTIVE` → `RESOURCE_DUPLICATE`；既有授权为 `REVOKED` → 复用原行 `reactivate`，避免唯一约束冲突；失效时间必须晚于当前时间。
+
+*事务与并发*：方法在 `@Transactional` 内；授权、回收、封存、角色治理以用户或角色为粒度加 Redis 分布式锁（`BusinessLockExecutor`），锁获取失败返回 409/3008；数据库唯一约束 `uk_user_role` 兜底并发重复授予。
+
+*对应*：概设图 4-7（角色权限变更，用户角色授予为同构流程）；需求 FR-14、FR-27、FR-42。
+
+.图 2-9 M04 角色授予异常流：互斥冲突（方法级）
+image::详设_时序_M04_互斥异常.png[M04 角色授予异常流,width=100%]
+
+*异常路径*：读取用户已有有效授权后，`RoleExclusionRepository.findByRole(roleId)` 得到互斥对端，若与已有角色集合相交，抛出 `UseCaseException(ROLE_EXCLUSION_CONFLICT, 3011)`；全局异常处理器返回 409。该分支不写 `iam_user_role`，不写成功快照。
+
+⚠️ *边界声明*：时序图只画跨对象异常抛出与响应；互斥集合求交、有效期过滤等局部逻辑在 2.3.4 伪代码中。
+
+==== 2.3.4 算法与处理逻辑
+
+*算法 1：用户角色授予（输入：GrantRoleCommand；输出：RoleGrant；异常：3005/3011/3010 等）*
+
+[source,text]
+----
+输入: userId, roleId, expireTime, grantBy, reason
+输出: RoleGrant(saved)
+异常: RESOURCE_NOT_FOUND / TARGET_USER_ABNORMAL / PARAM_INVALID /
+      ROLE_EXCLUSION_CONFLICT / RESOURCE_DUPLICATE / NO_FUNCTION_PERM
+
+01 user ← userRepository.findById(userId).orElseThrow(RESOURCE_NOT_FOUND)
+02 若 !user.canAuthenticate(): 抛 TARGET_USER_ABNORMAL("用户状态不允许授权")
+03 role ← requireRole(roleId)                 // 不存在 → RESOURCE_NOT_FOUND
+04 若 !role.isActive(): 抛 PARAM_INVALID("角色已停用")
+05 ensureNoExclusion(userId, roleId)          // 读取已有角色与互斥表，命中则抛 3011
+06 checkGrantBoundary(grantBy, roleId)        // 操作人权限必须覆盖角色权限
+07 若 expireTime != null 且 expireTime <= now: 抛 PARAM_INVALID("失效时间必须晚于当前时间")
+08 existing ← roleGrantRepository.findByUserIdAndRoleId(userId, roleId)
+09 若 existing 存在且 status == ACTIVE: 抛 RESOURCE_DUPLICATE("重复授权")
+10 grant ← existing 存在 ?
+11          existing.reactivate(now, expireTime, grantBy, reason, now) :
+12          RoleGrant.grant(userId, roleId, now, expireTime, grantBy, reason, now)
+13 saved ← roleGrantRepository.save(grant)    // uk_user_role 兜底并发
+14 auditTrail.recordPermissionChange(grantBy, "ADMIN", "GRANT_ROLE",
+15     "user:"+userId+"/role:"+roleId, before, after)
+16 返回 saved
+----
+
+==== 2.3.5 模块内数据结构
+
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
+
+=== 2.4 M07 鉴权决策（核心）
+
+==== 2.4.1 模块概述
+
+*职责*：计算用户在某系统下的前端权限集合；按 `permissionId` 或 `operationId` 做单点/批量判定；为拦截器、统一身份接口、开放接口提供同一判定逻辑。
+
+*边界*：只读授权事实，不写业务数据；认证由 M01 完成；数据权限由 M06 在功能权限通过后联合判定。
+
+*对应*：概要设计 M07；需求 FR-33、FR-37～FR-39、NFR-03、NFR-07；ATAM S1（性能）、S2（安全）、S3（可用性）。
+
+*实现对照*：DDD 为 `PermissionAccessUseCase + OperationAccessUseCase + PermissionResolver + RoleHierarchy`；结构化为 `DecisionService`。
+
+==== 2.4.2 类设计
+
+.图 2-10 M07 鉴权决策核心类图
+image::详设_类图_M07_鉴权决策.png[M07 鉴权决策核心类图,width=100%]
+
+.表 2-14 M07 类说明
+[cols="2,1,4,4,4,1"]
+|===
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
+
+| `PermissionAccessUseCase` | 控制 | 读取事实并调用纯函数计算 | 账号/授权/角色/角色权限/权限目录仓储、`clock` | `permissions(Long,String)`、`hasPermission(Long,String,Long)`、`roleCodes(Long)` | FR-38、FR-39
+| `OperationAccessUseCase` | 控制 | API 入口判定 | `operationCatalogRepository`、`permissionAccessUseCase` | `requireRequest(Long,String,String)`、`operationAllowed(Long,String,String)` | FR-37
+| `PermissionResolver` | 领域服务 | 纯计算权限集合 | — | `resolve(grants,roles,permissionGrants,facts,systemCode,now)` | FR-18、FR-29
+| `RoleHierarchy` | 领域服务 | 角色继承展开 | — | `activeRoleIds(Set,Function)`、`ensureNoCycle(...)` | FR-13
+| `UserAccount` | 实体 | 账号可认证判断 | `status`、`deleted` | `canAuthenticate()` | FR-02
+| `RoleGrant` | 实体 | 授权有效期 | `status`、`effectiveTime`、`expireTime` | `isEffective(Instant)` | FR-27
+| `Role` | 实体 | 角色状态与父集合 | `status`、`parentIds` | `isActive()` | FR-13
+| `RolePermissionGrant` | 值对象 | 绑定允许操作 | `roleId`、`permissionId`、`allowedAction` | `covers(OperationAction)` | FR-18
+| `PermissionFact` | 值对象 | 权限事实 | `permissionId`、`systemCode`、`requiredAction`、`active` | `active()`、`requiredAction()` | FR-19
+|===
+
+.表 2-15 M07 判定语义
 [cols="2,3,3"]
 |===
-| 技术 | 使用位置 | 可演示能力
+| 条件 | 结果 | 说明
 
-| Java 17 | Maven 编译版本、record、sealed 以外的基础语言特性 | `maven.compiler.release=17`
-
-| Spring Boot 3.4.5 | 两个后端 `*Application` 与自动装配 | 独立启动、Actuator 健康检查、配置绑定
-
-| Spring MVC | `interfaces.*Controller`、拦截器、过滤器和全局异常处理 | REST API、统一响应、请求追踪、默认拒绝
-
-| Spring AOP | `LayerLoggingAspect` | API、应用、基础设施分层日志
-
-| Bean Validation | 请求 DTO、Controller 参数 | `@Valid`、`@Positive`、`@Min`、`@Max`、`@Size`
-
-| Spring Data JPA / Hibernate | Structured Repository；OOP infrastructure adapter | 分页、乐观锁、实体映射和事务持久化
-
-| MySQL 8 | `backend/src/main/resources/db/schema.sql`、`backend/src/main/resources/db/seed.sql` | 唯一索引、外键、检查约束、只追加日志触发器
-
-| Druid | 两个后端的数据源配置 | 连接池参数与监控关闭策略
-
-| Redis / Lettuce | `PermissionCacheComponent`、`BusinessLockExecutor`、幂等和防重放 | 版本号缓存、分布式锁、nonce 与请求结果缓存
-
-| JJWT | `AuthService`、`JwtAccessTokenIssuer` | JWT 签发、签名校验、过期与吊销
-
-| Jackson | Spring MVC 与 JWT 序列化 | JSON 契约、ISO 时间与统一字段命名
-
-| Lombok | 构造器、DTO、VO | 消除样板 getter/setter/构造器
-
-| CloneFactory | Structured DTO/VO 同名字段映射 | 编译期生成映射并有人工往返测试
-
-| JUnit 5 / MockMvc / AssertJ / Mockito | 两个后端测试 | 领域规则、Service 行为、HTTP 契约
-
-| JaCoCo | 两个后端 Maven 构建 | 测试覆盖率报告
-
-| Maven | 根聚合、三模块构建 | 模块隔离、依赖解析和完整回归
+| 令牌签名/有效期/吊销任一失败 | 401（2001～2004） | M01 认证阶段
+| 账号非 NORMAL/已删除 | 空权限集合 → 403 | 默认拒绝
+| 无有效角色授权 | 空权限集合 → 403 | 授权有效期过滤
+| 角色停用/删除 | 该角色不计入 | 父角色停用截断继承
+| 权限未映射/未登记 | 403（2007） | API 目录缺失即拒绝
+| 授予操作未覆盖所需操作 | 该权限不计入 | `allowedAction.covers(requiredAction)`
+| 全部通过 | 允许 | 后端放行，前端按集合渲染
 |===
 
-== 附录 A RBAC0 需求追踪
+⚠️ *边界声明*：类图只画签名；判定顺序、集合去重、父角色 BFS 在 2.4.4 伪代码中表达。
 
-[cols="1,1,2,2,2"]
+*完整类清单*：`PermissionAccessUseCase`/`OperationAccessUseCase`（判定入口）、`PermissionResolver`/`RoleHierarchy`（纯计算领域服务）、`UserAccount`/`RoleGrant`/`Role`/`RolePermissionGrant`（事实对象）、账号/授权/角色/角色权限/权限目录/API 目录仓储、`AuthInterceptor`（HTTP 边界）。
+
+==== 2.4.3 方法级时序图
+
+*前置条件*：请求携带 `Authorization: Bearer`；API 已登记为 `iam_api` 且映射前端权限；用户拥有该权限。
+
+.图 2-11 M07 管理端鉴权正常流（方法级）
+image::详设_时序_M07_鉴权正常.png[M07 管理端鉴权正常流,width=100%]
+
+*调用顺序*：`AuthInterceptor.preHandle` 先调用 `AuthUseCase.authenticateSession`（内部 `AuthenticationUseCase.authenticate` 校验令牌哈希、吊销与过期），再按 `BEST_MATCHING_PATTERN_ATTRIBUTE + HTTP 方法` 查 API 目录，最后调用 `DecisionUseCase.hasPermission`；`PermissionAccessUseCase` 读取账号、授权、角色、角色权限与权限事实，交给 `PermissionResolver.resolve` 纯计算；命中则放行。
+
+*关键判断*：`requireRequest` 在 API 未登记、`permissionId` 为空、`hasPermission=false` 三种情况都抛 `NO_FUNCTION_PERM`，实现 fail-closed。
+
+*性能设计*：`permissions()` 只做一次账号查询、一次授权查询、一次角色全量映射、一次角色权限批量查询、一次权限事实批量查询；批量判定复用同一集合，避免 N+1。Redis 版本快照缓存由 M10 提供（当前代码路径为 `PermissionCacheComponent` 的接口边界）。
+
+*对应*：概设图 4-6（服务端 API 鉴权决策）；需求 FR-33、FR-37、FR-38、FR-39。
+
+.图 2-12 M07 鉴权异常流：无功能权限（方法级）
+image::详设_时序_M07_鉴权异常.png[M07 鉴权异常流,width=100%]
+
+*异常路径*：令牌校验通过，但用户有效角色未授予 API 映射的权限，`permissions()` 返回不含目标 `permissionId` 的集合，`hasPermission=false`；拦截器抛 `NO_FUNCTION_PERM(2007)`，返回 403。若 API 未登记或未映射，`requireRequest` 在更早的目录查询处即抛同一错误，避免泄露“接口存在但无权”的差异。
+
+⚠️ *边界声明*：时序图只画跨对象调用；集合过滤、`covers` 比较等内部逻辑在 2.4.4。
+
+==== 2.4.4 算法与处理逻辑
+
+*算法 1：计算用户权限集合（输入：userId、systemCode；输出：Set<Long>）*
+
+[source,text]
+----
+输入: userId, systemCode
+输出: Set<Long> 前端权限 ID 集合（不可变、升序）
+异常: 无（查询失败按空集合处理，由调用方拒绝）
+
+01 user ← userRepository.findById(userId).orElse(null)
+02 若 user == null 或 !user.canAuthenticate(): 返回 Set.of()
+03 grants ← roleGrantRepository.findByUserId(userId)
+04 若 grants 为空: 返回 Set.of()
+05 roles ← roleRepository.findAll() 转 Map<id, Role>
+06 permissionGrants ← rolePermissionRepository.findByRoleIds(roles.keySet())
+07 若 permissionGrants 为空: 返回 Set.of()
+08 permissionIds ← distinct(permissionGrants.permissionId)
+09 facts ← permissionCatalogRepository.findFacts(permissionIds)
+10 result ← PermissionResolver.resolve(grants, roles, permissionGrants,
+11             facts, systemCode, clock.instant())
+12 若用户拥有 DATA_VIEW(10009):
+13      result ← result ∪ { f.permissionId | f ∈ findViewFacts(systemCode),
+14                            f.active && f.requiredAction == VIEW }
+15 返回 不可变升序集合(result)
+----
+
+==== 2.4.5 模块内数据结构
+
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
+
+=== 2.5 M03 组织机构（非核心）
+
+==== 2.5.1 模块概述
+
+*职责*：维护总公司→分公司→部门→项目经理部四级组织树；支持树查询、详情、直接下级、新建、修改/停用、移动（调整上级）与祖先路径刷新。
+
+*边界*：组织节点是账号归属主数据与审计归属快照；不负责账号授权。节点停用级联停用后代；移动只改组织树，不改历史日志中的组织快照。
+
+*对应*：概要设计 M03；需求 FR-08～FR-09；非核心（主数据维护，无独立业务状态机）。
+
+*实现对照*：DDD 为 `OrganizationUseCase`；结构化为 `OrganizationService`。
+
+==== 2.5.2 类设计
+
+.图 2-13 M03 组织机构核心类图
+image::详设_类图_M03_组织.png[M03 组织机构核心类图,width=100%]
+
+.表 2-18 M03 类说明
+[cols="2,1,4,4,4,1"]
 |===
-| 需求 | 模块 | 实现 | 接口 | 数据表
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
 
-| FR-01 账号建立 | M02 | `AccountService.createUser` | `POST /users` | `iam_user`
-
-| FR-02 状态管理 | M02 | `AccountService.changeStatus` | `PUT /users/{userId}/status` | `iam_user`
-
-| FR-05 离职封存 | M02、M01、M07 | `changeStatus` → `revokeUserTokens`、`revokeAllRoles` | `PUT /users/{userId}/status` | `iam_user`、`iam_token`、`iam_user_role`
-
-| FR-12 角色定义 | M04 | `RoleService.createRole / getRole / listRoles` | `POST /roles`、`GET /roles`、`GET /roles/{roleId}` | `iam_role`
-
-| FR-17～FR-19 权限与 API 映射 | M05 | `SystemService`、`PermissionService`、`ApiService` | `POST /systems`、`POST /permissions`、`POST /apis`、`POST /permissions/{permissionId}/apis/{apiId}` | `iam_system`、`iam_permission`、`iam_api`
-
-| FR-27 授权 | M05、M07 | `RoleService.bindRolePermissions`、`RoleService.grantRole` | `POST /roles/{roleId}/permissions`、`POST /roles/{roleId}/assignments` | `iam_role_permission`、`iam_user_role`
-
-| FR-28 回收 | M05、M07 | `RoleService.unbindRolePermissions`、`RoleService.revokeRole` | `DELETE /roles/{roleId}/permissions`、`DELETE /roles/{roleId}/assignments/{userId}` | 同上
-
-| FR-31、FR-32 登录与令牌 | M01 | `AuthService.login / logout / validateToken` | `POST /auth/login`、`POST /auth/logout`、`GET /auth/validate` | `iam_user`、`iam_token`
-
-| FR-33、FR-39 鉴权与权限查询 | M08 | `DecisionService`、`IdentityService` | `GET /auth/me`、`GET /auth/permissions/{permission}`、`GET /auth/api-permissions/{operationId}` | 只读
-
-| FR-37 后端 API 鉴权 | M01、M08 | `AuthInterceptor` | 全部管理接口（登录除外） | `iam_token`、`iam_api`、`iam_permission` 等
-
-| FR-08、FR-09 组织树 | M03 | `OrganizationService` | `GET/POST /organizations`、`GET /organizations/{orgId}`、`GET /organizations/{orgId}/children`、`PUT /organizations/{orgId}/parent`、`PUT /organizations/{orgId}` | `iam_org`
-
-| FR-48、FR-49 加密与脱敏 | M11、M02 | `CryptoComponent`、`AccountService.toView` | 用户相关接口 | `iam_user`
+| `OrganizationUseCase` | 控制 | 组织树用例编排 | `repository`、`auditTrail` | `create`、`update`、`tree`、`move`、`children` | FR-08～FR-09
+| `Organization` | 实体 | 节点路径与层级规则 | `id`、`parentId`、`ancestors`、`orgCode`、`orgType`、`status`、`version` | `reparent`、`withAncestors`、`contains`、`selfPath`、`disable` | FR-09
 |===
 
-== 附录 B 图源
+关系说明：`OrganizationUseCase` 通过字段 `repository` 关联 `OrganizationRepository`（1:1）；`Organization` 是仓储的返回/参数类型（依赖）；`OrganizationType`/`OrganizationStatus` 为枚举依赖。`ancestors` 存“0,根ID,…,父ID”，根节点为 `0`；子树查询要求路径等于前缀或以“前缀,”开头，避免 `0,1` 误匹配 `0,12`。
 
-数据流图与模块结构图由 `docs/diagram-src/` 下的脚本生成，修改后在该目录执行：
+⚠️ *边界声明*：类图只给签名；移动防环、层级校验与后代路径替换在 2.5.4 伪代码中。
 
-[source,bash]
+*完整类清单*：`OrganizationUseCase`（组织用例）、`Organization`（节点路径）、`OrganizationRepository`（端口）、`OrganizationType`/`OrganizationStatus`（枚举）、`AuditTrail`、`OrganizationController`。
+
+==== 2.5.3 方法级时序图
+
+*前置条件*：节点与新上级均存在且未删除；新上级不是自身或自身后代；新上级层级高于本节点。
+
+.图 2-14 M03 组织节点移动正常流（方法级）
+image::详设_时序_M03_组织移动.png[M03 组织节点移动正常流,width=100%]
+
+*调用顺序*：`OrganizationPage → OrganizationController.move(orgId,newParentId)` → `DddOrganizationService` → `OrganizationUseCase.move`；先 `require` 读取节点与新上级，`parent.contains(orgId)` 防环，`findByAncestorsPrefix` 读取全部后代，`node.reparent` 计算新路径，`saveAll` 批量刷新后代 `ancestors`，最后写 `MOVE_ORGANIZATION` 审计。
+
+*异常路径（文字说明）*：节点或新上级不存在 → `RESOURCE_NOT_FOUND`；新上级是自身或后代 → `ORGANIZATION_INVALID_MOVE`（409/3003）；新上级层级不高于本节点 → 同一错误；编码重复 → `RESOURCE_DUPLICATE`（409/3009）。所有写操作在同一事务，后代路径刷新失败整体回滚。
+
+⚠️ *边界声明*：时序图只画跨对象调用；递归/前缀计算在伪代码中。
+
+==== 2.5.4 算法与处理逻辑
+
+本模块的关键处理逻辑以“校验—读取/写入—审计”三步为主；分支与异常路径已在 2.X.3 时序图及其下方文字说明中给出，不再重复伪代码。具体校验规则见表 2-18、表 2-21、表 2-24、表 2-27、表 2-30、表 2-33。
+
+==== 2.5.5 模块内数据结构
+
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
+
+=== 2.6 M05 权限目录（非核心）
+
+==== 2.6.1 模块概述
+
+*职责*：业务系统登记；前端菜单/按钮权限树维护；后端 API 独立登记；API 与前端权限的 1:N 映射；按 `systemId` 查询目录。
+
+*边界*：只维护“权限目录是什么”，不负责角色授权（M04）与判定（M07）。权限树节点与 API 必须属于同一系统，禁止跨系统映射。
+
+*对应*：概要设计 M05；需求 FR-17～FR-19、FR-35、NFR-13；非核心（配置型功能）。
+
+*实现对照*：DDD 为 `SystemManagementUseCase + PermissionCatalogUseCase + ApiCatalogUseCase`；结构化为 `SystemService + PermissionService + ApiService`。
+
+==== 2.6.2 类设计
+
+.图 2-15 M05 权限目录核心类图
+image::详设_类图_M05_权限目录.png[M05 权限目录核心类图,width=100%]
+
+.表 2-21 M05 类说明
+[cols="2,1,4,4,4,1"]
+|===
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
+
+| `PermissionCatalogUseCase` | 控制 | 权限树与 API 映射编排 | `permissionRepository`、`apiRepository`、`systemRepository` | `create`、`list`、`bindApi`、`unbindApi` | FR-17～FR-19
+| `SystemManagementUseCase` | 控制 | 系统登记 | `repository` | `register`、`list`、`get` | FR-35
+| `ApiCatalogUseCase` | 控制 | API 登记 | `apiRepository`、`systemRepository` | `register`、`list`、`get` | FR-19
+| `BusinessSystem` | 实体 | 系统定义 | `systemCode`、`systemName`、`callbackUrl`、`status`、`deleted` | `create`、`isActive` | FR-35
+| `PermissionNode` | 实体 | 权限树节点 | `systemId`、`parentId`、`permissionCode`、`permissionType`、`action`、`status` | `create`、`isActive` | FR-17～FR-18
+| `ApiEndpoint` | 实体 | API 目录项 | `systemId`、`permissionId`、`apiCode`、`apiPath`、`httpMethod` | `create`、`mapPermission` | FR-19
+|===
+
+关系说明：`PermissionNode` 与 `ApiEndpoint` 为 1:N（一个前端权限可映射多个 API）；`ApiEndpoint.permissionId` 为空表示未映射，鉴权默认拒绝；`PermissionNode.parentId` 自关联，父子必须同系统（应用层校验）。所有编码在系统内唯一。
+
+⚠️ *边界声明*：类图不画方法体；唯一性、同系统校验和操作枚举校验在 2.6.4。
+
+*完整类清单*：`SystemManagementUseCase`/`PermissionCatalogUseCase`/`ApiCatalogUseCase`（目录用例）、`BusinessSystem`/`PermissionNode`/`ApiEndpoint`（实体）、`SystemRepository`/`PermissionAdministrationRepository`/`ApiAdministrationRepository`（端口）。
+
+==== 2.6.3 方法级时序图
+
+*前置条件*：系统存在且未删除；父权限（如有）属于同一系统；权限编码在系统内唯一；`action` 为 12 种之一。
+
+.图 2-16 M05 前端权限登记正常流（方法级）
+image::详设_时序_M05_权限登记.png[M05 前端权限登记正常流,width=100%]
+
+*调用顺序*：`PermissionPage → PermissionController.create(...)` → `DddPermissionService` → `PermissionCatalogUseCase.create`；先校验系统存在，再校验父权限同系统，再查编码重复，最后 `PermissionNode.create` 并保存。
+
+*异常路径（文字说明）*：系统不存在 → `RESOURCE_NOT_FOUND`；父权限不存在或跨系统 → `RESOURCE_NOT_FOUND` / `PARAM_INVALID`；编码重复 → `RESOURCE_DUPLICATE`（409/3009）；`action` 非法 → `PARAM_INVALID`。API 映射时还需校验权限与 API 同系统，否则 `PARAM_INVALID`。
+
+⚠️ *边界声明*：时序图只画跨对象调用；校验顺序与分支在伪代码中。
+
+==== 2.6.4 算法与处理逻辑
+
+本模块的关键处理逻辑以“校验—读取/写入—审计”三步为主；分支与异常路径已在 2.X.3 时序图及其下方文字说明中给出，不再重复伪代码。具体校验规则见表 2-18、表 2-21、表 2-24、表 2-27、表 2-30、表 2-33。
+
+==== 2.6.5 模块内数据结构
+
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
+
+=== 2.7 M08 审计日志（非核心）
+
+==== 2.7.1 模块概述
+
+*职责*：普通操作日志与权限变更日志统一写入 `iam_log`；按用户、系统、类型、动作、成功状态、时间范围分页查询；CSV 导出（防公式注入）；权限变更保存前后快照。
+
+*边界*：日志只追加，不提供更新/删除接口；数据库触发器拒绝 UPDATE/DELETE。审计写入由 `AuditTrail` 端口统一；普通操作日志用独立事务，避免业务回滚丢失失败审计。
+
+*对应*：概要设计 M08；需求 FR-42、FR-44～FR-47、NFR-09。虽对应 ATAM S5（可审计性，H/H），但按模板“日志为辅助功能”列为非核心，仍给出类图、正常流时序图、异常文字说明与只追加机制。
+
+*实现对照*：DDD 为 `AuditQueryUseCase + JpaAuditTrailAdapter`；结构化为 `LogService`。AOP 层 `LayerLoggingAspect` 输出分层日志，不写入只追加的 `iam_log` 审计事实。
+
+==== 2.7.2 类设计
+
+.图 2-17 M08 审计日志核心类图
+image::详设_类图_M08_审计.png[M08 审计日志核心类图,width=100%]
+
+.表 2-24 M08 类说明
+[cols="2,1,4,4,4,1"]
+|===
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
+
+| `AuditQueryUseCase` | 控制 | 日志查询/导出 | `repository` | `page`、`export`、`csv` | FR-44～FR-46
+| `AuditQuery` | 值对象 | 查询条件 | `userId`、`systemCode`、`logType`、`username`、`action`、`success`、`startTime`、`endTime` | — | FR-45
+| `AuditEntry` | 只读模型 | 日志行 | `logId`、`logType`、`userId`、`action`、`operateTime`、`success`、`beforeSnapshot`、`afterSnapshot`、`requestId` | — | FR-44
+| `LogService` | 结构化服务 | 统一日志写/读 | `logRepository`、`objectMapper` | `record`、`recordPermissionChange`、`queryLogs`、`exportLogs`、`toCsv` | FR-44～FR-47
+|===
+
+关系说明：`AuditQueryUseCase` 只读 `AuditQueryRepository`；写路径由 `AuditTrail` 端口进入 `LogService`（结构化）或 `JpaAuditTrailAdapter`（DDD），二者都落到 `iam_log`。`AuditEntry` 为只读投影，不暴露 JPA 实体。
+
+⚠️ *边界声明*：类图只给签名；日志类型枚举、导出上限、CSV 转义在 2.7.4。
+
+*完整类清单*：`AuditQueryUseCase`（查询/导出）、`AuditQuery`/`AuditEntry`（值对象/只读模型）、`AuditTrail`（写入端口）、`AuditQueryRepository`（查询端口）、`LogService`（结构化实现）、`LogController`（HTTP 边界）。
+
+==== 2.7.3 方法级时序图
+
+*前置条件*：查询条件合法；`logType ∈ {ACTION, PERMISSION_CHANGE}`；`success ∈ {0,1}`；`startTime ≤ endTime`；导出不超过 100000 行。
+
+.图 2-18 M08 审计日志查询与导出正常流（方法级）
+image::详设_时序_M08_日志查询导出.png[M08 审计日志查询与导出正常流,width=100%]
+
+*调用顺序*：`AuditPage → LogController.page(...)` → `AuditQueryUseCase.page` → `AuditQueryRepository.findPage`；导出时 `export` 先校验条件，再 `findForExport(100000)`，超过上限抛 `PARAM_INVALID`，最后 `csv(entries)` 生成带 BOM/转义的 UTF-8 CSV。
+
+*异常路径（文字说明）*：`logType` 非法 → `PARAM_INVALID`；`success` 非 0/1 → `PARAM_INVALID`；开始时间晚于结束时间 → `PARAM_INVALID`；导出超过 100000 行 → `PARAM_INVALID`（400），提示缩小时间范围。日志写入失败由 `LogService.record` 的独立事务处理，不阻断主业务；权限变更快照写入失败随主事务回滚。
+
+⚠️ *边界声明*：时序图只画跨对象调用；CSV 转义与查询条件规范化在伪代码中。
+
+==== 2.7.4 算法与处理逻辑
+
+本模块的关键处理逻辑以“校验—读取/写入—审计”三步为主；分支与异常路径已在 2.X.3 时序图及其下方文字说明中给出，不再重复伪代码。具体校验规则见表 2-18、表 2-21、表 2-24、表 2-27、表 2-30、表 2-33。
+
+==== 2.7.5 模块内数据结构
+
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
+
+=== 2.8 M09 安全与加解密（非核心）
+
+==== 2.8.1 模块概述
+
+*职责*：姓名/电话 AES-256-GCM 加解密；密码 PBKDF2-HMAC-SHA256 哈希与常量时间校验；检索 HMAC-SHA256；展示脱敏；接入方签名 HMAC。
+
+*边界*：只做密码学原语与脱敏，不决定“谁能看明文”；明文查看由独立功能点与审计保护（M02/M11）。密钥从配置/环境变量注入，不硬编码。
+
+*对应*：概要设计 M09；需求 FR-48～FR-49、NFR-01；非核心（工具组件）。
+
+*实现对照*：DDD 通过 `AccountCrypto`、`PasswordVerifier`、`NameCipher`、`TokenSecretHasher` 端口使用；基础设施实现为 `AesNameCipher`、`Pbkdf2PasswordVerifier`、`HmacTokenSecretHasher`，均委托 `CryptoComponent`。
+
+==== 2.8.2 类设计
+
+.图 2-19 M09 安全与加解密核心类图
+image::详设_类图_M09_加密.png[M09 安全与加解密核心类图,width=100%]
+
+.表 2-27 M09 类说明
+[cols="2,1,4,4,4,1"]
+|===
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
+
+| `CryptoComponent` | 工具 | 密码学原语 | `aesKey`、`hmacKey`、`nameMaskRule`、`phoneMaskRule` | `encrypt`、`decrypt`、`hash`、`hmacHex`、`hashPassword`、`verifyPassword`、`maskName`、`maskPhone` | FR-48～FR-49
+| `AesNameCipher` | 适配器 | 账号加解密适配 | `cryptoComponent` | `encrypt`、`decrypt`、`hash`、`hashPassword`、`maskName`、`maskPhone` | FR-48～FR-49
+| `Pbkdf2PasswordVerifier` | 适配器 | 密码校验适配 | `cryptoComponent` | `verify` | NFR-04
+| `HmacTokenSecretHasher` | 适配器 | 令牌哈希适配 | `cryptoComponent` | `hash` | NFR-04
+|===
+
+关系说明：应用用例只依赖 `AccountCrypto`/`PasswordVerifier`/`NameCipher` 端口；适配器实现端口并委托 `CryptoComponent`（依赖）。`CryptoComponent` 不依赖任何业务类，保证可独立测试与替换。
+
+⚠️ *边界声明*：类图不画方法体；密文格式、密钥版本与异常处理在 2.8.4。
+
+*完整类清单*：`CryptoComponent`（密码学原语）、`AesNameCipher`/`Pbkdf2PasswordVerifier`/`HmacTokenSecretHasher`（适配器）、`AccountCrypto`/`PasswordVerifier`/`NameCipher`/`TokenSecretHasher`（端口）。
+
+==== 2.8.3 方法级时序图
+
+*前置条件*：`crypto.aes-key`、`crypto.hmac-key` 已由环境变量注入；姓名非空；GCM 提供随机 12 字节 IV。
+
+.图 2-20 M09 敏感字段加密正常流（方法级）
+image::详设_时序_M09_敏感字段加密.png[M09 敏感字段加密正常流,width=100%]
+
+*调用顺序*：`AccountManagementUseCase.create` 调用 `AccountCrypto.encrypt(realName)`，适配器 `AesNameCipher` 委托 `CryptoComponent.encrypt`；`CryptoComponent` 派生 AES-256 密钥、生成 12 字节随机 IV、执行 `AES/GCM/NoPadding`，输出 `v1:Base64(IV‖密文‖Tag)`；随后 `hash(realName)` 生成 HMAC 检索哈希，最后保存账号。
+
+*异常路径（文字说明）*：密钥缺失/长度不足 → 启动或调用时 `IllegalStateException`，由全局异常处理器转为 500；解密失败（密文损坏/密钥版本不匹配）→ `IllegalStateException`，不返回部分明文；密码哈希参数非法 → `IllegalStateException`，不落库。
+
+⚠️ *边界声明*：时序图只画跨对象调用；GCM 参数、PBKDF2 迭代次数与密钥派生在伪代码中。
+
+==== 2.8.4 算法与处理逻辑
+
+本模块的关键处理逻辑以“校验—读取/写入—审计”三步为主；分支与异常路径已在 2.X.3 时序图及其下方文字说明中给出，不再重复伪代码。具体校验规则见表 2-18、表 2-21、表 2-24、表 2-27、表 2-30、表 2-33。
+
+==== 2.8.5 模块内数据结构
+
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
+
+=== 2.9 M10 缓存与并发控制（非核心）
+
+==== 2.9.1 模块概述
+
+*职责*：权限版本号与快照缓存；按业务键的分布式锁；写请求幂等键；开放接口 nonce 防重放。
+
+*边界*：只提供基础设施能力，不做业务判断；Redis 故障时写路径 fail-closed，读路径由业务决定是否回源；本地实现仅用于单副本/测试。
+
+*对应*：概要设计 M10；需求 FR-40～FR-41、NFR-08；非核心（基础设施）。
+
+*实现对照*：`PermissionCacheComponent`、`BusinessLockExecutor`、`IdempotencyFilter`、`RedisIdempotencyStore`、`RedisReplayGuard`。
+
+==== 2.9.2 类设计
+
+.图 2-21 M10 缓存与并发控制核心类图
+image::详设_类图_M10_缓存并发.png[M10 缓存与并发控制核心类图,width=100%]
+
+.表 2-30 M10 类说明
+[cols="2,1,4,4,4,1"]
+|===
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
+
+| `PermissionCacheComponent` | 工具 | 版本缓存与锁 | `redisTemplate`、`cacheTtl`、`cachePrefix`、`lockPrefix` | `currentVersion`、`bumpVersion`、`getPermissionSnapshot`、`putPermissionSnapshot`、`tryLock`、`unlock` | FR-40～FR-41
+| `BusinessLockExecutor` | 工具 | 锁执行器 | `permissionCache`、`redisFailOpen` | `execute(String,Supplier<T>)` | FR-41
+| `IdempotencyFilter` | 过滤器 | 幂等入口 | `idempotencyStore`、`objectMapper`、`ttlSeconds`、`maxBodyBytes` | `doFilterInternal` | FR-41
+| `RedisIdempotencyStore` | 适配器 | Redis 实现 | `redisTemplate` | `acquire`、`complete`、`release` | FR-41
+| `RedisReplayGuard` | 适配器 | Redis 实现 | `redisTemplate` | `tryUse` | NFR-04
+|===
+
+关系说明：`BusinessLockExecutor` 关联 `PermissionCacheComponent`（1:1），锁值保存随机 owner token，释放时用 Lua 原子比较并删除；`IdempotencyFilter` 依赖 `IdempotencyStore` 端口；`RedisIdempotencyStore`/`RedisReplayGuard` 实现端口并共用 `StringRedisTemplate`。
+
+⚠️ *边界声明*：类图不画方法体；锁超时、Lua 脚本、幂等状态机在 2.9.4。
+
+*完整类清单*：`PermissionCacheComponent`（版本缓存/锁）、`BusinessLockExecutor`（锁执行）、`IdempotencyFilter`（幂等入口）、`IdempotencyStore`/`RedisIdempotencyStore`（幂等端口/实现）、`ReplayGuard`/`RedisReplayGuard`（防重放）、`StringRedisTemplate`（Redis 访问）。
+
+==== 2.9.3 方法级时序图
+
+*前置条件*：写请求携带合法 `Idempotency-Key`（长度 ≤128，字符集 `[A-Za-z0-9._:-]`）；Redis 可用或配置允许本地降级。
+
+.图 2-22 M10 写请求幂等与锁控制正常流（方法级）
+image::详设_时序_M10_幂等控制.png[M10 写请求幂等与锁控制正常流,width=100%]
+
+*调用顺序*：`IdempotencyFilter` 先解析表单/请求体并计算请求指纹（方法、URI、Content-Type、Authorization 摘要、参数、body SHA-256），调用 `IdempotencyStore.acquire`；Redis 以 `SETNX` 获取 `ACQUIRED`；业务 Controller 执行；成功响应由 `complete` 写回，后续同键同指纹请求直接重放首次响应。
+
+*异常路径（文字说明）*：同键不同指纹 → `IDEMPOTENCY_CONFLICT`（409/1004）；同键正在处理 → 409/1004；请求体超过 1MB → 413；Redis 不可用且未开启 fail-open → `SERVICE_UNAVAILABLE`（503/5001）；锁获取失败 → `LOCK_ACQUIRE_FAILED`（409/3008）。生产默认 fail-closed。
+
+⚠️ *边界声明*：时序图只画跨对象调用；指纹拼接、状态机分支在伪代码中。
+
+==== 2.9.4 算法与处理逻辑
+
+本模块的关键处理逻辑以“校验—读取/写入—审计”三步为主；分支与异常路径已在 2.X.3 时序图及其下方文字说明中给出，不再重复伪代码。具体校验规则见表 2-18、表 2-21、表 2-24、表 2-27、表 2-30、表 2-33。
+
+==== 2.9.5 模块内数据结构
+
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
+
+=== 2.10 M11 接口适配与前端（非核心）
+
+==== 2.10.1 模块概述
+
+*职责*：管理端与统一身份 HTTP 适配；请求追踪、幂等过滤、认证/鉴权拦截；统一响应 `Result`/`PageResult`；全局异常翻译；Vue 管理后台的路由、菜单、按钮权限渲染与接口调用。
+
+*边界*：Controller 不写业务规则；前端权限仅用于界面渲染，实际操作仍由后端实时判定。
+
+*对应*：概要设计 M11；需求 FR-36、FR-39、NFR-12；非核心（边界层）。
+
+*实现对照*：共享 `api` 层与 `web` 前端；两套后端共用同一 Controller 与契约。
+
+==== 2.10.2 类设计
+
+.图 2-23 M11 接口适配与前端核心类图
+image::详设_类图_M11_接口适配.png[M11 接口适配与前端核心类图,width=100%]
+
+.表 2-33 M11 类说明
+[cols="2,1,4,4,4,1"]
+|===
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
+
+| `AuthInterceptor` | 拦截器 | 令牌认证、API 定位、权限判定、审计 | `authService`、`apiService`、`decisionService`、`logService` | `preHandle`、`afterCompletion`、`bearerToken` | FR-37
+| `IdentityAuthController` | 边界 | 登录/登出/当前用户/权限查询 | `identityService`、`authService` | `login`、`logout`、`currentUser`、`checkPermission` | FR-31～FR-33
+| `UserController` | 边界 | 账号接口 | `accountService` | `create`、`page`、`changeStatus`、`transfer` | FR-01～FR-05
+| `GlobalExceptionHandler` | 通知 | 业务/参数/冲突/未知异常翻译 | — | `handleBusiness`、`handleValidation`、`handleDataIntegrity`、`handleInternal` | NFR-03
+| `Result<T>` | 值对象 | 统一响应 | `code`、`message`、`data`、`requestId`、`timestamp` | `success`、`fail` | FR-36
+| `PageResult<T>` | 值对象 | 分页响应 | `total`、`page`、`pageSize`、`list` | `of` | FR-36
+| `RequestIdFilter` | 过滤器 | 请求追踪 | `ATTR_REQUEST_ID`、`HEADER`、`MDC_KEY` | `doFilterInternal`、`currentRequestId` | NFR-09
+| `WebConfig` | 配置 | 拦截器与 CORS | `authInterceptor`、`openApiAuthInterceptor` | `addInterceptors`、`addCorsMappings` | FR-33
+|===
+
+关系说明：`WebConfig` 注册 `AuthInterceptor` 到 `/**`（排除 `/auth/login`、`/open/**`），注册 `OpenApiAuthInterceptor` 到 `/open/**`；`AuthInterceptor` 依赖 `AuthUseCase`、`ApiUseCase`、`DecisionUseCase`、`LogUseCase` 四个端口；Controller 通过 `Result`/`PageResult` 返回。
+
+⚠️ *边界声明*：类图不画方法体；请求管线顺序、异常映射在 2.10.4 与第 6 章。
+
+*完整类清单*：`AuthInterceptor`（认证/鉴权）、`IdentityAuthController`/`UserController`（边界）、`GlobalExceptionHandler`（异常翻译）、`Result`/`PageResult`（响应）、`RequestIdFilter`（追踪）、`WebConfig`（拦截器/CORS）、`IdempotencyFilter`（幂等）。
+
+==== 2.10.3 方法级时序图
+
+*前置条件*：请求路径命中 Controller；令牌有效；API 已登记且用户有权限。
+
+.图 2-24 M11 管理端请求管线正常流（方法级）
+image::详设_时序_M11_请求管线.png[M11 管理端请求管线正常流,width=100%]
+
+*调用顺序*：`RequestIdFilter` 生成/回写 `X-Request-Id` 并写入 MDC → `IdempotencyFilter` 处理写请求幂等 → `AuthInterceptor.preHandle` 认证与鉴权 → Controller 调用用例 → `Result.success` 包装 → `afterCompletion` 写请求审计 → 响应头携带 `X-Request-Id`。
+
+*异常路径（文字说明）*：认证失败 401（2001～2004）；API 未登记/未映射/无权限 403（2007）；参数校验 400（1001）；资源不存在 404（1005）；唯一约束/乐观锁 409（3009/3008）；未预期异常 500（5000）。统一由 `GlobalExceptionHandler` 翻译，Controller 不写 try-catch。
+
+⚠️ *边界声明*：时序图只画跨对象调用；过滤器内部细节见第 6 章。
+
+==== 2.10.4 算法与处理逻辑
+
+本模块的关键处理逻辑以“校验—读取/写入—审计”三步为主；分支与异常路径已在 2.X.3 时序图及其下方文字说明中给出，不再重复伪代码。具体校验规则见表 2-18、表 2-21、表 2-24、表 2-27、表 2-30、表 2-33。
+
+==== 2.10.5 模块内数据结构
+
+本模块无独立内存数据结构；查询与变更直接使用仓储返回的实体/值对象，审计快照仅在单次请求内存在，详见本节伪代码。
+
+=== 2.11 M06 数据权限（核心）
+
+==== 2.11.1 模块概述
+
+*职责*：维护数据范围字典（全公司/本分公司/本部门/本项目/本人），维护角色-数据范围授权，并在功能权限通过后做资源级联合判定；支持临时授权到期。
+
+*边界*：只读数据范围授权事实，不修改功能权限；功能权限由 M07 判定；数据范围授权由管理端/M04 写入。数据范围只作用于目标组织、项目与用户，不改变前端菜单可见性。
+
+*对应*：概要设计 M06（`DataPermissionService`、`IamRoleDataScope`、`IamDataScope`）；需求 FR-22～FR-26、NFR-03；ATAM S1/S2 判定链、S3 回源。实现状态：目标设计，当前代码未启用数据权限，按概要设计保留。
+
+*完整类清单*：`DataPermissionService`（资源级联合判定）、`RoleGrant`（有效角色授权）、`RoleDataScope`（角色数据范围）、`RoleGrantRepository`/`RoleDataScopeRepository`/`OrganizationRepository`/`UserAccountRepository`（端口）、`AuthInterceptor`（HTTP 边界）、`DataScopeType`（范围枚举）。
+
+==== 2.11.2 类设计
+
+.图 2-25 M06 数据权限核心类图
+image::详设_类图_M06_数据权限.png[M06 数据权限核心类图,width=100%]
+
+.表 2-35 M06 类说明
+[cols="2,1,4,4,4,1"]
+|===
+| 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
+
+| `DataPermissionService` | 控制 | 功能权限通过后的资源级联合判定 | `roleGrantRepository`、`roleDataScopeRepository`、`organizationRepository`、`userAccountRepository`、`clock` | `authorize(...)`、`getEffectiveDataScopes(...)`、`checkScope(...)` | FR-22～FR-26
+| `AuthInterceptor` | 边界 | 认证后调用 M07/M06 判定 | `decisionService` | `preHandle(...)` | FR-37
+| `RoleGrant` | 实体 | 用户-角色授权有效期 | `userId`、`roleId`、`status`、`effectiveTime`、`expireTime` | `isEffective(Instant)` | FR-27
+| `RoleDataScope` | 实体 | 角色-数据范围绑定 | `roleId`、`scopeType`、`orgId`、`projectId`、`status`、`expireTime` | `isActive(Instant)` | FR-22～FR-26
+| `RoleGrantRepository` | 端口 | 读取用户有效角色 | — | `findByUserId(Long)` | FR-22
+| `RoleDataScopeRepository` | 端口 | 读取角色数据范围 | — | `findByRoleIds(Collection<Long>)` | FR-22
+| `OrganizationRepository` | 端口 | 读取目标组织与祖先路径 | — | `findById(Long)`、`findByAncestorsPrefix(String)` | FR-23
+| `UserAccountRepository` | 端口 | 读取目标用户 | — | `findById(Long)` | FR-24
+| `DataScopeType` | 枚举 | 数据范围类型 | `COMPANY`、`BRANCH`、`DEPT`、`PROJECT`、`SELF` | `valueOf(String)` | FR-22
+|===
+
+关系说明：`DataPermissionService` 以字段关联四个仓储（各 1:1），读取 `RoleGrant`/`RoleDataScope` 事实；`RoleDataScope` 多对一归属 `Role`，通过 `role_id` 关联；`OrganizationRepository` 用 `ancestors` 判断目标组织是否在范围内；`UserAccountRepository` 只用于 `SELF` 范围校验。所有属性配套标准 get 访问器，不再逐个列出。
+
+⚠️ *边界声明*：类图只画签名，不写方法体；范围合并与命中判断见 2.11.4 伪代码。
+
+==== 2.11.3 方法级时序图
+
+*前置条件*：M07 已判定功能权限通过；用户至少有一个 ACTIVE 且在有效期内的角色授权；目标上下文包含组织/项目/用户标识。
+
+.图 2-26 M06 数据权限正常流（方法级）
+image::详设_时序_M06_数据权限正常.png[M06 数据权限正常流,width=100%]
+
+*调用顺序*：`AuthInterceptor → DecisionService.authorize(...)` → `DataPermissionService.authorize(...)`；先读取用户有效角色，再读取这些角色的数据范围，按目标组织/项目/用户命中 `COMPANY/BRANCH/DEPT/PROJECT/SELF` 之一；命中返回 `ResourceDecision(ALLOW, matchedScope)`，否则拒绝。
+
+*关键判断*：功能权限不通过时 M06 不被调用；角色为空、范围为空、范围过期、目标越界均返回 DENY，保持默认拒绝。
+
+*对应*：概设图 4-6（服务端 API 鉴权决策中的 `dataperm` 调用）；需求 FR-22～FR-26、NFR-03。
+
+.图 2-27 M06 数据权限异常流：目标越界（方法级）
+image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=100%]
+
+*异常路径*：用户有功能权限，但目标组织/项目/用户不在任何有效数据范围内，`checkScope` 返回 false，`DataPermissionService` 返回 `ResourceDecision(DENY, null)`，M07/拦截器返回 403/2007。该分支不修改任何授权事实。
+
+⚠️ *边界声明*：时序图只画跨对象调用与拒绝返回；范围展开与祖先路径匹配在伪代码中。
+
+==== 2.11.4 算法与处理逻辑
+
+*算法：资源级联合判定（输入：用户、系统、API、目标上下文；输出：ResourceDecision）*
+
+[source,text]
 ----
-python3 dfd1.py ../dfd_1级.svg && ./render.sh ../dfd_1级.svg ../数据流图_1级图.png
+输入: userId, systemCode, apiId, targetOrgId, projectId, targetUserId
+输出: ResourceDecision(allow, matchedScope)
+异常: 无（拒绝用返回值表达；调用方已通过 M07 功能权限）
+
+01 grants ← roleGrantRepository.findByUserId(userId)
+02         .filter(status == ACTIVE)
+03         .filter(grant.isEffective(clock.instant()))
+04 roleIds ← distinct(grants.roleId)
+05 若 roleIds 为空: 返回 DENY
+06 scopes ← roleDataScopeRepository.findByRoleIds(roleIds)
+07          .filter(status == ACTIVE && !expired)
+08 若 scopes 为空: 返回 DENY
+09 for scope in scopes:
+10     switch scope.scopeType:
+11         COMPANY:  若 targetOrg 属于根组织树: 返回 ALLOW(scope)
+13         BRANCH:
+14         DEPT:     若 targetOrgId 在 scope.orgId 子树: 返回 ALLOW(scope)
+15         PROJECT:  若 projectId == scope.projectId: 返回 ALLOW(scope)
+16         SELF:     若 targetUserId == userId: 返回 ALLOW(scope)
+17 返回 DENY
 ----
 
-其余图分别对应 `dfd0.py`、`dfd2_p2.py`、`dfd2_p3.py`、`structure.py`。`render.sh` 用本机 Chrome 按 2 倍分辨率导出 PNG。
+==== 2.11.5 模块内数据结构
 
-类图与顺序图的 Draw.io 多页源文件由自包含的 `build_drawio_uml.py` 生成。类图记录已校核的类、成员和关联定义；顺序图按当前 Java 调用链重新建模：
+*有效范围集合*：`Set<RoleDataScope>`，由 `RoleDataScope` 过滤 `status=ACTIVE`、`expire_time` 后得到，生命周期为单次鉴权请求。*目标上下文* `ResourceContext`：`targetOrgId`、`projectId`、`targetUserId`，由调用方传入，单次请求。*判定结果* `ResourceDecision`：`allow`、`matchedScope`、`reason`，单次请求返回；不进入数据库。
 
-[source,bash]
+=== 2.12 M12 部署与运维（不适用）
+
+⚠️ *本章节不适用，原因*：部署设计（Swarm 编排、Secrets、健康检查、滚动更新）属于概要设计第 10 章与 `docs/deployment-8nodes.md` 的范围；按阶段边界声明，详细设计不重复部署拓扑与运维脚本。
+
+与详细设计相关的约束仅保留两点：密钥通过环境变量/Secrets 注入（`crypto.aes-key`、`crypto.hmac-key`、`jwt.secret`）；Redis/MySQL 不可用时写路径 fail-closed、读路径按第 6.3 节策略处理。具体部署步骤见概设与部署文档。
+
+
+== 3 数据库详细设计
+
+本章基于《概要设计说明书》第 6 节的概要级表结构与 ER 图，细化为可直接建库的完整设计。正文只给表结构表格，完整 DDL 见附录 C；附录 SQL 与本章字段、类型、约束、主外键逐项一致。
+
+=== 3.1 设计约定
+
+数据库为 MySQL 8.0+/InnoDB/utf8mb4；业务表使用 BIGINT 主键，通用字段为 `created_at`、`updated_at`、`version`、`is_deleted`，查询默认过滤 `is_deleted = 0`；完整 DDL 见附录 C。
+
+=== 3.2 表结构详细设计
+
+==== 3.2.1 iam_org 组织机构
+
+.表 3-1 iam_org 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 组织主键
+| parent_id | BIGINT | NULL | FK → iam_org.id，idx_org_parent | 上级组织；根节点为 NULL
+| ancestors | VARCHAR(500) | NOT NULL DEFAULT '0' | idx_org_ancestors | 祖先路径，如 `0,1,12`
+| org_code | VARCHAR(64) | NOT NULL | UK uk_org_code | 组织编码
+| org_name | VARCHAR(128) | NOT NULL | — | 组织名称
+| org_type | VARCHAR(16) | NOT NULL | chk_org_type | HQ/BRANCH/DEPT/PROJECT
+| org_level | TINYINT | NOT NULL | chk_org_level 1..4 | 层级：总公司 1、分公司 2、部门 3、项目部 4
+| leader_user_id | BIGINT | NULL | — | 负责人用户 ID
+| sort_no | INT | NOT NULL DEFAULT 0 | — | 同级排序
+| status | VARCHAR(16) | NOT NULL DEFAULT 'ACTIVE' | — | ACTIVE/DISABLED
+| is_deleted | TINYINT | NOT NULL DEFAULT 0 | — | 软删除标记
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| updated_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE | — | 更新时间
+| version | BIGINT | NOT NULL DEFAULT 0 | 乐观锁 | 版本号
+| created_by | BIGINT | NULL | — | 创建人
+| updated_by | BIGINT | NULL | — | 更新人
+|===
+
+[.table-note]
+约束：`fk_org_parent` 自关联；`chk_org_type` 限制四种类型；`chk_org_level` 限制 1～4；`uk_org_code` 保证编码唯一。
+
+==== 3.2.2 iam_user 用户
+
+.表 3-2 iam_user 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 用户主键
+| user_no | VARCHAR(32) | NOT NULL | UK uk_user_user_no | 登录账号（统一身份 subject）
+| password_hash | VARCHAR(128) | NOT NULL | — | PBKDF2 哈希，格式 `算法$迭代$盐$哈希`
+| name_enc | VARCHAR(512) | NOT NULL | — | 姓名 AES-GCM 密文，`v1:Base64(IV‖密文‖Tag)`
+| name_hash | VARCHAR(64) | NULL | — | 姓名 HMAC-SHA256 检索哈希
+| phone_enc | VARCHAR(512) | NULL | — | 电话 AES-GCM 密文
+| phone_hash | VARCHAR(64) | NULL | — | 电话 HMAC-SHA256 检索哈希
+| org_id | BIGINT | NOT NULL | FK → iam_org.id，idx_user_org | 所属组织
+| post | VARCHAR(64) | NULL | — | 岗位
+| account_status | VARCHAR(16) | NOT NULL DEFAULT 'NORMAL' | chk_user_status，idx_user_status | NORMAL/DISABLED/SEALED/LOCKED
+| leave_time | DATETIME | NULL | — | 离职（封存）时间
+| last_login_at | DATETIME | NULL | — | 最近登录时间
+| is_deleted | TINYINT | NOT NULL DEFAULT 0 | — | 软删除标记
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| updated_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE | — | 更新时间
+| version | BIGINT | NOT NULL DEFAULT 0 | 乐观锁 | 版本号
+| created_by | BIGINT | NULL | — | 创建人
+| updated_by | BIGINT | NULL | — | 更新人
+|===
+
+[.table-note]
+约束：`uk_user_user_no` 唯一；`fk_user_org` 保证组织存在；`chk_user_status` 限制四种状态；姓名/电话不存明文。
+
+==== 3.2.3 iam_role 角色
+
+.表 3-3 iam_role 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 角色主键
+| role_code | VARCHAR(64) | NOT NULL | UK uk_role_code | 角色编码
+| role_name | VARCHAR(128) | NOT NULL | — | 角色名称
+| role_type | VARCHAR(16) | NOT NULL | chk_role_type = FUNC | 功能角色（当前仅 FUNC）
+| parent_id | BIGINT | NULL | FK → iam_role.id，idx_role_parent | 兼容旧单父角色；多继承使用 iam_role_parent
+| status | VARCHAR(16) | NOT NULL DEFAULT 'ACTIVE' | chk_role_status | ACTIVE/DISABLED
+| description | VARCHAR(500) | NULL | — | 描述
+| is_deleted | TINYINT | NOT NULL DEFAULT 0 | — | 软删除标记
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| updated_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE | — | 更新时间
+| version | BIGINT | NOT NULL DEFAULT 0 | 乐观锁 | 版本号
+| created_by | BIGINT | NULL | — | 创建人
+| updated_by | BIGINT | NULL | — | 更新人
+|===
+
+==== 3.2.4 iam_role_parent 角色多继承边
+
+.表 3-4 iam_role_parent 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 边主键
+| role_id | BIGINT | NOT NULL | FK → iam_role.id，uk_role_parent | 子角色
+| parent_id | BIGINT | NOT NULL | FK → iam_role.id，uk_role_parent，idx_role_parent_parent | 父角色
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+|===
+
+[.table-note]
+约束：`uk_role_parent(role_id, parent_id)` 防重复边；`chk_role_parent_not_self` 禁止自继承；应用层 `RoleHierarchy.ensureNoCycle` 防多级环。
+
+==== 3.2.5 iam_user_role 用户—角色授权
+
+.表 3-5 iam_user_role 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 授权主键
+| user_id | BIGINT | NOT NULL | FK → iam_user.id，uk_user_role | 用户
+| role_id | BIGINT | NOT NULL | FK → iam_role.id，uk_user_role，idx_ur_role | 角色
+| effective_time | DATETIME | NULL | chk_user_role_period | 生效时间；NULL 表示立即
+| expire_time | DATETIME | NULL | chk_user_role_period | 失效时间；NULL 表示长期
+| grant_by | BIGINT | NULL | — | 授权人
+| grant_reason | VARCHAR(255) | NULL | — | 授权原因
+| status | VARCHAR(16) | NOT NULL DEFAULT 'ACTIVE' | chk_user_role_status | ACTIVE/EXPIRED/REVOKED
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| updated_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE | — | 更新时间
+| version | BIGINT | NOT NULL DEFAULT 0 | 乐观锁 | 版本号
+|===
+
+[.table-note]
+约束：`uk_user_role(user_id, role_id)` 保证同一用户同一角色只一行；`chk_user_role_period` 要求失效时间晚于生效时间；回收只改状态不删除。
+
+==== 3.2.6 iam_system 接入系统
+
+.表 3-6 iam_system 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 系统主键
+| system_code | VARCHAR(64) | NOT NULL | UK uk_system_code | 系统编码（JWT aud/operationId 所属系统）
+| system_name | VARCHAR(128) | NOT NULL | — | 系统名称
+| callback_url | VARCHAR(500) | NULL | — | 变更回调地址（扩展）
+| public_key | TEXT | NULL | — | 预留公钥
+| app_secret | VARCHAR(128) | NULL | — | 接入方 HMAC 签名密钥
+| status | VARCHAR(16) | NOT NULL DEFAULT 'ACTIVE' | chk_system_status | ACTIVE/DISABLED
+| description | VARCHAR(500) | NULL | — | 描述
+| is_deleted | TINYINT | NOT NULL DEFAULT 0 | — | 软删除标记
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| updated_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE | — | 更新时间
+| version | BIGINT | NOT NULL DEFAULT 0 | 乐观锁 | 版本号
+|===
+
+==== 3.2.7 iam_permission 前端菜单/按钮权限树
+
+.表 3-7 iam_permission 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 权限主键
+| system_id | BIGINT | NOT NULL | FK → iam_system.id，uk_permission_code | 所属系统
+| parent_id | BIGINT | NULL | FK → iam_permission.id，idx_permission_parent | 父菜单；顶级为 NULL
+| permission_code | VARCHAR(64) | NOT NULL | uk_permission_code(system_id, permission_code) | 系统内唯一权限编码
+| permission_name | VARCHAR(128) | NOT NULL | — | 显示名称
+| permission_type | VARCHAR(16) | NOT NULL | chk_permission_type | MENU/BUTTON
+| route_path | VARCHAR(255) | NULL | — | 前端菜单路由
+| action | VARCHAR(64) | NOT NULL | chk_permission_action | 权限要求的操作（12 种之一）
+| sort_no | INT | NOT NULL DEFAULT 0 | — | 同级排序
+| status | VARCHAR(16) | NOT NULL DEFAULT 'ACTIVE' | — | ACTIVE/DISABLED
+| is_deleted | TINYINT | NOT NULL DEFAULT 0 | — | 软删除标记
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| updated_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE | — | 更新时间
+|===
+
+[.table-note]
+约束：`uk_permission_code(system_id, permission_code)`；父节点必须同系统（应用层校验）；`action` 由 `chk_permission_action` 限制 12 种取值。
+
+==== 3.2.8 iam_api 后端 API 目录
+
+.表 3-8 iam_api 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | API 主键
+| system_id | BIGINT | NOT NULL | FK → iam_system.id，uk_api_code | 所属系统
+| permission_id | BIGINT | NULL | FK → iam_permission.id，idx_api_permission | 映射的前端权限；NULL 表示未映射，默认拒绝
+| api_code | VARCHAR(64) | NOT NULL | uk_api_code(system_id, api_code) | 系统内唯一 API 编码（operationId）
+| api_name | VARCHAR(128) | NOT NULL | — | API 名称
+| api_path | VARCHAR(255) | NOT NULL | uk_api_request(api_path, http_method) | Controller 映射模板，如 `/users/{userId}`
+| http_method | VARCHAR(16) | NOT NULL | uk_api_request，chk_api_method | GET/POST/PUT/DELETE/PATCH
+| status | VARCHAR(16) | NOT NULL DEFAULT 'ACTIVE' | — | ACTIVE/DISABLED
+| is_deleted | TINYINT | NOT NULL DEFAULT 0 | — | 软删除标记
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| updated_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE | — | 更新时间
+|===
+
+[.table-note]
+约束：`uk_api_request(api_path, http_method)` 保证同一请求只映射一个 API；`permission_id` 为空时拦截器默认拒绝。
+
+==== 3.2.9 iam_role_permission 角色—前端权限
+
+.表 3-9 iam_role_permission 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 绑定主键
+| role_id | BIGINT | NOT NULL | FK → iam_role.id，uk_role_permission | 角色
+| permission_id | BIGINT | NOT NULL | FK → iam_permission.id，uk_role_permission，idx_rp_permission | 前端权限
+| allowed_action | VARCHAR(64) | NOT NULL | chk_role_permission_action | 授予的操作（12 种之一）
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| created_by | BIGINT | NULL | — | 授权人
+|===
+
+[.table-note]
+约束：`uk_role_permission(role_id, permission_id)`；同一权限多角色时取“能力集合最宽”的授予（判定时逐个 `covers`，任一覆盖即可）。
+
+==== 3.2.10 iam_role_exclusion 角色静态互斥
+
+.表 3-10 iam_role_exclusion 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 互斥主键
+| role_id | BIGINT | NOT NULL | FK → iam_role.id，uk_role_exclusion | 规范化后较小的角色 ID
+| excluded_role_id | BIGINT | NOT NULL | FK → iam_role.id，uk_role_exclusion，idx_role_exclusion_peer | 规范化后较大的角色 ID
+| created_by | BIGINT | NULL | — | 创建人
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+|===
+
+[.table-note]
+约束：`chk_role_exclusion_order` 要求 `role_id < excluded_role_id`；`uk_role_exclusion` 防重复；对称关系只存一行，`peerOf` 取另一端。
+
+==== 3.2.11 iam_token 令牌
+
+.表 3-11 iam_token 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| token_id | VARCHAR(64) | NOT NULL | PK | 令牌唯一标识（JWT jti）
+| user_id | BIGINT | NOT NULL | FK → iam_user.id，idx_token_user_status | 用户
+| system_code | VARCHAR(64) | NOT NULL | — | 目标系统（JWT aud 的首个系统）
+| token_hash | VARCHAR(64) | NOT NULL | UK uk_token_hash | 令牌 HMAC 哈希，不存明文
+| issued_at | DATETIME | NOT NULL | — | 签发时间
+| expire_at | DATETIME | NOT NULL | — | 过期时间
+| revoked | TINYINT | NOT NULL DEFAULT 0 | — | 0 未吊销 / 1 已吊销
+| revoked_at | DATETIME | NULL | — | 吊销时间
+| status | VARCHAR(16) | NOT NULL DEFAULT 'ACTIVE' | idx_token_user_status | ACTIVE/REVOKED/EXPIRED
+| client_ip | VARCHAR(64) | NULL | — | 客户端 IP
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+|===
+
+[.table-note]
+约束：`uk_token_hash` 保证按哈希唯一；`idx_token_user_status(user_id, status)` 支撑按用户批量吊销。
+
+==== 3.2.12 iam_log 统一日志
+
+.表 3-12 iam_log 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| log_id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 日志主键
+| log_type | VARCHAR(32) | NOT NULL | chk_log_type，idx_log_type_time | ACTION/PERMISSION_CHANGE
+| user_id | BIGINT | NULL | idx_log_user | 操作人 ID；系统事件可空
+| username | VARCHAR(128) | NULL | — | 操作人用户名快照
+| action | VARCHAR(128) | NOT NULL | — | 操作动作
+| operate_time | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | idx_log_time，idx_log_type_time | 操作时间
+| success | TINYINT | NOT NULL | — | 1 成功 / 0 失败
+| target | VARCHAR(255) | NULL | — | 操作对象
+| ip | VARCHAR(64) | NULL | — | 来源 IP
+| system_code | VARCHAR(64) | NULL | idx_log_system | 所属系统
+| detail | JSON | NULL | — | 请求摘要、异常信息
+| before_snapshot | JSON | NULL | — | 权限变更前快照
+| after_snapshot | JSON | NULL | — | 权限变更后快照
+| decision_id | VARCHAR(64) | NULL | — | 鉴权决策 ID
+| request_id | VARCHAR(64) | NULL | idx_log_request | 请求追踪 ID
+|===
+
+[.table-note]
+约束：`chk_log_type` 限制两种类型；`trg_iam_log_no_update` / `trg_iam_log_no_delete` 触发器拒绝 UPDATE/DELETE，保证只追加。
+
+⚠️ *边界声明*：本节以表格表达完整表结构，不贴建库 SQL；附录 C 的 DDL 与本节逐字段一致。
+
+==== 3.2.13 iam_data_scope 数据范围字典
+
+.表 3-13 iam_data_scope 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 范围主键
+| scope_code | VARCHAR(32) | NOT NULL | UK uk_scope_code | COMPANY/BRANCH/DEPT/PROJECT/SELF
+| scope_name | VARCHAR(64) | NOT NULL | — | 范围名称
+| description | VARCHAR(255) | NULL | — | 说明
+| sort_no | INT | NOT NULL DEFAULT 0 | — | 排序
+| status | VARCHAR(16) | NOT NULL DEFAULT 'ACTIVE' | — | ACTIVE/DISABLED
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| updated_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE | — | 更新时间
+|===
+
+==== 3.2.14 iam_role_data_scope 角色数据范围授权
+
+.表 3-14 iam_role_data_scope 表结构
+[cols="2,2,2,3,4"]
+|===
+| 字段名 | 类型（长度） | 空/默认 | 键/约束 | 说明
+
+| id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 授权主键
+| role_id | BIGINT | NOT NULL | FK → iam_role.id，idx_role_scope | 角色
+| scope_type | VARCHAR(16) | NOT NULL | chk_scope_type，idx_role_scope | COMPANY/BRANCH/DEPT/PROJECT/SELF
+| org_id | BIGINT | NULL | FK → iam_org.id | 范围组织；COMPANY/SELF 可空
+| project_id | BIGINT | NULL | — | 项目组织 ID；PROJECT 范围使用
+| status | VARCHAR(16) | NOT NULL DEFAULT 'ACTIVE' | chk_role_scope_status | ACTIVE/EXPIRED/REVOKED
+| expire_time | DATETIME | NULL | — | 临时授权失效时间
+| created_at | DATETIME | NOT NULL DEFAULT CURRENT_TIMESTAMP | — | 创建时间
+| created_by | BIGINT | NULL | — | 授权人
+|===
+
+[.table-note]
+约束：`uk_role_scope(role_id, scope_type, org_id, project_id)` 防重复授权；`chk_scope_type` 限定六种范围；`chk_role_scope_status` 限定三种状态；`idx_role_scope(role_id, scope_type)` 支撑判定查询。
+
+=== 3.3 字段字典
+
+.表 3-15 关键字段取值范围与业务规则
+[cols="2,2,4,3"]
+|===
+| 字段 | 取值 | 含义/业务规则 | 涉及表
+
+| account_status | NORMAL | 正常，可登录、可被授权 | iam_user
+| account_status | DISABLED | 停用，禁止登录；吊销全部令牌 | iam_user
+| account_status | SEALED | 离职封存，不可逆；回收全部角色、吊销令牌 | iam_user
+| account_status | LOCKED | 锁定（异常），禁止登录；吊销全部令牌 | iam_user
+| role_type | FUNC | 功能角色（当前唯一取值） | iam_role
+| role.status | ACTIVE / DISABLED | 停用角色不参与权限判定，继承支路被截断 | iam_role
+| user_role.status | ACTIVE / EXPIRED / REVOKED | 只有 ACTIVE 且在有效期内参与判定；回收置 REVOKED 不删除 | iam_user_role
+| permission_type | MENU / BUTTON | 菜单节点有 route_path；按钮节点无路由 | iam_permission
+| permission.action | 12 种操作 | 权限要求的操作范围，见下表 3-16 | iam_permission
+| role_permission.allowed_action | 12 种操作 | 角色实际授予的操作范围，必须覆盖权限要求 | iam_role_permission
+| org_type | HQ / BRANCH / DEPT / PROJECT | 总公司/分公司/部门/项目部 | iam_org
+| org_level | 1 / 2 / 3 / 4 | 与 org_type 一一对应 | iam_org
+| system.status | ACTIVE / DISABLED | 停用系统不允许新登录/接入 | iam_system
+| api.http_method | GET/POST/PUT/DELETE/PATCH | 与 api_path 组成唯一请求键 | iam_api
+| token.revoked | 0 / 1 | 1 表示已吊销；吊销后认证返回 2004 | iam_token
+| token.status | ACTIVE / REVOKED / EXPIRED | 令牌状态；过期由 expire_at 判定 | iam_token
+| log_type | ACTION / PERMISSION_CHANGE | 普通操作/权限变更；后者带前后快照 | iam_log
+| success | 0 / 1 | 0 失败、1 成功 | iam_log
+| scope_type | COMPANY / BRANCH / DEPT / PROJECT / SELF | 全公司/本分公司/本部门/本项目/本人 | iam_role_data_scope
+| role_scope.status | ACTIVE / EXPIRED / REVOKED | 只有 ACTIVE 且未过期参与判定 | iam_role_data_scope
+| is_deleted | 0 / 1 | 0 正常、1 软删除；查询默认过滤 1 | 各业务表
+|===
+
+.表 3-16 12 种操作取值与能力集合
+[cols="2,2,4"]
+|===
+| 取值 | 说明 | 基础能力
+
+| NONE | 无 | 空集
+| VIEW | 查看 | VIEW
+| ALL | 全部 | VIEW, ADD, EDIT, APPROVE, EXPORT
+| VIEW_EDIT | 查看/编辑 | VIEW, EDIT
+| VIEW_ADD | 查看/新增 | VIEW, ADD
+| VIEW_APPROVE | 查看/审批 | VIEW, APPROVE
+| VIEW_EXPORT | 查看/导出 | VIEW, EXPORT
+| VIEW_EDIT_APPROVE | 查看/编辑/审批 | VIEW, EDIT, APPROVE
+| VIEW_ADD_EDIT | 查看/新增/编辑 | VIEW, ADD, EDIT
+| VIEW_EDIT_EXPORT | 查看/编辑/导出 | VIEW, EDIT, EXPORT
+| VIEW_SELF | 查看本人 | VIEW
+| VIEW_EDIT_SELF | 查看/编辑本人 | VIEW, EDIT
+|===
+
+[.table-note]
+规则：判定时要求 `allowed_action.covers(permission.action)`，即授予能力集合包含权限要求的能力集合；同一功能点多角色授权时，任一绑定覆盖即可。
+
+=== 3.4 索引与性能设计
+
+鉴权主链路使用 `iam_api(api_path,http_method)`、`iam_user_role(user_id,role_id)`、`iam_role_permission(role_id,permission_id)` 等唯一/复合索引；登录使用 `uk_user_user_no`、`uk_token_hash`；日志查询使用 `idx_log_type_time(log_type, operate_time)` 与 `idx_log_time`；数据权限使用 `uk_role_scope(role_id, scope_type, org_id, project_id)`、`idx_role_scope(role_id, scope_type)`。所有索引均对应第 4 章的查询路径，完整索引清单见附录 C。
+
+=== 3.5 视图、存储过程与触发器
+
+本系统不使用视图与存储过程；仅使用 `trg_iam_log_no_update`、`trg_iam_log_no_delete` 两个触发器阻止修改/删除 `iam_log`，保证日志只追加。
+
+=== 3.6 数据初始化与迁移
+
+初始化顺序为 `schema.sql` → `seed.sql`；`seed.sql` 写入 ADMIN/课程系统、菜单与按钮权限、API 目录、5 个基线角色、课程角色、总公司/信息中心与 admin 账号。升级脚本包括 `upgrade_v1.1_org.sql`、`rbac3_upgrade.sql`、`multi_role_inheritance_upgrade.sql`、`identity_course_upgrade.sql`、`remove_data_permission.sql`；执行前备份，`iam_log` 不得 UPDATE/DELETE。
+
+== 4 接口详细设计
+
+本章基于《概要设计说明书》第 5 节的接口契约与《API 设计说明书》V4.0，细化为可直接对接的参数、返回结构与异常码。完整 JSON 报文不在正文展开，正文示例不超过 5 行且只保留核心字段；完整契约以 `api/openapi.yaml` 为准。
+
+=== 4.1 接口清单
+
+[cols="1,2,4,2,2,2,2"]
+|===
+| 编号 | 接口名称 | 方法与路径 | 所属模块 | 调用方 | 被调用方 | 需求
+
+| API-01 | 登录 | POST `/api/v1/auth/login` | M01 | 管理后台/业务前端 | `IdentityAuthController` | FR-31、FR-32
+| API-02 | 登出 | POST `/api/v1/auth/logout` | M01 | 已登录用户 | `IdentityAuthController` | FR-32
+| API-03 | 令牌校验 | GET `/api/v1/auth/validate` | M01 | 管理后台 | `AuthController` | FR-32
+| API-04 | 当前用户 | GET `/api/v1/auth/me` | M01/M07 | 业务前端 | `IdentityAuthController` | FR-33、FR-39
+| API-05 | 权限码校验 | GET `/api/v1/auth/permissions/{permission}` | M07 | 前端路由守卫 | `IdentityAuthController` | FR-36、FR-39
+| API-06 | operationId 鉴权 | GET `/api/v1/auth/api-permissions/{operationId}` | M07 | 业务系统 | `IdentityAuthController` | FR-33、FR-37
+| API-07 | 部门分页 | GET `/api/v1/auth/departments` | M03/M07 | 业务系统 | `IdentityAuthController` | FR-33
+| API-08 | 部门用户分页 | GET `/api/v1/auth/departments/{departmentId}/users` | M03/M07 | 业务系统 | `IdentityAuthController` | FR-33
+| API-09 | 统一身份用户查询 | GET `/api/v1/auth/users/{userId}` | M02/M07 | 业务系统 | `IdentityAuthController` | FR-33
+| API-10 | 开放权限集合 | GET `/api/v1/open/permissions` | M07 | 接入系统 | `OpenApiController` | FR-33、FR-39
+| API-11 | 用户分页 | GET `/api/v1/users` | M02 | 管理后台 | `UserController` | FR-07
+| API-12 | 创建用户 | POST `/api/v1/users` | M02 | 管理后台 | `UserController` | FR-01、FR-03
+| API-13 | 变更账号状态 | PUT `/api/v1/users/{userId}/status` | M02 | 管理后台 | `UserController` | FR-02、FR-05
+| API-14 | 员工调岗 | PUT `/api/v1/users/{userId}/organization` | M02 | 管理后台 | `UserController` | FR-04
+| API-15 | 敏感明文查看 | GET `/api/v1/users/{userId}/sensitive` | M02/M09 | 授权管理员 | `UserController` | FR-49
+| API-16 | 角色列表/创建 | GET/POST `/api/v1/roles` | M04 | 管理后台 | `RoleController` | FR-12
+| API-17 | 角色修改 | PUT `/api/v1/roles/{roleId}` | M04 | 管理后台 | `RoleController` | FR-13、FR-15
+| API-18 | 用户角色授予 | POST `/api/v1/roles/{roleId}/assignments` | M04 | 管理后台 | `RoleController` | FR-27
+| API-19 | 用户角色撤销 | DELETE `/api/v1/roles/{roleId}/assignments/{userId}` | M04 | 管理后台 | `RoleController` | FR-28
+| API-20 | 角色权限绑定/解绑 | POST/DELETE `/api/v1/roles/{roleId}/permissions` | M04 | 管理后台 | `RoleController` | FR-20、FR-27、FR-28
+| API-21 | 角色互斥管理 | GET/POST/DELETE `/api/v1/roles/{roleId}/exclusions` | M04 | 管理后台 | `RoleController` | FR-14
+| API-22 | 权限登记/查询 | GET/POST `/api/v1/permissions` | M05 | 管理后台 | `PermissionController` | FR-17、FR-18
+| API-23 | API 映射权限 | POST/DELETE `/api/v1/permissions/{permissionId}/apis/{apiId}` | M05 | 管理后台 | `PermissionController` | FR-19
+| API-24 | API 登记/查询 | GET/POST `/api/v1/apis` | M05 | 管理后台 | `ApiController` | FR-19
+| API-25 | 系统登记/查询 | GET/POST `/api/v1/systems` | M05 | 管理后台 | `SystemController` | FR-35
+| API-26 | 组织树/新建 | GET/POST `/api/v1/organizations` | M03 | 管理后台 | `OrganizationController` | FR-08
+| API-27 | 组织移动 | PUT `/api/v1/organizations/{orgId}/parent` | M03 | 管理后台 | `OrganizationController` | FR-09
+| API-28 | 组织修改/停用 | PUT `/api/v1/organizations/{orgId}` | M03 | 管理后台 | `OrganizationController` | FR-09
+| API-29 | 日志分页 | GET `/api/v1/logs` | M08 | 管理后台 | `LogController` | FR-44、FR-45
+| API-30 | 日志导出 | GET `/api/v1/logs/export` | M08 | 管理后台 | `LogController` | FR-46
+| API-31 | 外部审计日志 | GET/POST `/api/v1/auth/audit-logs` | M08 | 业务系统 | `IdentityAuthController` | FR-33、FR-44
+| API-32 | 数据范围字典/角色范围绑定 | GET/POST `/api/v1/systems/data-scopes`、`/api/v1/roles/{roleId}/data-scopes` | M06 | 管理后台 | `DataPermissionService` | FR-22～FR-26
+|===
+
+=== 4.2 接口详细定义
+
+各接口列出的异常码，其触发条件、HTTP 状态与处理建议统一见表 6-1；接口小节只列该接口可能返回的码，不重复解释。
+
+==== 4.2.1 API-01 登录
+
+*功能*：校验账号密码与账号状态，签发绑定目标系统 `aud` 的 JWT，返回用户信息与令牌。*请求*：`POST /api/v1/auth/login`，`Content-Type: application/json`。
+
+.表 4-1 API-01 请求参数
+[cols="2,2,2,1,4"]
+|===
+| 参数 | 位置 | 类型 | 必填 | 约束/示例
+
+| username | body | String | 是 | 非空，最大 64；`admin`
+| password | body | String | 是 | 非空，最大 64；`Admin@123`
+| systems | body | String[] | 是 | 非空、不重复；`["ADMIN"]`
+| clientIp | body | String | 否 | 服务端以 `request.getRemoteAddr()` 覆盖，客户端传入无效
+|===
+
+.表 4-2 API-01 返回结构
+[cols="2,2,4"]
+|===
+| 字段 | 类型 | 含义
+
+| accessToken | String | JWT 访问令牌
+| tokenType | String | 固定 `Bearer`
+| expiresIn | long | 有效秒数，默认 7200
+| userId | String | 本地用户 ID 字符串（管理后台兼容字段）
+| displayName | String | 解密后的姓名
+| accountStatus | String | NORMAL/DISABLED/SEALED/LOCKED
+|===
+
+异常码：1002 参数缺失（400）；2001 账号或密码错误（401）；2005 账号已封存（403）；2006 账号停用/锁定（403）；5000 内部错误（500）。
+
+示例：`{"accessToken":"eyJ...","tokenType":"Bearer","expiresIn":7200,"userId":"1","accountStatus":"NORMAL"}`
+
+
+
+
+
+
+==== 4.2.7 API-18 用户角色授予
+
+*功能*：给用户授予角色，支持有效期、授权原因；校验互斥、目标用户状态、操作人授权边界。*请求*：`POST /api/v1/roles/{roleId}/assignments`。
+
+.表 4-8 API-18 请求参数
+[cols="2,2,2,1,4"]
+|===
+| 参数 | 位置 | 类型 | 必填 | 约束/示例
+
+| roleId | path | Long | 是 | >0，角色 ACTIVE
+| userId | query | Long | 是 | >0，用户 NORMAL
+| expireTime | query | LocalDateTime | 否 | ISO 8601，必须晚于当前时间
+| grantReason | query | String | 否 | ≤255
+|===
+
+返回 `UserRoleVO`：`id`、`userId`、`roleId`、`effectiveTime`、`expireTime`、`grantBy`、`grantReason`、`status`、`createdAt`、`updatedAt`。
+
+异常码：1005（404）、3010 目标用户非正常（409）、3011 互斥冲突（409）、3005 重复授权（409）、3008 锁失败（409）、2007 超出自身权限（403）。
+
+示例：`{"code":0,"data":{"userId":1,"roleId":2,"status":"ACTIVE"}}`
+
+
+==== 4.2.12 其余接口参数摘要
+
+以下接口与上述 11 个接口同属第 4.1 节清单，参数表按“参数名（类型，必填/范围）”压缩给出；返回结构与异常码沿用同一响应契约。所有异常码的触发条件统一见表 6-1，本表只列该接口可能返回的主要码。
+
+.表 4-14 其余接口参数摘要
+[cols="1,3,3,2"]
+|===
+| 编号 | 关键请求参数（类型，必填/范围） | 返回 | 主要异常码
+
+| API-02 | `Authorization: Bearer <token>`（header，必填） | 204 无体 | 2001～2004
+| API-03 | `Authorization`（header，必填） | `Result<Boolean>` | 2001～2004
+| API-07 | `keyword`（String，否，≤100）；`parentId`（Long，否，>0）；`page`（int，否，≥1）；`pageSize`（int，否，1～100） | 部门分页 VO | 1001、2007
+| API-08 | `departmentId`（path，Long，必填，>0）；`keyword`、`page`、`pageSize` 同上 | 部门用户分页 VO | 1001、1005、2007
+| API-09 | `userId`（path，String，必填，1～64） | `IdentityUserVO` | 1005、2007
+| API-10 | `userId`（query，Long，必填，>0）；`systemCode`（query，String，必填，≤64）；Bearer 或 `X-App-Id/X-Timestamp/X-Nonce/X-Signature` | `Result<Set<Long>>` | 2001～2004、2007、2009～2011
+| API-11 | `page`（int，否，≥1）；`size`（int，否，1～100）；`orgId`（Long，否，>0）；`accountStatus`（String，否，NORMAL/DISABLED/SEALED/LOCKED） | `PageResult<UserVO>` | 1001、2007
+| API-14 | `userId`（path，Long，必填）；`orgId`（Long，必填，>0）；`post`（String，否，≤64） | `UserVO` | 1001、1005、3004、2007
+| API-15 | `userId`（path，Long，必填，>0） | `SensitiveUserVO` | 1005、2007
+| API-16 | `roleCode`（String，否，≤64）；`roleName`（String，必填，≤128）；`roleType`（String，否，FUNC）；`description`（String，否，≤500）；`parentId`/`parentIds`（Long，否，>0） | `RoleVO` / `List<RoleVO>` | 1001、3002、3009、2007
+| API-17 | `roleId`（path，Long，必填）；`roleName`（String，否，≤128）；`description`（String，否，≤500）；`status`（String，否，ACTIVE/DISABLED）；`parentId`/`parentIds`（Long，否，>0） | `RoleVO` | 1001、1005、3002、2007
+| API-19 | `roleId`（path，Long，必填）；`userId`（path，Long，必填） | `Result<Void>` | 1005、2007
+| API-21 | `roleId`（path，Long，必填）；`excludedRoleId`（query/path，Long，必填，>0） | `Result<Void>` / `List<Long>` | 1005、3011、2007
+| API-23 | `permissionId`（path，Long，必填）；`apiId`（path，Long，必填） | `ApiVO` / `Result<Void>` | 1005、1001、2007
+| API-24 | `systemId`（query，Long，必填）；`apiCode`（String，必填，≤64）；`apiName`（String，必填，≤128）；`apiPath`（String，必填，≤255）；`httpMethod`（String，必填，GET/POST/PUT/DELETE/PATCH） | `ApiVO` / `List<ApiVO>` | 1001、1005、3009、2007
+| API-25 | `systemCode`（String，必填，≤64）；`systemName`（String，必填，≤128）；`description`（String，否，≤500） | `SystemVO` / `List<SystemVO>` | 1001、3009、2007
+| API-26 | `orgCode`（String，必填，≤64）；`orgName`（String，必填，≤128）；`orgType`（String，必填，HQ/BRANCH/DEPT/PROJECT）；`orgLevel`（int，必填，1～4）；`parentId`（Long，否，>0）；`sortNo`（int，否，0～9999） | `OrganizationVO` / `List<OrganizationVO>` | 1001、1005、3009、2007
+| API-28 | `orgId`（path，Long，必填）；`orgName`（String，否，≤128）；`sortNo`（int，否，0～9999）；`leaderUserId`（Long，否，>0）；`status`（String，否，ACTIVE/DISABLED） | `OrganizationVO` | 1001、1005、3003、2007
+| API-30 | 与 API-29 相同的筛选参数；无分页参数 | `text/csv` 文件流 | 1001、2007
+| API-31 | `actor`（String，否，≤128）；`actorId`（Long，否，>0）；`target`（String，否，≤500）；`from`/`to`（OffsetDateTime，否）；`page`/`pageSize`（int，否，≥1/1～100）；POST 另含事件类型与目标 | 外部审计分页 VO / 单条 VO | 1001、1005、2007
+| API-32 | `roleId`（Long，必填）；`scopeType`（String，必填，COMPANY/BRANCH/DEPT/PROJECT/SELF）；`orgId`/`projectId`（Long，否）；`expireTime`（DateTime，否）；`scopeCode`（String，否，≤32） | 范围列表 / 绑定结果 | 1001、1005、3009、2007
+|===
+
+⚠️ *边界声明*：本表只列参数名、类型、必填与范围；完整字段说明与示例见第 4.2.1～4.2.11 节及 `api/openapi.yaml`。
+
+=== 4.3 外部接口详细设计
+
+==== 4.3.1 统一身份 8 接口
+
+.表 4-13 统一身份 8 接口
+[cols="1,3,2,4"]
+|===
+| 编号 | 方法与路径 | 认证 | 说明
+
+| E-01 | POST `/api/v1/auth/login` | 无 | 账号密码登录，返回 `accessToken`
+| E-02 | POST `/api/v1/auth/logout` | Bearer | 吊销当前令牌，204
+| E-03 | GET `/api/v1/auth/me` | Bearer | 当前用户、角色、权限
+| E-04 | GET `/api/v1/auth/permissions/{permission}` | Bearer | 权限码校验
+| E-05 | GET `/api/v1/auth/departments` | Bearer | 部门分页（keyword、parentId、page、pageSize）
+| E-06 | GET `/api/v1/auth/api-permissions/{operationId}` | Bearer | 按 operationId 鉴权
+| E-07 | GET `/api/v1/auth/departments/{departmentId}/users` | Bearer | 部门用户分页
+| E-08 | GET `/api/v1/auth/users/{userId}` | Bearer | 按 `user_no` 查询用户
+|===
+
+统一身份接口不使用管理端 `Result` 包装：成功直接返回业务对象，失败返回 `{code: string, message: string}`。字符串业务码：`BAD_REQUEST`(400)、`UNAUTHORIZED`(401)、`FORBIDDEN`(403)、`API_OPERATION_NOT_FOUND`(404)、`IDENTITY_DEPARTMENT_NOT_FOUND`(404)、`IDENTITY_USER_NOT_FOUND`(404)、`CONFLICT`(409)、`IDENTITY_SERVICE_UNAVAILABLE`(503)、`INTERNAL_ERROR`(500)。
+
+#### 4.3.2 开放 API 签名
+
+*请求头*：`X-App-Id`、`X-Timestamp`（epoch 毫秒）、`X-Nonce`、`X-Signature`。
+
+*签名算法*：`signature = lowerHex(HMAC-SHA256(appSecret, appId + "\n" + timestamp + "\n" + nonce))`。
+
+*校验顺序*：请求头完整 → 时间戳格式与 ±300 秒窗口 → `iam_system` 存在、未删除、有 `app_secret`、状态 ACTIVE → HMAC 常量时间比较 → nonce 一次性使用（`ReplayGuard`）。失败码：2009 签名失败（401）、2010 重放（401）、2011 系统停用（403）。
+
+*超时与重试*：接入方调用统一身份接口建议连接超时 2s、读取超时 3s；只对幂等 GET 与带 `Idempotency-Key` 的写请求重试，最多 2 次，指数退避 200ms/500ms；401/403 不重试；503 可重试。
+
+==== 4.3.3 HR 事件接口（扩展）
+
+预留 `POST /api/v1/open/hr-events`：HMAC 签名 + 事件类型（ONBOARD/TRANSFER/OFFBOARD）+ 工号 + 生效时间；ONBOARD 触发 M02 建号、OFFBOARD 触发封存、TRANSFER 触发调岗。当前未实现，列入扩展。
+
+⚠️ *边界声明*：本节用参数表表达接口契约，不贴完整 JSON；正文示例均不超过 5 行且只保留核心字段。
+
+== 5 界面详细设计
+
+系统包含 Vue 3 管理后台，故本章适用。界面只负责展示与交互，权限最终由后端判定。
+
+=== 5.1 界面总体结构
+
+管理后台由 `LoginPage`、`AppLayout`（顶栏/侧栏/标签页）、用户/组织/角色/授权/权限/审计业务页与 403/404/500 错误页组成；菜单按权限集合动态渲染。
+
+=== 5.2 主要界面设计
+
+.表 5-1 主要界面布局、控件与校验
+[cols="2,4,4,4"]
+|===
+| 界面 | 布局与控件 | 交互逻辑 | 输入校验/接口
+
+| 登录页 | 居中卡片：账号输入、密码输入、登录按钮、错误提示 | 提交后调用 API-01；成功存令牌、拉取当前用户与权限、跳转首页；失败展示 401 文案 | 账号/密码非空；长度 ≤64；错误码 2001/2005/2006 分别提示
+| 首页 | 顶栏 + 侧栏 + 内容区；欢迎信息、快捷入口 | 根据权限集合渲染菜单；无权限菜单不展示 | 菜单权限来自 API-04/API-05
+| 用户管理 | 左侧组织树 + 右侧筛选（状态）+ 用户表格 + 新建/详情/封存/调岗弹窗 | 选组织过滤列表；新建提交 API-12；状态变更 API-13；调岗 API-14；敏感明文 API-15 二次确认 | 账号 ≤32、姓名 ≤64、电话 ≤20；状态枚举；分页 size ≤100
+| 组织机构 | 左侧树 + 右侧详情卡；新建/编辑/移动弹窗 | 点击节点加载详情；移动选择新上级并防成环；停用二次确认 | 编码 ≤64、名称 ≤128、类型/层级枚举；移动 newParentId 必填
+| 角色管理 | 角色列表 + 详情 + 治理（互斥）+ 成员 + 权限绑定卡片 | 新建/修改角色；配置互斥；给角色分配用户；勾选权限树并选择操作 | 角色编码 ≤64、名称 ≤128；权限 ≤200；操作 12 种
+| 授权管理 | 用户选择 + 已授角色列表 + 授予表单 + 撤销弹窗 | 选择用户查角色；授予填有效期/原因；撤销二次确认 | 用户/角色必选；有效期晚于当前；互斥冲突提示 3011
+| 功能权限 | 系统列表 + 权限树 + API 列表 + 映射卡片 | 登记系统/权限/API；勾选权限与 API 建立 1:N 映射 | 编码唯一；API 路径模板 + 方法；权限与 API 同系统
+| 日志审计 | 筛选栏（用户、系统、类型、动作、成功、时间）+ 表格 + 详情抽屉 + 导出 | 查询 API-29；查看前后快照；导出 API-30 | 时间范围合法；size ≤100；导出上限 100000
+|===
+
+=== 5.3 界面与后台接口对应关系
+
+登录页调用 API-01/API-04；用户管理调用 API-11～API-15；组织机构调用 API-26～API-28；角色管理调用 API-16/API-17/API-21；授权管理调用 API-18～API-20；功能权限调用 API-22～API-25；日志审计调用 API-29/API-30。
+
+=== 5.4 前端权限渲染机制
+
+* *路由守卫*：每次进入业务路由前调用 API-05 校验当前菜单权限码；失败跳 403。
+* *菜单过滤*：`SidebarMenu` 根据 API-04 返回的权限码集合过滤静态路由；无权限菜单不渲染。
+* *按钮控制*：`v-perm` 指令按权限码隐藏/禁用按钮；仅用于界面，不替代后端校验。
+* *刷新策略*：登录后加载权限；每 60 秒轮询或菜单切换时重新拉取；权限回收后后端下一次请求即拒绝，前端最多 60 秒显示旧菜单。
+* *错误处理*：401 清理令牌并跳登录；403 跳 403 页；409 展示业务冲突提示；500 展示重试。
+
+⚠️ *边界声明*：本节只给布局、控件、交互与校验，不提供 HTML/CSS/前端源码；原型图见 `prototype/`。
+
+== 6 异常处理与安全设计
+
+=== 6.1 异常处理设计
+
+==== 6.1.1 异常分类
+
+异常分为参数/校验、业务规则、认证授权、并发/约束、第三方/基础设施与未知异常六类；分别映射 400/1001、409/3xxx、401/2xxx、409/3008/3009、503/5001、500/5000。业务层只抛 `BusinessException`/`UseCaseException`，由 `GlobalExceptionHandler` 统一翻译。
+
+==== 6.1.2 统一异常处理机制
+
+* 所有 Controller 不写 try-catch；业务层抛 `BusinessException(ErrorCode)` 或 `UseCaseException(ApplicationErrorCode)`，由 `GlobalExceptionHandler` 单一出口翻译。
+* `@RestControllerAdvice` 按异常类型映射：业务码、HTTP 状态、统一 `Result`；统一身份路径 `/auth/*` 返回字符串业务码 `IdentityErrorResponse`。
+* 参数校验：Bean Validation + 方法参数校验；分页 `size` 最大 100，批量权限最大 200，请求体最大 1MB。
+* 数据库异常：`DataIntegrityViolationException` → 409/3009；`OptimisticLockingFailureException` → 409/3008；不落到 500。
+* 日志：每个响应带 `requestId`；`RequestIdFilter` 写入 MDC；异常日志包含方法、URI、状态、耗时、用户、系统；敏感查询参数（password/token/secret/realName/phone 等）替换为 `***`。
+
+.表 6-1 主要异常码与触发条件
+[cols="1,2,1,4"]
+|===
+| 业务码 | 名称 | HTTP | 触发条件/处理建议
+
+| 1001 | PARAM_INVALID | 400 | 参数格式/范围/枚举非法；按字段提示
+| 1002 | PARAM_MISSING | 400 | 必填参数缺失
+| 1004 | IDEMPOTENCY_CONFLICT | 409 | 同键不同请求体/正在处理；提示勿重复提交
+| 1005 | RESOURCE_NOT_FOUND | 404 | 资源不存在或已删除
+| 2001 | UNAUTHENTICATED | 401 | 未携带/格式错误令牌；跳登录
+| 2002 | TOKEN_INVALID | 401 | 签名/解析失败；跳登录
+| 2003 | TOKEN_EXPIRED | 401 | 过期；跳登录
+| 2004 | TOKEN_REVOKED | 401 | 已吊销；跳登录
+| 2005 | ACCOUNT_SEALED | 403 | 账号封存；提示联系管理员
+| 2006 | ACCOUNT_DISABLED | 403 | 停用/锁定；提示联系管理员
+| 2007 | NO_FUNCTION_PERM | 403 | API 未登记/未映射/无权限；提示无权限
+| 2009 | SIGNATURE_INVALID | 401 | 开放接口签名/时间戳失败
+| 2010 | REPLAY_DETECTED | 401 | nonce 已使用
+| 2011 | APP_DISABLED | 403 | 接入系统停用
+| 3002 | ROLE_INHERIT_CYCLE | 409 | 角色继承成环
+| 3003 | ORG_MOVE_INVALID | 409 | 组织移动到自身/后代或跨级
+| 3004 | USER_ALREADY_SEALED | 409 | 已封存再次封存
+| 3005 | GRANT_DUPLICATE | 409 | 重复授权
+| 3008 | LOCK_ACQUIRE_FAILED | 409 | 分布式锁/乐观锁冲突
+| 3009 | RESOURCE_DUPLICATE | 409 | 编码/账号/唯一约束冲突
+| 3010 | TARGET_USER_ABNORMAL | 409 | 目标用户非 NORMAL
+| 3011 | ROLE_EXCLUSION_CONFLICT | 409 | 互斥角色冲突
+| 5000 | INTERNAL_ERROR | 500 | 未分类内部错误
+| 5001 | SERVICE_UNAVAILABLE | 503 | Redis/DB/依赖不可用
+|===
+
+=== 6.2 安全设计
+
+.表 6-2 安全机制与实现位置
+[cols="2,4,4"]
+|===
+| 安全目标 | 具体实现 | 位置
+
+| 认证 | JWT 签名（HMAC-SHA），载荷 `jti/sub/userNo/aud/iss/iat/exp`；令牌只存 HMAC 哈希；登出/改密/停用/封存吊销 | `JwtAccessTokenIssuer`、`AuthenticationUseCase`、`iam_token`
+| 授权 | 默认拒绝；API 未登记/未映射/无权限均 403；功能权限通过后由 M06 做数据范围联合判定；前后端同源 | `AuthInterceptor`、`OperationAccessUseCase`、`DataPermissionService`
+| 防越权授予 | 操作人权限必须覆盖待授予角色权限；目标用户必须 NORMAL；互斥冲突拒绝 | `RoleManagementUseCase.checkGrantBoundary/ensureNoExclusion`
+| 输入校验 | Bean Validation `@NotBlank/@Size/@Pattern/@Positive/@Min/@Max`；分页/批量上限；路径模板严格匹配 | Controller、DTO
+| 防 SQL 注入 | Spring Data JPA 参数绑定、`Specification` 条件构造；不拼接 SQL 字符串；CSV 公式注入转义 | Repository、`LogService`
+| 敏感数据加密 | AES-256-GCM，随机 12 字节 IV，密文 `v1:Base64(IV‖密文‖Tag)`；AES/HMAC 密钥分离 | `CryptoComponent`、`AesNameCipher`
+| 密码存储 | PBKDF2-HMAC-SHA256，16 字节随机盐，65536 次迭代，常量时间比较 | `CryptoComponent.hashPassword/verifyPassword`
+| 检索哈希 | HMAC-SHA256（独立 `crypto.hmac-key`），用于姓名/电话等值匹配 | `CryptoComponent.hash`
+| 脱敏 | 姓名保留首字（`张*`），电话保留前三后四（`138****5678`）；明文仅独立功能点接口返回并审计 | `AccountManagementUseCase.toView/sensitive`
+| 防重放 | OpenAPI 时间戳 ±300s + nonce 一次性 + HMAC 常量时间比较 | `OpenApiAuthenticator`、`ReplayGuard`
+| 幂等 | 写请求 `Idempotency-Key`，指纹含调用者/方法/URI/参数/body；同键不同请求 409 | `IdempotencyFilter`
+| 审计防篡改 | `iam_log` 只追加；`BEFORE UPDATE/DELETE` 触发器拒绝；敏感查询参数脱敏 | `schema.sql`、`AuthInterceptor`
+| 请求追踪 | `X-Request-Id` 校验/生成/回写；MDC 关联日志；响应 `Result.requestId` | `RequestIdFilter`
+| 密钥管理 | `crypto.aes-key`、`crypto.hmac-key`、`jwt.secret` 通过环境变量/Secrets 注入；密文带版本前缀支持渐进重加密 | `application.yml`、部署 Secrets
+|===
+
+=== 6.3 事务与一致性设计
+
+.表 6-3 事务边界与一致性策略
+[cols="2,3,4"]
+|===
+| 操作 | 事务边界 | 一致性/并发策略
+
+| 登录 | `AuthenticationUseCase` 类级 `@Transactional` | 令牌、最近登录、成功审计同事务；失败审计 `REQUIRES_NEW`；唯一 `uk_token_hash`
+| 账号状态变更/封存 | `AccountManagementUseCase` 类级事务 | 状态、令牌吊销、角色回收、审计同事务；封存不可逆；`version` 乐观锁
+| 调岗 | 同一事务 | 组织存在且 ACTIVE；保留角色供人工复核；审计前后快照
+| 用户角色授予/撤销 | `RoleManagementUseCase` 类级事务 + 用户/角色粒度 Redis 锁 | `uk_user_role` 兜底；互斥校验在锁内；重复授予 3005；锁失败 3008
+| 角色权限绑定/解绑 | 同一事务 | 权限事实批量校验；`uk_role_permission` 兜底；前后快照
+| 角色互斥配置 | 同一事务 | 规范化 `role_id < excluded_role_id`；`uk_role_exclusion`；冲突 3011
+| 组织移动/停用 | `OrganizationUseCase` 类级事务 | 节点+后代路径批量更新同事务；防成环；失败回滚
+| 日志写入 | `LogService.record` 独立事务（REQUIRES_NEW）；`recordPermissionChange` 随主事务 | 普通日志不阻断主业务；权限变更快照与业务同事务
+| 幂等写请求 | `IdempotencyFilter` 包住整个请求 | Redis 状态机；成功写回响应，失败释放键；生产 fail-closed
+|===
+
+*隔离级别*：使用 MySQL InnoDB 默认 `REPEATABLE READ`；授权判定为只读查询，不依赖跨语句快照一致性；写操作通过唯一约束、乐观锁与分布式锁保证串行化。
+
+*回滚规则*：业务异常抛出 `RuntimeException` 时 Spring 默认回滚；`UseCaseException`/`BusinessException` 均为运行时异常；外部审计写入失败不影响主事务（独立事务）；Redis 锁释放失败不改变业务结果，但记录告警。
+
+== 7 非功能需求的详细落实
+
+本章回答“哪条需求在哪落实”，与第 6 章的“机制怎么做”不重复。
+
+=== 7.1 非功能需求落实表
+
+.表 7-1 非功能需求落实
+[cols="1,2,4,3"]
+|===
+| 编号 | 需求 | 详细设计落实 | 位置
+
+| NFR-01 | 敏感信息加密、脱敏、密钥独立 | AES-GCM + PBKDF2 + HMAC 分离密钥；密文版本前缀；展示脱敏；明文接口独立权限 | M09、M02、`CryptoComponent`
+| NFR-02 | 最小权限/默认拒绝 | 新用户无角色即空权限；管理端 API 未登记/未映射/无权限均 403；无硬编码管理员后门 | M07、`AuthInterceptor`
+| NFR-03 | 防越权 | 每个 API 服务端校验；`checkGrantBoundary` 防授予超出自身权限；功能权限 ∩ 数据范围联合判定；目标用户状态校验 | M04、M06、M07
+| NFR-04 | 令牌防伪造、防重放 | JWT HMAC 签名；令牌哈希落库；吊销；OpenAPI 时间戳 + nonce | M01、M10
+| NFR-05 | 管理操作二次确认与留痕 | 前端封存/撤销/导出二次确认；后端审计前后快照 | M11、M08
+| NFR-06 | 10000 人/18 系统/359 功能点 | 表结构与索引按规模设计；分页上限；批量接口 | 第 3 章、M02/M07
+| NFR-07 | 鉴权 P99 ≤200ms | 一次批量查询 + 索引 + 版本快照缓存；批量判定复用集合 | M07、M10、3.4
+| NFR-08 | 权限缓存与即时生效协调 | 不可变快照 + 全局版本号；变更递增版本；TTL 300s；不使用 KEYS 扫描 | M10
+| NFR-09 | 日志永久保存、只追加 | `iam_log` 只追加；触发器拒绝 UPDATE/DELETE；组合索引 | M08、3.5
+| NFR-10 | 日志归档（扩展） | 预留按时间分区/归档策略；当前未实现 | M08（扩展）
+| NFR-11 | 高可用/降级（部分） | Swarm 多副本；Redis 故障写路径 fail-closed、读路径回源；业务端短缓存为扩展 | M10、部署
+| NFR-12 | 界面易用 | 统一布局、权限树、操作反馈、错误页；前端单测 | M11
+| NFR-13 | 第 19 套系统零改码接入 | 系统登记 + 权限树 + API 登记 + 映射 + 角色配置；无需改核心代码 | M05
+| NFR-14 | 操作取值可扩展 | 12 种取值集中枚举 + 数据库 CHECK；新增需同步迁移 | M04/M05、`OperationAction`
+| NFR-15 | 组织/角色模型可扩展 | 组织四级 + `ancestors`；角色多继承边表；新增层级/继承规则局部调整 | M03、M04
+|===
+
+=== 7.2 ATAM 改进点落地
+
+S1/S2/S4/S5/S7 已落地：批量查询与版本快照、fail-closed 拦截、实时判定、只追加日志、账号状态机与封存级联。S3 的熔断/二级缓存（IMP-1）、R-1 的 MySQL 高可用（IMP-2）、R-5/R-7 的审计异步化与前端推送（IMP-3）仍为未实现项，已在第 6 章与 7.1 节标注。
+
+== 8 附录
+
+=== 8.1 需求—模块—类—接口—数据表追溯矩阵
+
+[.table-note]
+说明：矩阵支持一对多/多对多；同一需求可对应多个类、接口与表。标“扩展”的行为当前未实现或仅预留。
+
+.表 8-1 需求—模块—类—接口—数据表追溯矩阵
+[cols="1,3,4,2,3"]
+|===
+| 需求 | 模块 | 类/方法 | 接口 | 数据表
+
+| FR-01 | M02 | `AccountManagementUseCase.create`、`UserAccount.create` | API-12 | iam_user、iam_org
+| FR-02 | M02、M01 | `AccountManagementUseCase.changeStatus`、`UserAccount.changeStatus` | API-13 | iam_user、iam_token
+| FR-03 | M02 | `create` + 人工授角色 | API-12、API-18 | iam_user、iam_user_role（HR 扩展）
+| FR-04 | M02 | `AccountManagementUseCase.transfer` | API-14 | iam_user、iam_org
+| FR-05 | M02、M01、M04 | `changeStatus` → `revokeAllForUser`、`revoke` | API-13 | iam_user、iam_token、iam_user_role
+| FR-06 | M02（扩展） | 批量导入/状态变更 | — | iam_user
+| FR-07 | M02、M04 | `AccountManagementUseCase.page`、`RoleManagementUseCase.userAssignments/roleAssignments` | API-11、API-18/API-19 查询 | iam_user、iam_user_role
+| FR-08 | M03 | `OrganizationUseCase.create/tree/children` | API-26 | iam_org
+| FR-09 | M03 | `OrganizationUseCase.move/update`、`Organization.reparent` | API-27、API-28 | iam_org
+| FR-11 | M03（扩展） | 组织树导出/人数统计 | — | iam_org、iam_user
+| FR-12 | M04 | `RoleManagementUseCase.createRole/listRoles/getRole` | API-16 | iam_role
+| FR-13 | M04 | `Role.update`、`RoleHierarchy.ensureNoCycle/activeRoleIds` | API-17 | iam_role、iam_role_parent
+| FR-14 | M04 | `grantRole`、`ensureNoExclusion`、`bindExclusion` | API-18、API-21 | iam_role_exclusion、iam_user_role
+| FR-15 | M04 | `updateRole`（停用） | API-17 | iam_role
+| FR-16 | M04 | `seed.sql` 预置角色 | — | iam_role、iam_role_permission
+| FR-17 | M05 | `PermissionCatalogUseCase.create/list`、`PermissionNode` | API-22 | iam_permission、iam_system
+| FR-18 | M05、M07 | `OperationAction`、`PermissionResolver` | API-22、API-20 | iam_permission、iam_role_permission
+| FR-19 | M05、M07 | `ApiCatalogUseCase.register`、`OperationAccessUseCase.requireRequest` | API-23、API-24 | iam_api、iam_permission
+| FR-20 | M04 | `bindPermissions/unbindPermissions` | API-20 | iam_role_permission
+| FR-21 | M05（扩展） | 权限矩阵查询/导出 | — | iam_permission、iam_role_permission
+| FR-22～FR-26 | M06 | `DataPermissionService.authorize/getEffectiveDataScopes` | API-32 | iam_data_scope、iam_role_data_scope
+| FR-27 | M04 | `grantRole`、`bindPermissions` | API-18、API-20 | iam_user_role、iam_role_permission
+| FR-28 | M04 | `RoleManagementUseCase.revokeRole/unbindPermissions` | API-19、API-20 | 同上
+| FR-29 | M04、M07 | `RoleHierarchy.activeRoleIds`、`PermissionResolver.resolve` | API-04、API-05 | iam_role_parent、iam_role_permission
+| FR-30 | —（扩展） | 审批流未实现 | — | —
+| FR-31 | M01 | `AuthenticationUseCase.login`、`AccessTokenIssuer.issue` | API-01 | iam_user、iam_token、iam_system
+| FR-32 | M01 | `TokenSession.issue/revoke`、`authenticate` | API-01、API-02、API-03 | iam_token
+| FR-33 | M01、M07 | `IdentityAccessUseCase`、`OperationAccessUseCase` | API-04～API-09 | iam_user、iam_role、iam_permission
+| FR-34 | M01 | `TokenSession.revoke`、`TokenSessionRepository.revokeAllForUser`、`authenticate` 过期/吊销判断 | API-02、API-13 | iam_token
+| FR-35 | M05 | `SystemManagementUseCase.register/list` | API-25 | iam_system
+| FR-36 | M11 | `SidebarMenu`、`v-perm`、路由守卫 | API-04、API-05 | 只读
+| FR-37 | M01、M07 | `AuthInterceptor.preHandle`、`requireRequest` | 全部管理接口 | iam_api、iam_permission、iam_token
+| FR-38 | M07 | 同一 `PermissionAccessUseCase` 服务前后端 | API-04、API-05、API-06 | 只读
+| FR-39 | M07、M11 | `permissions`、`checkPermission` | API-04、API-05、API-10 | iam_permission
+| FR-40 | M10、M07 | `PermissionCacheComponent.bumpVersion`、实时判定 | — | Redis
+| FR-41 | M10、M04 | `BusinessLockExecutor`、`IdempotencyFilter` | 全部写接口 | Redis、iam_user_role
+| FR-42 | M08、M04 | `AuditTrail.recordPermissionChange`、`LogService` | 写接口 | iam_log
+| FR-43 | M10（扩展） | 变更推送/回调未实现 | — | —
+| FR-44 | M08 | `AuditTrail`、`LogService.record` | API-29 | iam_log
+| FR-45 | M08 | `AuditQueryUseCase.page` | API-29 | iam_log
+| FR-46 | M08 | `AuditQueryUseCase.export/csv` | API-30 | iam_log
+| FR-47 | M08 | 只追加触发器 | — | iam_log
+| FR-48 | M09、M02 | `CryptoComponent.encrypt`、`UserAccount.nameEnc` | API-12 | iam_user
+| FR-49 | M09、M02 | `maskName/maskPhone`、`sensitive` | API-15 | iam_user
+| FR-50 | —（扩展） | 密钥独立托管未实现 | — | —
+| NFR-01/03/04 | M09、M01、M06、M07 | 加密、JWT、默认拒绝、数据范围联合判定 | API-01、API-32、全部管理接口 | iam_user、iam_token、iam_role_data_scope
+| NFR-07/08 | M07、M10 | 批量查询、版本快照 | API-05、API-06 | iam_*、Redis
+| NFR-09 | M08 | 只追加日志 | API-29、API-30 | iam_log
+| NFR-13 | M05 | 系统/权限/API 登记 | API-22～API-25 | iam_system、iam_permission、iam_api
+|===
+
+=== 8.2 引用概要设计元素编号清单
+
+.表 8-2 引用概要设计元素编号清单
+[cols="2,4"]
+|===
+| 元素 | 编号
+
+| 模块 | M01 统一认证、M02 账号管理、M03 组织机构、M04 角色与授权、M05 权限目录、M06 数据权限、M07 鉴权决策、M08 审计日志、M09 安全与加解密、M10 缓存与并发、M11 接口适配与前端、M12 部署与运维
+| 模块间接口 | I-01 登录认证、I-02 令牌认证、I-03 权限集合查询、I-04 功能权限判定、I-05 数据权限判定、I-06 授权授予/回收、I-07 审计记录/查询、I-08 缓存版本/快照、I-09 并发互斥
+| ATAM 场景 | S1 性能、S2 安全、S3 可用性、S4 即时生效、S5 可审计性、S6 扩展接入、S7 账号生命周期
+| ATAM 风险 | R-1 MySQL 单点、R-2 Redis 单点、R-3 缓存击穿、R-4 继承链查询、R-5 日志增长、R-6 同进程、R-7 前端轮询
+| ATAM 改进 | IMP-1 二级缓存/熔断、IMP-2 数据库高可用、IMP-3 审计异步/推送
+| 架构决策 | AD-1 模块化单体、AD-5 版本缓存、AD-8 统一日志、AD-9 角色继承、AD-10 部署
+| 数据存储 | D1 账号库、D2 组织库、D3 角色权限库、D4 数据权限库、D5 令牌库、D6 统一日志库、D7 决策缓存
+|===
+
+*概设设计类与本文类映射*：概设中的 `AuthService` 对应本文 `AuthenticationUseCase + DddAuthService`；`AccountService` 对应 `AccountManagementUseCase`；`RoleService` 对应 `RoleManagementUseCase`；`DecisionService` 对应 `PermissionAccessUseCase + OperationAccessUseCase + DddDecisionService`；`OrganizationService` 对应 `OrganizationUseCase`；`PermissionService` 对应 `PermissionCatalogUseCase`；`SystemService` 对应 `SystemManagementUseCase`；M05 的 API 目录由 `ApiCatalogUseCase` 细化；M08 审计日志由 `AuditQueryUseCase + JpaAuditTrailAdapter` 细化（概设以模块 M08 描述，未单独命名类）；`DataPermissionService` 同名；`CryptoComponent` 同名。上述类均可在第 2 章对应模块的类说明表中找到。概设实体 `IamUser`/`IamRole`/`IamOrg`/`IamPermission`/`IamApi`/`IamUserRole`/`IamRolePermission`/`IamRoleExclusion` 分别对应本文 `UserAccount`/`Role`/`Organization`/`PermissionNode`/`ApiEndpoint`/`RoleGrant`/`RolePermissionGrant`/`RoleExclusion`；`IamRoleDataScope` 对应 `RoleDataScope`，`IamDataScope` 对应 `iam_data_scope` 字典表（本文由 `DataScopeType` 枚举与字典表表达，未单列实体类）。概设 REST 组与本文接口的映射为：API-01 认证组 → API-01～API-03；API-02 账号组 → API-11～API-15；API-03 组织组 → API-26～API-28；API-04 角色授权组 → API-16～API-21；API-05 权限目录组 → API-22～API-25；API-06 数据范围组 → API-32；API-07 开放鉴权组 → API-06/API-10；API-08 审计组 → API-29～API-31。
+
+=== 8.3 完整建库 SQL 脚本
+
+以下 DDL 与第 3 章表结构、字段、约束、主外键一致；运行时以 `backend/src/main/resources/db/schema.sql` 为准。
+
+[source,sql]
 ----
-cd docs/diagram-src
-python build_drawio_uml.py
+-- ============================================================
+-- 统一应用软件权限管理系统（IAM）数据库建表脚本
+-- MySQL 8.0+  utf8mb4
+-- ============================================================
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ----------------------------------------------------------
+-- 1. 组织机构表
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_org (
+    id             BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键',
+    parent_id      BIGINT        NULL     COMMENT '上级组织；根节点为 NULL',
+    ancestors      VARCHAR(500)  NOT NULL DEFAULT '0' COMMENT '祖先路径，逗号分隔 ID，如 0,1,12，便于子树查询',
+    org_code       VARCHAR(64)   NOT NULL COMMENT '组织编码',
+    org_name       VARCHAR(128)  NOT NULL COMMENT '组织名称',
+    org_type       VARCHAR(16)   NOT NULL COMMENT '类型：HQ 总公司 / BRANCH 分公司 / DEPT 部门 / PROJECT 项目部',
+    org_level      TINYINT       NOT NULL COMMENT '层级：1 总公司 / 2 分公司 / 3 部门 / 4 项目部',
+    leader_user_id BIGINT        NULL     COMMENT '负责人',
+    sort_no        INT           NOT NULL DEFAULT 0 COMMENT '同级排序',
+    status         VARCHAR(16)   NOT NULL DEFAULT 'ACTIVE' COMMENT '状态：ACTIVE 正常 / DISABLED 停用',
+    is_deleted     TINYINT       NOT NULL DEFAULT 0 COMMENT '软删除标记',
+    created_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    updated_at     DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    version        BIGINT        NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+    created_by     BIGINT        NULL     COMMENT '创建人',
+    updated_by     BIGINT        NULL     COMMENT '更新人',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_org_code (org_code),
+    KEY idx_org_parent (parent_id),
+    KEY idx_org_ancestors (ancestors),
+    CONSTRAINT fk_org_parent FOREIGN KEY (parent_id) REFERENCES iam_org (id),
+    CONSTRAINT chk_org_type CHECK (org_type IN ('HQ', 'BRANCH', 'DEPT', 'PROJECT')),
+    CONSTRAINT chk_org_level CHECK (org_level BETWEEN 1 AND 4)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='组织机构';
+
+-- ----------------------------------------------------------
+-- 2. 用户表
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_user (
+    id             BIGINT       NOT NULL AUTO_INCREMENT,
+    user_no        VARCHAR(32)  NOT NULL COMMENT '账号（登录名）',
+    password_hash  VARCHAR(128) NOT NULL COMMENT '密码 PBKDF2 哈希（盐:哈希）',
+    name_enc       VARCHAR(512) NOT NULL COMMENT '姓名密文',
+    name_hash      VARCHAR(64)  NULL     COMMENT '姓名哈希（检索用）',
+    phone_enc      VARCHAR(512) NULL     COMMENT '手机号密文',
+    phone_hash     VARCHAR(64)  NULL     COMMENT '手机号哈希',
+    org_id         BIGINT       NOT NULL COMMENT '所属组织ID',
+    post           VARCHAR(64)  NULL     COMMENT '岗位',
+    account_status VARCHAR(16)  NOT NULL DEFAULT 'NORMAL' COMMENT 'NORMAL/DISABLED/SEALED/LOCKED',
+    leave_time     DATETIME     NULL     COMMENT '离职时间',
+    last_login_at  DATETIME     NULL     COMMENT '最近登录时间',
+    is_deleted     TINYINT      NOT NULL DEFAULT 0,
+    created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    version        BIGINT       NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+    created_by     BIGINT       NULL,
+    updated_by     BIGINT       NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_user_user_no (user_no),
+    KEY idx_user_org (org_id),
+    KEY idx_user_status (account_status),
+    CONSTRAINT fk_user_org FOREIGN KEY (org_id) REFERENCES iam_org (id),
+    CONSTRAINT chk_user_status CHECK (account_status IN ('NORMAL', 'DISABLED', 'SEALED', 'LOCKED'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户';
+
+-- ----------------------------------------------------------
+-- 3. 角色表
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_role (
+    id          BIGINT       NOT NULL AUTO_INCREMENT,
+    role_code   VARCHAR(64)  NOT NULL COMMENT '角色编码',
+    role_name   VARCHAR(128) NOT NULL COMMENT '角色名称',
+    role_type   VARCHAR(16)  NOT NULL COMMENT 'FUNC=功能角色',
+    parent_id   BIGINT       NULL     COMMENT '父角色（RBAC1 继承）',
+    status      VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
+    description VARCHAR(500) NULL,
+    is_deleted  TINYINT      NOT NULL DEFAULT 0,
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    version     BIGINT       NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+    created_by  BIGINT       NULL,
+    updated_by  BIGINT       NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_role_code (role_code),
+    KEY idx_role_parent (parent_id),
+    CONSTRAINT fk_role_parent FOREIGN KEY (parent_id) REFERENCES iam_role (id),
+    CONSTRAINT chk_role_type CHECK (role_type = 'FUNC'),
+    CONSTRAINT chk_role_status CHECK (status IN ('ACTIVE', 'DISABLED'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色';
+
+-- ----------------------------------------------------------
+-- 3.1 角色多继承边表
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_role_parent (
+    id         BIGINT   NOT NULL AUTO_INCREMENT,
+    role_id    BIGINT   NOT NULL COMMENT '子角色',
+    parent_id  BIGINT   NOT NULL COMMENT '父角色',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_role_parent (role_id, parent_id),
+    KEY idx_role_parent_parent (parent_id),
+    CONSTRAINT fk_role_parent_child FOREIGN KEY (role_id) REFERENCES iam_role (id),
+    CONSTRAINT fk_role_parent_ancestor FOREIGN KEY (parent_id) REFERENCES iam_role (id),
+    CONSTRAINT chk_role_parent_not_self CHECK (role_id <> parent_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色多继承边';
+
+-- ----------------------------------------------------------
+-- 4. 用户-角色关联表
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_user_role (
+    id             BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id        BIGINT       NOT NULL,
+    role_id        BIGINT       NOT NULL,
+    effective_time DATETIME     NULL     COMMENT '生效时间',
+    expire_time    DATETIME     NULL     COMMENT '失效时间，NULL 表示长期',
+    grant_by       BIGINT       NULL     COMMENT '授权人',
+    grant_reason   VARCHAR(255) NULL     COMMENT '授权原因',
+    status         VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE/EXPIRED/REVOKED',
+    created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    version        BIGINT       NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_user_role (user_id, role_id),
+    KEY idx_ur_role (role_id),
+    CONSTRAINT fk_ur_user FOREIGN KEY (user_id) REFERENCES iam_user (id),
+    CONSTRAINT fk_ur_role FOREIGN KEY (role_id) REFERENCES iam_role (id),
+    CONSTRAINT chk_user_role_status CHECK (status IN ('ACTIVE', 'EXPIRED', 'REVOKED')),
+    CONSTRAINT chk_user_role_period CHECK (expire_time IS NULL OR effective_time IS NULL OR expire_time > effective_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户-角色关联';
+
+-- ----------------------------------------------------------
+-- 5. 多系统接入表
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_system (
+    id           BIGINT       NOT NULL AUTO_INCREMENT,
+    system_code  VARCHAR(64)  NOT NULL COMMENT '子系统编码',
+    system_name  VARCHAR(128) NOT NULL COMMENT '子系统名称',
+    callback_url VARCHAR(500) NULL,
+    public_key   TEXT         NULL,
+    app_secret   VARCHAR(128) NULL     COMMENT '接入方签名密钥（HMAC）',
+    status       VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
+    description  VARCHAR(500) NULL,
+    is_deleted   TINYINT      NOT NULL DEFAULT 0,
+    created_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    version      BIGINT       NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_system_code (system_code),
+    CONSTRAINT chk_system_status CHECK (status IN ('ACTIVE', 'DISABLED'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='接入子系统';
+
+-- ----------------------------------------------------------
+-- 6. 前端菜单/按钮权限树
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_permission (
+    id              BIGINT       NOT NULL AUTO_INCREMENT,
+    system_id       BIGINT       NOT NULL,
+    parent_id       BIGINT       NULL COMMENT '父菜单；顶级菜单为 NULL',
+    permission_code VARCHAR(64)  NOT NULL,
+    permission_name VARCHAR(128) NOT NULL,
+    permission_type VARCHAR(16)  NOT NULL COMMENT 'MENU 菜单 / BUTTON 按钮',
+    route_path      VARCHAR(255) NULL COMMENT '前端菜单路由',
+    action          VARCHAR(64)  NOT NULL COMMENT '权限要求的操作',
+    sort_no         INT          NOT NULL DEFAULT 0,
+    status          VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
+    is_deleted      TINYINT      NOT NULL DEFAULT 0,
+    created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_permission_code (system_id, permission_code),
+    KEY idx_permission_parent (parent_id),
+    CONSTRAINT fk_permission_system FOREIGN KEY (system_id) REFERENCES iam_system (id),
+    CONSTRAINT fk_permission_parent FOREIGN KEY (parent_id) REFERENCES iam_permission (id),
+    CONSTRAINT chk_permission_type CHECK (permission_type IN ('MENU', 'BUTTON')),
+    CONSTRAINT chk_permission_action CHECK (action IN (
+        'NONE', 'VIEW', 'ALL', 'VIEW_EDIT', 'VIEW_ADD', 'VIEW_APPROVE',
+        'VIEW_EXPORT', 'VIEW_EDIT_APPROVE', 'VIEW_ADD_EDIT', 'VIEW_EDIT_EXPORT',
+        'VIEW_SELF', 'VIEW_EDIT_SELF'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='前端菜单/按钮权限树';
+
+-- ----------------------------------------------------------
+-- 7. 后端 API 目录
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_api (
+    id            BIGINT       NOT NULL AUTO_INCREMENT,
+    system_id     BIGINT       NOT NULL,
+    permission_id BIGINT       NULL COMMENT '所属前端权限；未映射时鉴权默认拒绝',
+    api_code      VARCHAR(64)  NOT NULL,
+    api_name      VARCHAR(128) NOT NULL,
+    api_path      VARCHAR(255) NOT NULL COMMENT 'Controller 映射模板，如 /users/{userId}',
+    http_method   VARCHAR(16)  NOT NULL,
+    status        VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
+    is_deleted    TINYINT      NOT NULL DEFAULT 0,
+    created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_api_code (system_id, api_code),
+    UNIQUE KEY uk_api_request (api_path, http_method),
+    KEY idx_api_permission (permission_id),
+    CONSTRAINT fk_api_system FOREIGN KEY (system_id) REFERENCES iam_system (id),
+    CONSTRAINT fk_api_permission FOREIGN KEY (permission_id) REFERENCES iam_permission (id),
+    CONSTRAINT chk_api_method CHECK (http_method IN ('GET', 'POST', 'PUT', 'DELETE', 'PATCH'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='后端 API';
+
+-- ----------------------------------------------------------
+-- 8. 角色-前端权限关联表
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_role_permission (
+    id             BIGINT      NOT NULL AUTO_INCREMENT,
+    role_id        BIGINT      NOT NULL,
+    permission_id  BIGINT      NOT NULL,
+    allowed_action VARCHAR(64) NOT NULL COMMENT '授予的操作（12 种之一）',
+    created_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by     BIGINT      NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_role_permission (role_id, permission_id),
+    KEY idx_rp_permission (permission_id),
+    CONSTRAINT fk_rp_role FOREIGN KEY (role_id) REFERENCES iam_role (id),
+    CONSTRAINT fk_rp_permission FOREIGN KEY (permission_id) REFERENCES iam_permission (id),
+    CONSTRAINT chk_role_permission_action CHECK (allowed_action IN (
+        'NONE', 'VIEW', 'ALL', 'VIEW_EDIT', 'VIEW_ADD', 'VIEW_APPROVE',
+        'VIEW_EXPORT', 'VIEW_EDIT_APPROVE', 'VIEW_ADD_EDIT', 'VIEW_EDIT_EXPORT',
+        'VIEW_SELF', 'VIEW_EDIT_SELF'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色-前端权限关联';
+
+-- ----------------------------------------------------------
+-- 11. 角色静态互斥
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_role_exclusion (
+    id               BIGINT   NOT NULL AUTO_INCREMENT,
+    role_id          BIGINT   NOT NULL COMMENT '规范化后较小的角色 ID',
+    excluded_role_id BIGINT   NOT NULL COMMENT '规范化后较大的角色 ID',
+    created_by       BIGINT   NULL,
+    created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_role_exclusion (role_id, excluded_role_id),
+    KEY idx_role_exclusion_peer (excluded_role_id),
+    CONSTRAINT fk_role_exclusion_role FOREIGN KEY (role_id) REFERENCES iam_role (id),
+    CONSTRAINT fk_role_exclusion_peer FOREIGN KEY (excluded_role_id) REFERENCES iam_role (id),
+    CONSTRAINT chk_role_exclusion_order CHECK (role_id < excluded_role_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色静态互斥';
+
+-- ----------------------------------------------------------
+-- 12. 令牌表
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_token (
+    token_id    VARCHAR(64)  NOT NULL COMMENT '令牌唯一标识',
+    user_id     BIGINT       NOT NULL,
+    system_code VARCHAR(64)  NOT NULL,
+    token_hash  VARCHAR(64)  NOT NULL COMMENT '令牌哈希（不存明文）',
+    issued_at   DATETIME     NOT NULL,
+    expire_at   DATETIME     NOT NULL,
+    revoked     TINYINT      NOT NULL DEFAULT 0,
+    revoked_at  DATETIME     NULL,
+    status      VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
+    client_ip   VARCHAR(64)  NULL,
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (token_id),
+    UNIQUE KEY uk_token_hash (token_hash),
+    KEY idx_token_user_status (user_id, status),
+    CONSTRAINT fk_token_user FOREIGN KEY (user_id) REFERENCES iam_user (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='令牌';
+
+-- ----------------------------------------------------------
+-- 13. 统一日志表（普通操作日志 + 权限变更日志）
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_log (
+    log_id       BIGINT        NOT NULL AUTO_INCREMENT COMMENT '主键，自增',
+    log_type     VARCHAR(32)   NOT NULL COMMENT 'ACTION 普通操作 / PERMISSION_CHANGE 权限变更',
+    user_id      BIGINT        NULL     COMMENT '操作人 ID（系统事件可空）',
+    username     VARCHAR(128)  NULL     COMMENT '操作人用户名快照（脱敏后）',
+    action       VARCHAR(128)  NOT NULL COMMENT '操作内容/动作',
+    operate_time DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '操作时间',
+    success      TINYINT       NOT NULL COMMENT '操作成功与否（1 成功 / 0 失败）',
+    target       VARCHAR(255)  NULL     COMMENT '操作对象（如角色 ID、功能点 ID）',
+    ip           VARCHAR(64)   NULL     COMMENT '来源 IP',
+    system_code  VARCHAR(64)   NULL     COMMENT '所属系统',
+    detail       JSON          NULL     COMMENT '扩展详情（请求参数摘要、拒绝原因等）',
+    before_snapshot JSON       NULL     COMMENT '权限变更前快照',
+    after_snapshot  JSON       NULL     COMMENT '权限变更后快照',
+    decision_id  VARCHAR(64)   NULL     COMMENT '鉴权决策 ID，关联决策链路',
+    request_id   VARCHAR(64)   NULL     COMMENT '请求追踪 ID',
+    PRIMARY KEY (log_id),
+    KEY idx_log_time (operate_time),
+    KEY idx_log_user (user_id),
+    KEY idx_log_type_time (log_type, operate_time),
+    KEY idx_log_system (system_code),
+    KEY idx_log_request (request_id),
+    CONSTRAINT chk_log_type CHECK (log_type IN ('ACTION', 'PERMISSION_CHANGE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='统一日志（只追加、永久保存）';
+
+-- 日志只追加：即使未来误加入删除/修改代码，数据库也拒绝 UPDATE 与 DELETE。
+DROP TRIGGER IF EXISTS trg_iam_log_no_update;
+DROP TRIGGER IF EXISTS trg_iam_log_no_delete;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_iam_log_no_update
+BEFORE UPDATE ON iam_log
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'iam_log is append-only';
+END$$
+
+CREATE TRIGGER trg_iam_log_no_delete
+BEFORE DELETE ON iam_log
+FOR EACH ROW
+BEGIN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'iam_log is append-only';
+END$$
+
+DELIMITER ;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- M06 数据权限目标设计（当前代码未启用，按概要设计保留）
+CREATE TABLE IF NOT EXISTS iam_data_scope (
+    id          BIGINT       NOT NULL AUTO_INCREMENT,
+    scope_code  VARCHAR(32)  NOT NULL COMMENT 'COMPANY/BRANCH/DEPT/PROJECT/SELF',
+    scope_name  VARCHAR(64)  NOT NULL,
+    description VARCHAR(255) NULL,
+    sort_no     INT          NOT NULL DEFAULT 0,
+    status      VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE',
+    created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_scope_code (scope_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='数据范围字典';
+
+CREATE TABLE IF NOT EXISTS iam_role_data_scope (
+    id          BIGINT      NOT NULL AUTO_INCREMENT,
+    role_id     BIGINT      NOT NULL,
+    scope_type  VARCHAR(16) NOT NULL,
+    org_id      BIGINT      NULL,
+    project_id  BIGINT      NULL,
+    status      VARCHAR(16) NOT NULL DEFAULT 'ACTIVE',
+    expire_time DATETIME    NULL,
+    created_at  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_by  BIGINT      NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_role_scope (role_id, scope_type, org_id, project_id),
+    KEY idx_role_scope (role_id, scope_type),
+    CONSTRAINT fk_rds_role FOREIGN KEY (role_id) REFERENCES iam_role (id),
+    CONSTRAINT fk_rds_org FOREIGN KEY (org_id) REFERENCES iam_org (id),
+    CONSTRAINT chk_scope_type CHECK (scope_type IN ('COMPANY','BRANCH','DEPT','PROJECT','SELF')),
+    CONSTRAINT chk_role_scope_status CHECK (status IN ('ACTIVE','EXPIRED','REVOKED'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色数据范围授权';
+
+
 ----
 
-脚本输出 `../RBAC_UML.drawio`，生成前检查类框重叠、连线穿框、类成员宽度、lifeline 框重叠，以及同步/回复箭头与 execution specification 的连接位置。随后在 Draw.io 内置编辑器中通过 Draw.io MCP 按页导出 SVG 与 PNG；图源中同一个 MCP 文档共包含 9 页。
 
-双后端包图由 `package_diagram.py` 生成，输出 `../包图_双后端.svg` 和 `../包图_双后端.png`：
+=== 8.4 图源与复现
 
-[source,bash]
-----
-cd docs/diagram-src
-python package_diagram.py
-----
+.表 8-3 图源与复现
+[cols="2,3,4"]
+|===
+| 内容 | 源文件 | 生成命令
 
-文档结束。
+| 类图、方法级时序图 | `docs/diagram-src/detailed_design_diagrams.py` | `cd docs/diagram-src && python detailed_design_diagrams.py`
+| Draw.io 多页源图 | `docs/diagram-src/build_drawio_uml.py` | `python build_drawio_uml.py`
+| 数据流图/模块结构图 | `docs/diagram-src/dfd0.py` 等 | 见附录 B（旧版）
+| 图片格式 | PNG + SVG | 由本机 Edge/Chrome 以 2 倍分辨率导出
+|===
+
+图表检查：类图生成时执行类框不重叠、连线不穿非端点类框检查；时序图执行 lifeline 不重叠、执行条边界、同步/回复箭头端点检查。
+
+=== 8.5 其他
+
+*参考文献*：GB/T 8567-2006《计算机软件文档编制规范》；课程讲义《需求分析》《结构化软件设计》《软件体系结构》；Spring Boot 3.4、Spring Data JPA、MySQL 8、Redis 官方文档。
+
+*术语表*：见 1.3 节。
+
+*文档结束*。

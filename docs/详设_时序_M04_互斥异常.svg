@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3980" height="1560" viewBox="0 0 3980 1560" font-family="SimSun, 宋体, serif">
+<rect width="3980" height="1560" fill="#ffffff"/>
+<text x="1990.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">图 2-9  M04 角色授予异常流：互斥冲突（方法级）</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">异常场景：用户已持有与目标角色互斥的有效角色。系统拒绝授予且不写入授权记录。</text>
+<rect x="90.0" y="108.0" width="180.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="180.0" y1="170.0" x2="180.0" y2="1506.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">rolePage: RolePage</text>
+<rect x="570.9" y="108.0" width="258.3" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="700.0" y1="170.0" x2="700.0" y2="1506.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="700.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">roleController: RoleController</text>
+<rect x="1099.0" y="108.0" width="242.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1220.0" y1="170.0" x2="1220.0" y2="1506.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1220.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">roleService: DddRoleService</text>
+<rect x="1584.1" y="108.0" width="311.8" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1740.0" y1="170.0" x2="1740.0" y2="1506.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1740.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">roleUseCase: RoleManagementUseCase</text>
+<rect x="2075.0" y="108.0" width="330.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2240.0" y1="170.0" x2="2240.0" y2="1506.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2240.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">userRepository: UserAccountRepository</text>
+<rect x="2547.5" y="108.0" width="265.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2680.0" y1="170.0" x2="2680.0" y2="1506.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2680.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">roleRepository: RoleRepository</text>
+<rect x="2960.8" y="108.0" width="318.5" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="3120.0" y1="170.0" x2="3120.0" y2="1506.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="3120.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">grantRepository: RoleGrantRepository</text>
+<rect x="3360.0" y="108.0" width="400.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="3560.0" y1="170.0" x2="3560.0" y2="1506.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="3560.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">roleExclusionRepository: RoleExclusionRepository</text>
+<rect x="173.0" y="170.0" width="14.0" height="1270.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="693.0" y="170.0" width="14.0" height="1270.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1213.0" y="240.0" width="14.0" height="1140.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1733.0" y="310.0" width="14.0" height="1010.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2233.0" y="390.0" width="14.0" height="90.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2673.0" y="550.0" width="14.0" height="100.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="3113.0" y="720.0" width="14.0" height="100.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="3553.0" y="890.0" width="14.0" height="100.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<line x1="187.0" y1="170.0" x2="693.0" y2="170.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="693.0,170.0 684.0,173.8 684.0,166.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="280.9" y="147.0" width="318.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="440.0" y="160.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">01 grantRole(userId, roleId, expireTime)</text>
+<line x1="707.0" y1="240.0" x2="1213.0" y2="240.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1213.0,240.0 1204.0,243.8 1204.0,236.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="732.8" y="217.0" width="454.3" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="960.0" y="230.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">02 grantRole(userId, roleId, expireTime, grantBy, reason)</text>
+<line x1="1227.0" y1="310.0" x2="1733.0" y2="310.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1733.0,310.0 1724.0,313.8 1724.0,306.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1351.4" y="287.0" width="257.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1480.0" y="300.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">03 grantRole(GrantRoleCommand)</text>
+<line x1="1747.0" y1="390.0" x2="2233.0" y2="390.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2233.0,390.0 2224.0,393.8 2224.0,386.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1908.4" y="367.0" width="163.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1990.0" y="380.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">04 findById(userId)</text>
+<line x1="2233.0" y1="480.0" x2="1747.0" y2="480.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1747.0" y1="480.0" x2="1757.0" y2="475.5" stroke="#415269" stroke-width="1.5"/><line x1="1747.0" y1="480.0" x2="1757.0" y2="484.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1902.0" y="457.0" width="176.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1990.0" y="470.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Optional&lt;UserAccount&gt;</text>
+<line x1="1747.0" y1="550.0" x2="2673.0" y2="550.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2673.0,550.0 2664.0,553.8 2664.0,546.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2130.1" y="527.0" width="159.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2210.0" y="540.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">05 findById(roleId)</text>
+<line x1="2673.0" y1="650.0" x2="1747.0" y2="650.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1747.0" y1="650.0" x2="1757.0" y2="645.5" stroke="#415269" stroke-width="1.5"/><line x1="1747.0" y1="650.0" x2="1757.0" y2="654.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2152.8" y="627.0" width="114.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2210.0" y="640.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Optional&lt;Role&gt;</text>
+<line x1="1747.0" y1="720.0" x2="3113.0" y2="720.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="3113.0,720.0 3104.0,723.8 3104.0,716.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2331.5" y="697.0" width="197.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2430.0" y="710.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">06 findByUserId(userId)</text>
+<line x1="3113.0" y1="820.0" x2="1747.0" y2="820.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1747.0" y1="820.0" x2="1757.0" y2="815.5" stroke="#415269" stroke-width="1.5"/><line x1="1747.0" y1="820.0" x2="1757.0" y2="824.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2317.4" y="797.0" width="225.3" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2430.0" y="810.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">List&lt;RoleGrant&gt;（含互斥角色）</text>
+<line x1="1747.0" y1="890.0" x2="3553.0" y2="890.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="3553.0,890.0 3544.0,893.8 3544.0,886.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2563.7" y="867.0" width="172.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2650.0" y="880.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">07 findByRole(roleId)</text>
+<line x1="3553.0" y1="990.0" x2="1747.0" y2="990.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1747.0" y1="990.0" x2="1757.0" y2="985.5" stroke="#415269" stroke-width="1.5"/><line x1="1747.0" y1="990.0" x2="1757.0" y2="994.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2531.5" y="967.0" width="237.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2650.0" y="980.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">List&lt;RoleExclusion&gt;（命中冲突）</text>
+<line x1="1733.0" y1="1090.0" x2="1227.0" y2="1090.0" stroke="#8e3f4f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1227.0" y1="1090.0" x2="1237.0" y2="1085.5" stroke="#8e3f4f" stroke-width="1.5"/><line x1="1227.0" y1="1090.0" x2="1237.0" y2="1094.5" stroke="#8e3f4f" stroke-width="1.5"/>
+<rect x="1275.1" y="1067.0" width="409.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1480.0" y="1080.0" font-size="14.0" fill="#8e3f4f" text-anchor="middle" font-family="SimSun, 宋体, serif">UseCaseException(ROLE_EXCLUSION_CONFLICT, 3011)</text>
+<line x1="1213.0" y1="1180.0" x2="707.0" y2="1180.0" stroke="#8e3f4f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="707.0" y1="1180.0" x2="717.0" y2="1175.5" stroke="#8e3f4f" stroke-width="1.5"/><line x1="707.0" y1="1180.0" x2="717.0" y2="1184.5" stroke="#8e3f4f" stroke-width="1.5"/>
+<rect x="755.1" y="1157.0" width="409.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="960.0" y="1170.0" font-size="14.0" fill="#8e3f4f" text-anchor="middle" font-family="SimSun, 宋体, serif">UseCaseException(ROLE_EXCLUSION_CONFLICT, 3011)</text>
+<line x1="693.0" y1="1270.0" x2="187.0" y2="1270.0" stroke="#8e3f4f" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="187.0" y1="1270.0" x2="197.0" y2="1265.5" stroke="#8e3f4f" stroke-width="1.5"/><line x1="187.0" y1="1270.0" x2="197.0" y2="1274.5" stroke="#8e3f4f" stroke-width="1.5"/>
+<rect x="271.2" y="1247.0" width="337.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="440.0" y="1260.0" font-size="14.0" fill="#8e3f4f" text-anchor="middle" font-family="SimSun, 宋体, serif">409 {code:3011, message:角色与已授予角色互斥}</text>
+<line x1="42.0" y1="1490.0" x2="3938.0" y2="1490.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1514.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">对应需求 FR-14、NFR-02；异常码 3011 ROLE_EXCLUSION_CONFLICT，HTTP 409。</text>
+</svg>

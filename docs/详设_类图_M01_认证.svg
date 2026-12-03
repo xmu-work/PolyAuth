@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1720" viewBox="0 0 2300 1720" font-family="SimSun, 宋体, serif">
+<rect width="2300" height="1720" fill="#ffffff"/>
+<text x="1150.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">图 2-1  M01 统一认证核心类图</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">以 AuthenticationUseCase 为中心；控制器与端口适配器在上方，领域对象与仓储在下部。</text>
+<path d="M360.0,294.0 L850.0,620.0" fill="none" stroke="#415269" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<line x1="850.0" y1="620.0" x2="837.0" y2="617.8" stroke="#415269" stroke-width="1.5"/><line x1="850.0" y1="620.0" x2="843.0" y2="608.9" stroke="#415269" stroke-width="1.5"/>
+<path d="M850.0,620.0 L1150.0,399.0" fill="none" stroke="#415269" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<line x1="1150.0" y1="399.0" x2="1143.5" y2="410.5" stroke="#415269" stroke-width="1.5"/><line x1="1150.0" y1="399.0" x2="1137.1" y2="401.8" stroke="#415269" stroke-width="1.5"/>
+<path d="M1450.0,620.0 L1680.0,399.0" fill="none" stroke="#415269" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<line x1="1680.0" y1="399.0" x2="1675.1" y2="411.2" stroke="#415269" stroke-width="1.5"/><line x1="1680.0" y1="399.0" x2="1667.6" y2="403.4" stroke="#415269" stroke-width="1.5"/>
+<path d="M850.0,817.0 L620.0,724.5" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="620.0" y1="724.5" x2="633.1" y2="724.0" stroke="#415269" stroke-width="1.5"/><line x1="620.0" y1="724.5" x2="629.1" y2="734.0" stroke="#415269" stroke-width="1.5"/>
+<path d="M1450.0,817.0 L1680.0,724.5" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="1680.0" y1="724.5" x2="1670.9" y2="734.0" stroke="#415269" stroke-width="1.5"/><line x1="1680.0" y1="724.5" x2="1666.9" y2="724.0" stroke="#415269" stroke-width="1.5"/>
+<path d="M850.0,1014.0 L620.0,1210.0" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="620.0" y1="1210.0" x2="625.6" y2="1198.1" stroke="#415269" stroke-width="1.5"/><line x1="620.0" y1="1210.0" x2="632.6" y2="1206.3" stroke="#415269" stroke-width="1.5"/>
+<path d="M1150.0,1014.0 L1150.0,1210.0" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="1150.0" y1="1210.0" x2="1144.6" y2="1198.0" stroke="#415269" stroke-width="1.5"/><line x1="1150.0" y1="1210.0" x2="1155.4" y2="1198.0" stroke="#415269" stroke-width="1.5"/>
+<rect x="850.0" y="620.0" width="600.0" height="394.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#1f4e8c" stroke-width="2.0"/>
+<path d="M857.0,620.0 H1443.0 Q1450.0,620.0 1450.0,627.0 V684.0 H850.0 V627.0 Q850.0,620.0 857.0,620.0 Z" fill="#e8f1fc" stroke="none"/>
+<line x1="850.0" y1="684.0" x2="1450.0" y2="684.0" stroke="#1f4e8c" stroke-width="1.5"/>
+<line x1="850.0" y1="891.0" x2="1450.0" y2="891.0" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="1150.0" y="642.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«application service»</text>
+<text x="1150.0" y="666.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">AuthenticationUseCase</text>
+<text x="862.0" y="703.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- userRepository: UserAccountRepository</text>
+<text x="862.0" y="724.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- tokenRepository: TokenSessionRepository</text>
+<text x="862.0" y="745.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- passwordVerifier: PasswordVerifier</text>
+<text x="862.0" y="766.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- nameCipher: NameCipher</text>
+<text x="862.0" y="787.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- tokenSecretHasher: TokenSecretHasher</text>
+<text x="862.0" y="808.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- tokenIssuer: AccessTokenIssuer</text>
+<text x="862.0" y="829.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- accountCrypto: AccountCrypto</text>
+<text x="862.0" y="850.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- auditTrail: AuditTrail</text>
+<text x="862.0" y="871.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- clock: Clock</text>
+<text x="862.0" y="910.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ login(LoginCommand): LoginResult</text>
+<text x="862.0" y="931.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ authenticate(String): AuthenticatedPrincipal</text>
+<text x="862.0" y="952.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ logout(String): void</text>
+<text x="862.0" y="973.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ validate(String): boolean</text>
+<text x="862.0" y="994.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ changePassword(Long, String, String): void</text>
+<rect x="100.0" y="110.0" width="520.0" height="184.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#6b5b95" stroke-width="2.0"/>
+<path d="M107.0,110.0 H613.0 Q620.0,110.0 620.0,117.0 V174.0 H100.0 V117.0 Q100.0,110.0 107.0,110.0 Z" fill="#f5f1fb" stroke="none"/>
+<line x1="100.0" y1="174.0" x2="620.0" y2="174.0" stroke="#6b5b95" stroke-width="1.5"/>
+<line x1="100.0" y1="213.0" x2="620.0" y2="213.0" stroke="#6b5b95" stroke-width="1.2"/>
+<text x="360.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«controller»</text>
+<text x="360.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">IdentityAuthController</text>
+<text x="112.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- authService: AuthUseCase</text>
+<text x="112.0" y="232.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ login(LoginRequest, HttpServletRequest): LoginResponse</text>
+<text x="112.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ logout(String): void</text>
+<text x="112.0" y="274.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ currentUser(Long, String): IdentityCurrentUserVO</text>
+<rect x="890.0" y="110.0" width="520.0" height="289.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
+<path d="M897.0,110.0 H1403.0 Q1410.0,110.0 1410.0,117.0 V174.0 H890.0 V117.0 Q890.0,110.0 897.0,110.0 Z" fill="#fffaf0" stroke="none"/>
+<line x1="890.0" y1="174.0" x2="1410.0" y2="174.0" stroke="#a17a2c" stroke-width="1.5"/>
+<line x1="890.0" y1="318.0" x2="1410.0" y2="318.0" stroke="#a17a2c" stroke-width="1.2"/>
+<text x="1150.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«domain entity»</text>
+<text x="1150.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">UserAccount</text>
+<text x="902.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- id: Long</text>
+<text x="902.0" y="214.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- userNo: String</text>
+<text x="902.0" y="235.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- passwordHash: String</text>
+<text x="902.0" y="256.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- nameEnc: String</text>
+<text x="902.0" y="277.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- orgId: Long</text>
+<text x="902.0" y="298.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- status: AccountStatus</text>
+<text x="902.0" y="337.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ canAuthenticate(): boolean</text>
+<text x="902.0" y="358.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordLogin(LocalDateTime): UserAccount</text>
+<text x="902.0" y="379.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ changePassword(String, Long, LocalDateTime): UserAccount</text>
+<rect x="1680.0" y="110.0" width="520.0" height="289.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
+<path d="M1687.0,110.0 H2193.0 Q2200.0,110.0 2200.0,117.0 V174.0 H1680.0 V117.0 Q1680.0,110.0 1687.0,110.0 Z" fill="#fffaf0" stroke="none"/>
+<line x1="1680.0" y1="174.0" x2="2200.0" y2="174.0" stroke="#a17a2c" stroke-width="1.5"/>
+<line x1="1680.0" y1="318.0" x2="2200.0" y2="318.0" stroke="#a17a2c" stroke-width="1.2"/>
+<text x="1940.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«domain entity»</text>
+<text x="1940.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">TokenSession</text>
+<text x="1692.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- tokenId: String</text>
+<text x="1692.0" y="214.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- userId: Long</text>
+<text x="1692.0" y="235.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- systemCode: String</text>
+<text x="1692.0" y="256.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- tokenHash: String</text>
+<text x="1692.0" y="277.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- expireAt: Instant</text>
+<text x="1692.0" y="298.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- revoked: boolean</text>
+<text x="1692.0" y="337.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ issue(...): TokenSession</text>
+<text x="1692.0" y="358.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ revoke(Instant): TokenSession</text>
+<text x="1692.0" y="379.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ isActive(Instant): boolean</text>
+<rect x="100.0" y="640.0" width="520.0" height="169.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
+<path d="M107.0,640.0 H613.0 Q620.0,640.0 620.0,647.0 V704.0 H100.0 V647.0 Q100.0,640.0 107.0,640.0 Z" fill="#eef7f1" stroke="none"/>
+<line x1="100.0" y1="704.0" x2="620.0" y2="704.0" stroke="#3d7a57" stroke-width="1.5"/>
+<line x1="100.0" y1="728.0" x2="620.0" y2="728.0" stroke="#3d7a57" stroke-width="1.2"/>
+<text x="360.0" y="662.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface · domain port»</text>
+<text x="360.0" y="686.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">UserAccountRepository</text>
+<text x="112.0" y="747.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findById(Long): Optional&lt;UserAccount&gt;</text>
+<text x="112.0" y="768.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findByUserNo(String): Optional&lt;UserAccount&gt;</text>
+<text x="112.0" y="789.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ save(UserAccount): UserAccount</text>
+<rect x="1680.0" y="640.0" width="520.0" height="169.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
+<path d="M1687.0,640.0 H2193.0 Q2200.0,640.0 2200.0,647.0 V704.0 H1680.0 V647.0 Q1680.0,640.0 1687.0,640.0 Z" fill="#eef7f1" stroke="none"/>
+<line x1="1680.0" y1="704.0" x2="2200.0" y2="704.0" stroke="#3d7a57" stroke-width="1.5"/>
+<line x1="1680.0" y1="728.0" x2="2200.0" y2="728.0" stroke="#3d7a57" stroke-width="1.2"/>
+<text x="1940.0" y="662.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface · domain port»</text>
+<text x="1940.0" y="686.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">TokenSessionRepository</text>
+<text x="1692.0" y="747.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findByTokenHash(String): Optional&lt;TokenSession&gt;</text>
+<text x="1692.0" y="768.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ save(TokenSession): TokenSession</text>
+<text x="1692.0" y="789.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ revokeAllForUser(Long, Instant): void</text>
+<rect x="100.0" y="1210.0" width="520.0" height="127.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
+<path d="M107.0,1210.0 H613.0 Q620.0,1210.0 620.0,1217.0 V1274.0 H100.0 V1217.0 Q100.0,1210.0 107.0,1210.0 Z" fill="#eef7f1" stroke="none"/>
+<line x1="100.0" y1="1274.0" x2="620.0" y2="1274.0" stroke="#3d7a57" stroke-width="1.5"/>
+<line x1="100.0" y1="1298.0" x2="620.0" y2="1298.0" stroke="#3d7a57" stroke-width="1.2"/>
+<text x="360.0" y="1232.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
+<text x="360.0" y="1256.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">PasswordVerifier</text>
+<text x="112.0" y="1317.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ verify(String, String): boolean</text>
+<rect x="890.0" y="1210.0" width="520.0" height="148.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
+<path d="M897.0,1210.0 H1403.0 Q1410.0,1210.0 1410.0,1217.0 V1274.0 H890.0 V1217.0 Q890.0,1210.0 897.0,1210.0 Z" fill="#eef7f1" stroke="none"/>
+<line x1="890.0" y1="1274.0" x2="1410.0" y2="1274.0" stroke="#3d7a57" stroke-width="1.5"/>
+<line x1="890.0" y1="1298.0" x2="1410.0" y2="1298.0" stroke="#3d7a57" stroke-width="1.2"/>
+<text x="1150.0" y="1232.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
+<text x="1150.0" y="1256.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">AccessTokenIssuer</text>
+<text x="902.0" y="1317.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ issue(String, List&lt;String&gt;): IssuedToken</text>
+<text x="902.0" y="1338.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ read(String): AccessTokenClaims</text>
+<rect x="676.1" y="740.8" width="117.7" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="735.0" y="757.8" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">userRepository</text>
+<rect x="1502.4" y="740.8" width="125.3" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="1565.0" y="757.8" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">tokenRepository</text>
+<rect x="668.6" y="1082.0" width="132.8" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="735.0" y="1099.0" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">passwordVerifier</text>
+<rect x="1100.9" y="1082.0" width="98.2" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="1150.0" y="1099.0" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">tokenIssuer</text>
+<line x1="42.0" y1="1650.0" x2="2258.0" y2="1650.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1674.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">本图仅展示核心类；AuditTrail、NameCipher、TokenSecretHasher、AccountCrypto、Clock 及 LoginCommand/LoginResult/AuthenticatedPrincipal 见类说明表，不画入图中。所有属性配套标准 get 访问器，不再逐个列出。</text>
+</svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3600" height="1580" viewBox="0 0 3600 1580" font-family="SimSun, 宋体, serif">
+<rect width="3600" height="1580" fill="#ffffff"/>
+<text x="1800.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">图 2-16  M05 前端权限登记正常流（方法级）</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">前置条件：系统存在且未删除；父权限（如有）属于同一系统；权限编码在系统内唯一。</text>
+<rect x="44.1" y="108.0" width="271.7" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="180.0" y1="170.0" x2="180.0" y2="1526.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">permissionPage: PermissionPage</text>
+<rect x="522.1" y="108.0" width="355.7" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="700.0" y1="170.0" x2="700.0" y2="1526.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="700.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">permissionController: PermissionController</text>
+<rect x="1050.3" y="108.0" width="339.5" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1220.0" y1="170.0" x2="1220.0" y2="1526.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1220.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">permissionService: DddPermissionService</text>
+<rect x="1563.1" y="108.0" width="353.8" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1740.0" y1="170.0" x2="1740.0" y2="1526.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1740.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">catalogUseCase: PermissionCatalogUseCase</text>
+<rect x="2084.5" y="108.0" width="310.9" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2240.0" y1="170.0" x2="2240.0" y2="1526.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2240.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">systemRepository: SystemRepository</text>
+<rect x="2500.0" y="108.0" width="400.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2700.0" y1="170.0" x2="2700.0" y2="1526.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2700.0" y="143.4" font-size="12.2" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">permissionRepository: PermissionAdministrationRepository</text>
+<rect x="3044.1" y="108.0" width="271.7" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="3180.0" y1="170.0" x2="3180.0" y2="1526.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="3180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">permissionNode: PermissionNode</text>
+<rect x="173.0" y="170.0" width="14.0" height="1290.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="693.0" y="170.0" width="14.0" height="1290.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1213.0" y="240.0" width="14.0" height="1160.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1733.0" y="310.0" width="14.0" height="1030.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2233.0" y="390.0" width="14.0" height="90.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2693.0" y="550.0" width="14.0" height="100.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2693.0" y="720.0" width="14.0" height="100.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="3173.0" y="890.0" width="14.0" height="110.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2693.0" y="1070.0" width="14.0" height="100.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<line x1="187.0" y1="170.0" x2="693.0" y2="170.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="693.0,170.0 684.0,173.8 684.0,166.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="219.7" y="147.0" width="440.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="440.0" y="160.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">01 create(systemId, parentId, code, name, type, action)</text>
+<line x1="707.0" y1="240.0" x2="1213.0" y2="240.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1213.0,240.0 1204.0,243.8 1204.0,236.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="785.1" y="217.0" width="349.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="960.0" y="230.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">02 create(systemId, parentId, code, action)</text>
+<line x1="1227.0" y1="310.0" x2="1733.0" y2="310.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1733.0,310.0 1724.0,313.8 1724.0,306.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1305.1" y="287.0" width="349.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1480.0" y="300.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">03 create(systemId, parentId, code, action)</text>
+<line x1="1747.0" y1="390.0" x2="2233.0" y2="390.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2233.0,390.0 2224.0,393.8 2224.0,386.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1898.6" y="367.0" width="182.7" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1990.0" y="380.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">04 findById(systemId)</text>
+<line x1="2233.0" y1="480.0" x2="1747.0" y2="480.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1747.0" y1="480.0" x2="1757.0" y2="475.5" stroke="#415269" stroke-width="1.5"/><line x1="1747.0" y1="480.0" x2="1757.0" y2="484.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1889.8" y="457.0" width="200.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1990.0" y="470.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Optional&lt;BusinessSystem&gt;</text>
+<line x1="1747.0" y1="550.0" x2="2693.0" y2="550.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2693.0,550.0 2684.0,553.8 2684.0,546.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2130.3" y="527.0" width="179.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2220.0" y="540.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">05 findById(parentId)</text>
+<line x1="2693.0" y1="650.0" x2="1747.0" y2="650.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1747.0" y1="650.0" x2="1757.0" y2="645.5" stroke="#415269" stroke-width="1.5"/><line x1="1747.0" y1="650.0" x2="1757.0" y2="654.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2121.5" y="627.0" width="197.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2220.0" y="640.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Optional&lt;PermissionNode&gt;</text>
+<line x1="1747.0" y1="720.0" x2="2693.0" y2="720.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2693.0,720.0 2684.0,723.8 2684.0,716.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2058.2" y="697.0" width="323.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2220.0" y="710.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">06 findBySystemAndCode(systemId, code)</text>
+<line x1="2693.0" y1="820.0" x2="1747.0" y2="820.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1747.0" y1="820.0" x2="1757.0" y2="815.5" stroke="#415269" stroke-width="1.5"/><line x1="1747.0" y1="820.0" x2="1757.0" y2="824.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2153.7" y="797.0" width="132.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2220.0" y="810.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Optional.empty()</text>
+<line x1="1747.0" y1="890.0" x2="3173.0" y2="890.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="3173.0,890.0 3164.0,893.8 3164.0,886.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2205.8" y="867.0" width="508.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2460.0" y="880.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">07 PermissionNode.create(systemId, parentId, code, action, now)</text>
+<line x1="3173.0" y1="1000.0" x2="1747.0" y2="1000.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1747.0" y1="1000.0" x2="1757.0" y2="995.5" stroke="#415269" stroke-width="1.5"/><line x1="1747.0" y1="1000.0" x2="1757.0" y2="1004.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2399.4" y="977.0" width="121.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2460.0" y="990.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">PermissionNode</text>
+<line x1="1747.0" y1="1070.0" x2="2693.0" y2="1070.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2693.0,1070.0 2684.0,1073.8 2684.0,1066.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2163.2" y="1047.0" width="113.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2220.0" y="1060.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">08 save(node)</text>
+<line x1="2693.0" y1="1170.0" x2="1747.0" y2="1170.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1747.0" y1="1170.0" x2="1757.0" y2="1165.5" stroke="#415269" stroke-width="1.5"/><line x1="1747.0" y1="1170.0" x2="1757.0" y2="1174.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2131.0" y="1147.0" width="178.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2220.0" y="1160.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">PermissionNode(saved)</text>
+<line x1="1733.0" y1="1240.0" x2="1227.0" y2="1240.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1227.0" y1="1240.0" x2="1237.0" y2="1235.5" stroke="#415269" stroke-width="1.5"/><line x1="1227.0" y1="1240.0" x2="1237.0" y2="1244.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1419.4" y="1217.0" width="121.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1480.0" y="1230.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">PermissionNode</text>
+<line x1="1213.0" y1="1310.0" x2="707.0" y2="1310.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="707.0" y1="1310.0" x2="717.0" y2="1305.5" stroke="#415269" stroke-width="1.5"/><line x1="707.0" y1="1310.0" x2="717.0" y2="1314.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="906.9" y="1287.0" width="106.3" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="960.0" y="1300.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">PermissionVO</text>
+<line x1="693.0" y1="1380.0" x2="187.0" y2="1380.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="187.0" y1="1380.0" x2="197.0" y2="1375.5" stroke="#415269" stroke-width="1.5"/><line x1="187.0" y1="1380.0" x2="197.0" y2="1384.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="396.4" y="1357.0" width="87.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="440.0" y="1370.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">200 Result</text>
+<line x1="42.0" y1="1510.0" x2="3558.0" y2="1510.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1534.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">对应需求 FR-17、FR-18、NFR-13；异常路径见 2.6.5 文字说明。</text>
+</svg>

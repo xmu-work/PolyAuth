@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3560" height="1460" viewBox="0 0 3560 1460" font-family="SimSun, 宋体, serif">
+<rect width="3560" height="1460" fill="#ffffff"/>
+<text x="1780.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">图 2-24  M11 管理端请求管线正常流（方法级）</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">前置条件：请求路径命中 Controller，令牌有效，API 已登记且用户有权限。</text>
+<rect x="90.0" y="108.0" width="180.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="180.0" y1="170.0" x2="180.0" y2="1406.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">browser: 管理端页面</text>
+<rect x="538.0" y="108.0" width="284.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="680.0" y1="170.0" x2="680.0" y2="1406.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="680.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">requestIdFilter: RequestIdFilter</text>
+<rect x="1021.5" y="108.0" width="317.1" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1180.0" y1="170.0" x2="1180.0" y2="1406.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">idempotencyFilter: IdempotencyFilter</text>
+<rect x="1532.7" y="108.0" width="294.7" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1680.0" y1="170.0" x2="1680.0" y2="1406.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1680.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">authInterceptor: AuthInterceptor</text>
+<rect x="2047.5" y="108.0" width="265.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2180.0" y1="170.0" x2="2180.0" y2="1406.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2180.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">userController: UserController</text>
+<rect x="2509.6" y="108.0" width="340.9" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2680.0" y1="170.0" x2="2680.0" y2="1406.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2680.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">exceptionHandler: GlobalExceptionHandler</text>
+<rect x="3050.0" y="108.0" width="180.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="3140.0" y1="170.0" x2="3140.0" y2="1406.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="3140.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">result: Result</text>
+<rect x="173.0" y="170.0" width="14.0" height="1170.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="673.0" y="170.0" width="14.0" height="1170.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1173.0" y="240.0" width="14.0" height="1020.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1673.0" y="310.0" width="14.0" height="870.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2173.0" y="380.0" width="14.0" height="700.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="3133.0" y="460.0" width="14.0" height="100.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<line x1="187.0" y1="170.0" x2="673.0" y2="170.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="673.0,170.0 664.0,173.8 664.0,166.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="285.2" y="147.0" width="289.7" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="430.0" y="160.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">01 doFilter(request, response, chain)</text>
+<line x1="687.0" y1="240.0" x2="1173.0" y2="240.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1173.0,240.0 1164.0,243.8 1164.0,236.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="752.0" y="217.0" width="356.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="930.0" y="230.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">02 doFilterInternal(request, response, chain)</text>
+<line x1="1187.0" y1="310.0" x2="1673.0" y2="310.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1673.0,310.0 1664.0,313.8 1664.0,306.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1283.5" y="287.0" width="293.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1430.0" y="300.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">03 doFilter(request, response, chain)</text>
+<line x1="1687.0" y1="380.0" x2="2173.0" y2="380.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2173.0,380.0 2164.0,383.8 2164.0,376.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1744.6" y="357.0" width="370.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1930.0" y="370.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">04 changeStatus(userId, targetStatus, reason)</text>
+<line x1="2187.0" y1="460.0" x2="3133.0" y2="460.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="3133.0,460.0 3124.0,463.8 3124.0,456.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2555.1" y="437.0" width="209.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2660.0" y="450.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">05 Result.success(UserVO)</text>
+<line x1="2173.0" y1="640.0" x2="1687.0" y2="640.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1687.0" y1="640.0" x2="1697.0" y2="635.5" stroke="#415269" stroke-width="1.5"/><line x1="1687.0" y1="640.0" x2="1697.0" y2="644.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1868.0" y="617.0" width="123.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1930.0" y="630.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Result&lt;UserVO&gt;</text>
+<line x1="1673.0" y1="720.0" x2="1187.0" y2="720.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1187.0" y1="720.0" x2="1197.0" y2="715.5" stroke="#415269" stroke-width="1.5"/><line x1="1187.0" y1="720.0" x2="1197.0" y2="724.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1350.8" y="697.0" width="158.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1430.0" y="710.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">afterCompletion(...)</text>
+<line x1="1173.0" y1="800.0" x2="687.0" y2="800.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="687.0" y1="800.0" x2="697.0" y2="795.5" stroke="#415269" stroke-width="1.5"/><line x1="687.0" y1="800.0" x2="697.0" y2="804.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="834.6" y="777.0" width="190.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="930.0" y="790.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">response(X-Request-Id)</text>
+<line x1="673.0" y1="880.0" x2="187.0" y2="880.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="187.0" y1="880.0" x2="197.0" y2="875.5" stroke="#415269" stroke-width="1.5"/><line x1="187.0" y1="880.0" x2="197.0" y2="884.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="351.8" y="857.0" width="156.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="430.0" y="870.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">200 Result&lt;UserVO&gt;</text>
+<line x1="42.0" y1="1390.0" x2="3518.0" y2="1390.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1414.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">对应需求 FR-36、FR-37、FR-41；异常路径见 6.1 统一异常处理设计。</text>
+</svg>

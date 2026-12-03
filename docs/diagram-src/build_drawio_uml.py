@@ -1,6 +1,6 @@
 """Build the RBAC UML catalogue as a native, editable Draw.io document.
 
-The generated file contains four class diagrams and four sequence diagrams.
+The generated file contains the structured/OOP class diagrams and paired sequence diagrams.
 Geometry checks are performed before the file is written. The Draw.io MCP
 server is used afterwards to inspect the loaded pages and export PNG/SVG.
 """
@@ -2005,6 +2005,318 @@ def structured_role_permission_sequence() -> DrawioSequence:
     return s
 
 
+def oop_login_sequence() -> DrawioSequence:
+    s = DrawioSequence(
+        5100,
+        2360,
+        "面向对象后端 · 登录成功与凭证失败",
+        "IdentityAuthController → DddAuthService → AuthenticationUseCase；账号、密码、令牌、时钟和审计全部通过应用端口调用。",
+        "TokenSession 为静态工厂（MetaClass）。alt 区分成功与失败；失败分支在 catch 中写入失败审计后直接返回 401。",
+    )
+    s.lifeline("ui", "web", "LoginPage", 180, max_width=210)
+    s.lifeline("controller", "controller", "IdentityAuthController", 560)
+    s.lifeline("adapter", "authService", "DddAuthService", 950)
+    s.lifeline("auth", "authenticationUseCase", "AuthenticationUseCase", 1360)
+    s.lifeline("user_repo", "userRepository", "UserAccountRepository", 1800)
+    s.lifeline("password", "passwordVerifier", "PasswordVerifier", 2200)
+    s.lifeline("issuer", "tokenIssuer", "AccessTokenIssuer", 2580)
+    s.lifeline("clock", "clock", "Clock", 2940)
+    s.lifeline("hasher", "tokenSecretHasher", "TokenSecretHasher", 3270)
+    s.lifeline("session", "session", "TokenSession", 3620, meta=True)
+    s.lifeline("token_repo", "tokenRepository", "TokenSessionRepository", 4000)
+    s.lifeline("audit", "auditTrail", "AuditTrail", 4380)
+    s.lifeline("cipher", "nameCipher", "NameCipher", 4760)
+
+    ui_act = s.activation("ui", 170, 2220, name="act-ui")
+    controller_act = s.activation(
+        "controller", 170, 2220, name="act-controller"
+    )
+    adapter_act = s.activation("adapter", 235, 2180, name="act-adapter")
+    auth_act = s.activation("auth", 300, 2140, name="act-auth")
+
+    user_ok = s.activation("user_repo", 380, 460, name="act-user-ok")
+    password_ok = s.activation("password", 510, 590, name="act-password-ok")
+    issuer_act = s.activation("issuer", 640, 720, name="act-issuer")
+    clock_act = s.activation("clock", 770, 840, name="act-clock")
+    hash_act = s.activation("hasher", 890, 970, name="act-hash")
+    session_act = s.activation("session", 1020, 1100, name="act-session")
+    token_act = s.activation("token_repo", 1150, 1230, name="act-token")
+    user_save = s.activation("user_repo", 1280, 1360, name="act-user-save")
+    cipher_act = s.activation("cipher", 1410, 1490, name="act-cipher")
+    audit_ok = s.activation("audit", 1540, 1620, name="act-audit-ok")
+
+    user_fail = s.activation("user_repo", 1860, 1940, name="act-user-fail")
+    audit_fail = s.activation("audit", 1990, 2070, name="act-audit-fail")
+
+    s.fragment(
+        "alt",
+        "登录校验",
+        120,
+        5020,
+        260,
+        2250,
+        [auth_act, user_ok, password_ok, issuer_act, clock_act, hash_act,
+         session_act, token_act, user_save, cipher_act, audit_ok,
+         user_fail, audit_fail],
+        [ui_act, controller_act, adapter_act],
+    )
+    s.guard(120, 5020, 340, "[账号存在且密码正确]")
+
+    s.sync(
+        "ui", "controller", 170,
+        "login(username, password, systems)", ui_act, controller_act,
+    )
+    s.sync(
+        "controller", "adapter", 235,
+        "authService.login(request)", controller_act, adapter_act,
+    )
+    s.sync(
+        "adapter", "auth", 300,
+        "authenticationUseCase.login(command)", adapter_act, auth_act,
+    )
+    s.sync(
+        "auth", "user_repo", 380,
+        "findByUserNo(username)", auth_act, user_ok,
+    )
+    s.reply(
+        "user_repo", "auth", 460,
+        "Optional<UserAccount>(未删除)", user_ok, auth_act,
+    )
+    s.sync(
+        "auth", "password", 510,
+        "verify(password, passwordHash)", auth_act, password_ok,
+    )
+    s.reply("password", "auth", 590, "true", password_ok, auth_act)
+    s.sync(
+        "auth", "issuer", 640,
+        "issue(userNo, systems)", auth_act, issuer_act,
+    )
+    s.reply(
+        "issuer", "auth", 720,
+        "IssuedToken(value, expiresIn)", issuer_act, auth_act,
+    )
+    s.sync("auth", "clock", 770, "instant()", auth_act, clock_act)
+    s.reply("clock", "auth", 840, "Instant now", clock_act, auth_act)
+    s.sync(
+        "auth", "hasher", 890,
+        "hash(issued.value())", auth_act, hash_act,
+    )
+    s.reply("hasher", "auth", 970, "tokenHash", hash_act, auth_act)
+    s.sync(
+        "auth", "session", 1020,
+        "TokenSession.issue(id, userId, systemCode, tokenHash, now, expireAt, ip)",
+        auth_act, session_act,
+    )
+    s.reply("session", "auth", 1100, "session", session_act, auth_act)
+    s.sync(
+        "auth", "token_repo", 1150,
+        "save(session)", auth_act, token_act,
+    )
+    s.sync(
+        "auth", "user_repo", 1280,
+        "save(user.recordLogin(now))", auth_act, user_save,
+    )
+    s.sync(
+        "auth", "cipher", 1410,
+        "decrypt(user.nameEnc())", auth_act, cipher_act,
+    )
+    s.reply("cipher", "auth", 1490, "displayName", cipher_act, auth_act)
+    s.sync(
+        "auth", "audit", 1540,
+        "recordLogin(..., LOGIN, true, ...)", auth_act, audit_ok,
+    )
+    s.reply(
+        "auth", "adapter", 1690,
+        "LoginResult(accessToken, expiresIn, displayName, status)",
+        auth_act, adapter_act,
+    )
+    s.reply(
+        "adapter", "controller", 1740,
+        "LoginResponse(accessToken, ...)", adapter_act, controller_act,
+    )
+    s.reply(
+        "controller", "ui", 1790,
+        "200 LoginResponse", controller_act, ui_act,
+    )
+
+    s.guard(120, 5020, 1835, "[账号不存在、密码错误或账号状态非法]")
+    s.sync(
+        "auth", "user_repo", 1860,
+        "findByUserNo(username)", auth_act, user_fail,
+    )
+    s.reply(
+        "user_repo", "auth", 1940,
+        "Optional.empty() / 过滤后为空", user_fail, auth_act,
+    )
+    s.note(
+        1810, 1975, 380,
+        ["账号不存在或密码校验失败：", "orElseThrow(UNAUTHENTICATED / 2001)",
+         "账号被封存/停用：validateAccount 抛异常"],
+    )
+    s.sync(
+        "auth", "audit", 1990,
+        "recordLogin(null, username, systemCode, false, code, ...)",
+        auth_act, audit_fail,
+    )
+    s.reply(
+        "auth", "adapter", 2130,
+        "UseCaseException(UNAUTHENTICATED, 2001)",
+        auth_act, adapter_act, exception=True,
+    )
+    s.reply(
+        "adapter", "controller", 2165,
+        "UseCaseException(...)", adapter_act, controller_act, exception=True,
+    )
+    s.reply(
+        "controller", "ui", 2200,
+        "401 账号或密码错误", controller_act, ui_act, exception=True,
+    )
+    return s
+
+
+def oop_role_permission_sequence() -> DrawioSequence:
+    s = DrawioSequence(
+        3520,
+        1760,
+        "面向对象后端 · 角色前端权限授予",
+        "RoleController → DddRoleService → RoleManagementUseCase；角色、已有绑定和权限事实全部来自领域仓储端口。",
+        "先校验全部权限事实，再对去重后的 permissionId 逐项 bind；loop 内每轮绑定拥有独立执行条，审计仅在快照变化时写入。",
+    )
+    s.lifeline("client", "bindPanel", "RolePermissionBindCard", 190,
+               max_width=250)
+    s.lifeline("controller", "roleController", "RoleController", 650)
+    s.lifeline("adapter", "roleService", "DddRoleService", 1030,
+               max_width=250)
+    s.lifeline("use_case", "roleManagementUseCase", "RoleManagementUseCase", 1450,
+               max_width=320)
+    s.lifeline("role_repo", "roleRepository", "RoleRepository", 1830,
+               max_width=250)
+    s.lifeline("binding_repo", "rolePermissionRepository",
+               "RolePermissionRepository", 2210, max_width=330)
+    s.lifeline("catalog", "permissionCatalogRepository",
+               "PermissionCatalogRepository", 2600, max_width=350)
+    s.lifeline("audit", "auditTrail", "AuditTrail", 2990, max_width=230)
+
+    client_act = s.activation("client", 170, 1620, name="act-client")
+    controller_act = s.activation(
+        "controller", 170, 1620, name="act-controller"
+    )
+    adapter_act = s.activation("adapter", 235, 1590, name="act-adapter")
+    use_case_act = s.activation(
+        "use_case", 300, 1540, name="act-use-case"
+    )
+    role_act = s.activation("role_repo", 380, 470, name="act-role")
+    existing_act = s.activation(
+        "binding_repo", 520, 610, name="act-existing"
+    )
+    facts_act = s.activation("catalog", 660, 750, name="act-facts")
+    bind_act = s.activation("binding_repo", 860, 940, name="act-bind")
+    after_act = s.activation(
+        "binding_repo", 1060, 1150, name="act-after"
+    )
+    audit_act = s.activation("audit", 1210, 1300, name="act-audit")
+
+    s.sync(
+        "client", "controller", 170,
+        "bindPermissions(roleId, permissionIds, allowedAction)",
+        client_act, controller_act,
+    )
+    s.sync(
+        "controller", "adapter", 235,
+        "bindRolePermissions(roleId, ids, action, operatorId)",
+        controller_act, adapter_act,
+    )
+    s.sync(
+        "adapter", "use_case", 300,
+        "bindPermissions(roleId, ids, action, operatorId)",
+        adapter_act, use_case_act,
+    )
+    s.sync(
+        "use_case", "role_repo", 380,
+        "findById(roleId)", use_case_act, role_act,
+    )
+    s.reply(
+        "role_repo", "use_case", 470,
+        "Role(status=ACTIVE)", role_act, use_case_act,
+    )
+    s.sync(
+        "use_case", "binding_repo", 520,
+        "findByRoleId(roleId) → before permissionIds",
+        use_case_act, existing_act,
+    )
+    s.reply(
+        "binding_repo", "use_case", 610,
+        "before: List<Long>", existing_act, use_case_act,
+    )
+    s.sync(
+        "use_case", "catalog", 660,
+        "findFacts(permissionIds)", use_case_act, facts_act,
+    )
+    s.reply(
+        "catalog", "use_case", 750,
+        "List<PermissionFact>", facts_act, use_case_act,
+    )
+    s.note(
+        2470, 790, 430,
+        ["逐项校验 fact 存在且 active：", "缺失 → RESOURCE_NOT_FOUND",
+         "停用 → PARAM_INVALID"],
+    )
+
+    s.fragment(
+        "loop",
+        "permissionIds.stream().distinct()",
+        1390,
+        2360,
+        820,
+        980,
+        [bind_act],
+        [client_act, controller_act, adapter_act, use_case_act],
+    )
+    s.sync(
+        "use_case", "binding_repo", 860,
+        "bind(roleId, permissionId, action, operatorId)",
+        use_case_act, bind_act,
+    )
+
+    s.sync(
+        "use_case", "binding_repo", 1060,
+        "findByRoleId(roleId) → after permissionIds",
+        use_case_act, after_act,
+    )
+    s.reply(
+        "binding_repo", "use_case", 1150,
+        "after: List<Long>", after_act, use_case_act,
+    )
+    s.fragment(
+        "opt",
+        "before != after",
+        1390,
+        3210,
+        1180,
+        1330,
+        [audit_act],
+        [client_act, controller_act, adapter_act, use_case_act],
+    )
+    s.sync(
+        "use_case", "audit", 1210,
+        "recordPermissionChange(..., BIND_ROLE_PERMISSION, ...)",
+        use_case_act, audit_act,
+    )
+    s.reply(
+        "use_case", "adapter", 1390,
+        "void", use_case_act, adapter_act,
+    )
+    s.reply(
+        "adapter", "controller", 1450,
+        "void", adapter_act, controller_act,
+    )
+    s.reply(
+        "controller", "client", 1510,
+        "200 Result.success()", controller_act, client_act,
+    )
+    return s
+
+
 def oop_permission_sequence() -> DrawioSequence:
     s = DrawioSequence(
         3000,
@@ -2366,6 +2678,18 @@ def build() -> list[PageSpec]:
             "顺序图_结构化后端_角色权限授予.svg",
             "顺序图_结构化后端_角色权限授予.png",
             structured_role_permission_sequence().to_canvas(),
+        ),
+        PageSpec(
+            "sequence-oop-login",
+            "顺序图_面向对象后端_登录.svg",
+            "顺序图_面向对象后端_登录.png",
+            oop_login_sequence().to_canvas(),
+        ),
+        PageSpec(
+            "sequence-oop-role-permission",
+            "顺序图_面向对象后端_角色权限授予.svg",
+            "顺序图_面向对象后端_角色权限授予.png",
+            oop_role_permission_sequence().to_canvas(),
         ),
         PageSpec(
             "sequence-oop-permission",

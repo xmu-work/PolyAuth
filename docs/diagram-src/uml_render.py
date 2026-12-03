@@ -32,7 +32,7 @@ from build_drawio_uml import (
     text_width,
 )
 
-FONT = "Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif"
+FONT = "SimSun, 宋体, serif"
 INK = "#172033"
 MUTED = "#5a6678"
 LINE = "#415269"
