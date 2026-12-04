@@ -115,6 +115,7 @@ CREATE TABLE IF NOT EXISTS iam_user_role (
     role_id        BIGINT       NOT NULL,
     effective_time DATETIME     NULL     COMMENT '生效时间',
     expire_time    DATETIME     NULL     COMMENT '失效时间，NULL 表示长期',
+    revoked_at     DATETIME     NULL     COMMENT '撤销时间',
     grant_by       BIGINT       NULL     COMMENT '授权人',
     grant_reason   VARCHAR(255) NULL     COMMENT '授权原因',
     status         VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE/EXPIRED/REVOKED',

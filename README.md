@@ -165,6 +165,9 @@ mysql -u root -p iam_platform < backend/src/main/resources/db/schema.sql
 mysql -u root -p iam_platform < backend/src/main/resources/db/seed.sql
 ```
 
+已有数据库请执行
+`backend/src/main/resources/db/role_grant_revoked_at_upgrade.sql`，为用户角色授权表补齐撤销时间字段。
+
 角色多继承需要新表 `iam_role_parent`：已有数据库请执行
 `backend/src/main/resources/db/multi_role_inheritance_upgrade.sql`，该脚本会把旧的
 `iam_role.parent_id` 迁移为继承边，可重复执行。
