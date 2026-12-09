@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import dayjs from 'dayjs'
 import { ElMessage } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
-import { changeUserStatus, listUsers } from '@/api/user.api'
+import { Plus, Search } from '@element-plus/icons-vue'
+import { listRoles, listUserRoles } from '@/api/role.api'
+import { changeUserStatus } from '@/api/user.api'
 import { useDict } from '@/composables/useDict'
 import { useOrgNames } from '@/composables/useOrgTree'
 import { useTable } from '@/composables/useTable'
-import { AccountStatus, type AccountStatusCode } from '@/constants/enums'
-import type { User } from '@/types/user.types'
+import { searchUsersPage } from '@/composables/useUserOptions'
+import { AccountStatus, GrantStatus, type AccountStatusCode } from '@/constants/enums'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
 import { usePermissionStore } from '@/stores/permission.store'
+import type { Role } from '@/types/role.types'
+import type { User } from '@/types/user.types'
 import { formatDateTime } from '@/utils/time'
 
 /**
- * 用户列表卡片（契约 8.4 / 9.2-1 标准骨架）：查询区 + 工具栏 + 表格 + 分页。
- * 关键字查询 [缺] 后端参数，UI 暂不提供入口（契约 11.2 待办）。
+ * 用户列表卡片（契约 8.4 / 9.2-1 标准骨架）：
+ * 查询区（支持账号/姓名跨页搜索与状态筛选）+ 工具栏 + 表格（含生效角色列与角色管理入口）+ 分页。
  */
 const props = defineProps<{
   orgId: number | null
@@ -26,13 +30,19 @@ const emit = defineEmits<{
   seal: [user: User]
   detail: [user: User]
   transfer: [user: User]
+  manageRoles: [user: User]
 }>()
 
 const { dictLabel, accountStatusOptions } = useDict()
 const { resolve: resolveOrgNames, nameOf } = useOrgNames()
 const permissionStore = usePermissionStore()
 const canTransferUser = computed(() => permissionStore.canAccess(FP.USER_TRANSFER))
-const canChangeUserStatus = computed(() => permissionStore.canAccess(FP.USER_STATUS))
+/** 停用/启用/解锁与封存权限解耦判断，当前兼容后端 USER_STATUS */
+const canDisableUser = computed(() => permissionStore.canAccess(FP.USER_STATUS))
+const canSealUser = computed(() => permissionStore.canAccess(FP.USER_STATUS))
+const canManageRoles = computed(
+  () => permissionStore.canAccess(FP.ROLE_ASSIGN) || permissionStore.canAccess(FP.ROLE_REVOKE),
+)
 
 /** 状态 → Tag 配色（视觉映射，文案出自 dict store） */
 type TagType = 'primary' | 'success' | 'info' | 'warning' | 'danger'
@@ -45,30 +55,90 @@ const STATUS_TAG: Record<AccountStatusCode, TagType> = {
 
 /* ---------------- 查询区：显式触发（契约 9.2-1） ---------------- */
 
+const draftKeyword = ref('')
+const appliedKeyword = ref('')
 const draftStatus = ref<AccountStatusCode | ''>('')
 const appliedStatus = ref<AccountStatusCode | ''>('')
 
+const roleNameById = ref<Record<number, string>>({})
+const userRolesMap = ref<Record<number, string[]>>({})
+let roleRequestSerial = 0
+
 const fetcher = (params: Record<string, unknown>) =>
-  listUsers({
+  searchUsersPage({
     page: params.page as number,
     size: params.size as number,
     orgId: props.orgId ?? undefined,
     accountStatus: appliedStatus.value || undefined,
+    keyword: appliedKeyword.value || undefined,
   })
 
 const { rows, total, page, size, loading, error, load } = useTable<User>(fetcher)
 
+async function ensureRoleCatalog(): Promise<void> {
+  if (Object.keys(roleNameById.value).length > 0) {
+    return
+  }
+  try {
+    const roles: Role[] = await listRoles()
+    roleNameById.value = Object.fromEntries(roles.map((role) => [role.id, role.roleName]))
+  } catch {
+    // 角色目录不可读时静默降级，不阻断用户列表主视图
+  }
+}
+
+async function resolveCurrentPageRoles(users: User[]): Promise<void> {
+  const serial = ++roleRequestSerial
+  if (users.length === 0) {
+    userRolesMap.value = {}
+    return
+  }
+  await ensureRoleCatalog()
+  const entries = await Promise.all(
+    users.map(async (user) => {
+      try {
+        const grants = await listUserRoles(user.id)
+        const now = dayjs()
+        const activeNames: string[] = []
+        for (const grant of grants) {
+          const expired = grant.expireTime ? dayjs(grant.expireTime).isBefore(now) : false
+          if (grant.status !== GrantStatus.ACTIVE || expired) {
+            continue
+          }
+          const name = roleNameById.value[grant.roleId] ?? `角色 #${grant.roleId}`
+          if (!activeNames.includes(name)) {
+            activeNames.push(name)
+          }
+        }
+        return [user.id, activeNames] as const
+      } catch {
+        return [user.id, [] as string[]] as const
+      }
+    }),
+  )
+  if (serial !== roleRequestSerial) {
+    return
+  }
+  userRolesMap.value = Object.fromEntries(entries)
+}
+
 async function refresh(nextPage = page.value): Promise<void> {
   await load(nextPage)
-  await resolveOrgNames(rows.value.map((row) => row.orgId))
+  await Promise.all([
+    resolveOrgNames(rows.value.map((row) => row.orgId)),
+    resolveCurrentPageRoles(rows.value),
+  ])
 }
 
 function applyQuery(): void {
+  appliedKeyword.value = draftKeyword.value.trim()
   appliedStatus.value = draftStatus.value
   void refresh(1)
 }
 
 function resetQuery(): void {
+  draftKeyword.value = ''
+  appliedKeyword.value = ''
   draftStatus.value = ''
   appliedStatus.value = ''
   void refresh(1)
@@ -117,6 +187,10 @@ function statusOf(row: unknown): AccountStatusCode {
   return (row as User).accountStatus
 }
 
+function rolesOf(row: unknown): string[] {
+  return userRolesMap.value[(row as User).id] ?? []
+}
+
 function detail(row: unknown): void {
   emit('detail', row as User)
 }
@@ -127,6 +201,10 @@ function seal(row: unknown): void {
 
 function transfer(row: unknown): void {
   emit('transfer', row as User)
+}
+
+function manageRoles(row: unknown): void {
+  emit('manageRoles', row as User)
 }
 
 function disable(row: unknown): void {
@@ -149,13 +227,23 @@ function rowChanging(row: unknown): boolean {
       <div class="user-table-card__header">
         <div>
           <h2 class="user-table-card__title">用户列表</h2>
-          <p class="user-table-card__hint">共 {{ total }} 人 · 服务端分页（万人规模，契约 9.2-5）</p>
+          <p class="user-table-card__hint">共 {{ total }} 人 · 支持按账号/姓名搜索与直接管理角色</p>
         </div>
         <el-button v-perm="FP.USER_CREATE" type="primary" :icon="Plus" @click="emit('create')">新建用户</el-button>
       </div>
     </template>
 
     <el-form class="user-table-card__query" inline @submit.prevent="applyQuery">
+      <el-form-item label="账号/姓名">
+        <el-input
+          v-model="draftKeyword"
+          data-testid="user-keyword-input"
+          clearable
+          :prefix-icon="Search"
+          placeholder="输入账号或姓名"
+          class="user-table-card__keyword-input"
+        />
+      </el-form-item>
       <el-form-item label="账号状态">
         <el-select
           v-model="draftStatus"
@@ -189,30 +277,63 @@ function rowChanging(row: unknown): boolean {
     </el-alert>
 
     <el-table v-else v-loading="loading" :data="rows" class="user-table-card__table">
-      <el-table-column prop="userNo" label="账号" min-width="90" />
-      <el-table-column prop="realName" label="姓名（脱敏）" min-width="120" />
-      <el-table-column prop="phoneMasked" label="手机号（脱敏）" min-width="130">
-        <template #default="{ row }">{{ asUser(row).phoneMasked ?? '—' }}</template>
+      <el-table-column prop="userNo" label="账号" min-width="95" />
+      <el-table-column prop="realName" label="姓名" min-width="100" />
+      <el-table-column label="角色" min-width="170">
+        <template #default="{ row }">
+          <div v-if="rolesOf(row).length > 0" class="user-table-card__roles">
+            <el-tag
+              v-for="roleName in rolesOf(row).slice(0, 2)"
+              :key="roleName"
+              size="small"
+              type="primary"
+              effect="light"
+            >
+              {{ roleName }}
+            </el-tag>
+            <el-tooltip
+              v-if="rolesOf(row).length > 2"
+              :content="rolesOf(row).join('、')"
+              placement="top"
+            >
+              <el-tag size="small" type="info" effect="plain">
+                +{{ rolesOf(row).length - 2 }}
+              </el-tag>
+            </el-tooltip>
+          </div>
+          <span v-else class="user-table-card__empty-role">无角色</span>
+        </template>
       </el-table-column>
-      <el-table-column label="所属组织" min-width="140">
+      <el-table-column label="所属组织" min-width="130">
         <template #default="{ row }">{{ nameOf(asUser(row).orgId) }}</template>
       </el-table-column>
-      <el-table-column label="岗位" min-width="110">
+      <el-table-column label="岗位" min-width="100">
         <template #default="{ row }">{{ asUser(row).post ?? '—' }}</template>
       </el-table-column>
-      <el-table-column label="状态" min-width="100">
+      <el-table-column label="状态" min-width="90">
         <template #default="{ row }">
           <el-tag :type="STATUS_TAG[statusOf(row)]" effect="light">
             {{ dictLabel(accountStatusOptions, statusOf(row)) }}
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="最近登录" min-width="160">
+      <el-table-column prop="phoneMasked" label="手机号" min-width="125">
+        <template #default="{ row }">{{ asUser(row).phoneMasked ?? '—' }}</template>
+      </el-table-column>
+      <el-table-column label="最近登录" min-width="155">
         <template #default="{ row }">{{ formatDateTime(asUser(row).lastLoginAt) }}</template>
       </el-table-column>
-      <el-table-column label="操作" width="200" fixed="right">
+      <el-table-column label="操作" width="250" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="detail(row)">详情</el-button>
+          <el-button
+            v-if="canManageRoles"
+            link
+            type="primary"
+            @click="manageRoles(row)"
+          >
+            角色
+          </el-button>
           <el-button
             v-if="canTransferUser && statusOf(row) !== AccountStatus.SEALED"
             link
@@ -222,7 +343,7 @@ function rowChanging(row: unknown): boolean {
             调岗
           </el-button>
           <el-popconfirm
-            v-if="canChangeUserStatus && statusOf(row) === AccountStatus.NORMAL"
+            v-if="canDisableUser && statusOf(row) === AccountStatus.NORMAL"
             title="确认停用该用户？停用后将无法登录"
             confirm-button-text="确认"
             cancel-button-text="取消"
@@ -233,7 +354,7 @@ function rowChanging(row: unknown): boolean {
             </template>
           </el-popconfirm>
           <el-popconfirm
-            v-if="canChangeUserStatus && statusOf(row) === AccountStatus.DISABLED"
+            v-if="canDisableUser && statusOf(row) === AccountStatus.DISABLED"
             title="确认启用该用户？"
             confirm-button-text="确认"
             cancel-button-text="取消"
@@ -244,7 +365,7 @@ function rowChanging(row: unknown): boolean {
             </template>
           </el-popconfirm>
           <el-popconfirm
-            v-if="canChangeUserStatus && statusOf(row) === AccountStatus.LOCKED"
+            v-if="canDisableUser && statusOf(row) === AccountStatus.LOCKED"
             title="确认解锁该用户？"
             confirm-button-text="确认"
             cancel-button-text="取消"
@@ -256,7 +377,7 @@ function rowChanging(row: unknown): boolean {
           </el-popconfirm>
           <!-- SEALED 走 L2 高危对话框（契约 9.2-2），由页面承接 -->
           <el-button
-            v-if="canChangeUserStatus && statusOf(row) === AccountStatus.NORMAL"
+            v-if="canSealUser && statusOf(row) === AccountStatus.NORMAL"
             link
             type="danger"
             :disabled="rowChanging(row)"
@@ -311,8 +432,23 @@ function rowChanging(row: unknown): boolean {
   margin-bottom: var(--space-2);
 }
 
+.user-table-card__keyword-input {
+  width: 210px;
+}
+
 .user-table-card__status-select {
-  width: 160px;
+  width: 140px;
+}
+
+.user-table-card__roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.user-table-card__empty-role {
+  color: var(--color-text-placeholder);
+  font-size: var(--font-size-xs);
 }
 
 .user-table-card__error {

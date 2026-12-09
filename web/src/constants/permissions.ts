@@ -5,6 +5,25 @@
  * 集中维护可避免页面散落魔法数字。
  */
 
+/** 管理后台登录权限（每个接入系统统一的登录权限约定） */
+export const ADMIN_LOGIN_PERMISSION = {
+  ID: 10000,
+  CODE: 'ADMIN_LOGIN',
+} as const
+
+/** 判断权限节点是否为某系统的“登录权限”节点 */
+export function isSystemLoginPermission(
+  permission: { permissionCode: string; permissionName?: string },
+): boolean {
+  const code = permission.permissionCode.trim().toUpperCase()
+  return (
+    code === 'LOGIN'
+    || code === 'SYSTEM_LOGIN'
+    || code.endsWith('_LOGIN')
+    || code.endsWith(':LOGIN')
+  )
+}
+
 /** 菜单权限：路由与可见性控制 */
 export const ADMIN_MENU_PERMISSIONS = {
   HOME: 10001,

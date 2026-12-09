@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { Expand, Fold, Grid, Menu, Search } from '@element-plus/icons-vue'
-import { OperationActionLabel, type OperationActionCode } from '@/constants/enums'
+import { isSystemLoginPermission } from '@/constants/permissions'
 import { buildPermissionTree } from '@/utils/permissionTree'
 import type { Permission } from '@/types/system.types'
 
 type PermissionTypeFilter = 'ALL' | 'MENU' | 'BUTTON'
 
 const props = defineProps<{
+  systemId?: number | null
   permissions: Permission[]
   selectedPermissionId?: number | null
   loading?: boolean
@@ -66,6 +67,16 @@ const collapsedHeight = computed(() => {
   return Math.max(200, rootCount * 36 + 16)
 })
 
+watch(
+  () => props.systemId,
+  () => {
+    searchText.value = ''
+    typeFilter.value = 'ALL'
+    expandAll.value = false
+    treeKey.value += 1
+  },
+)
+
 watch([searchText, typeFilter], async ([keyword, type]) => {
   if (keyword.trim() !== '' || type !== 'ALL') {
     expandAll.value = true
@@ -74,8 +85,11 @@ watch([searchText, typeFilter], async ([keyword, type]) => {
   }
 })
 
-function actionLabel(action: string): string {
-  return OperationActionLabel[action as OperationActionCode] ?? action
+function permissionTypeLabel(permission: Permission): string {
+  if (isSystemLoginPermission(permission)) {
+    return '登录权限'
+  }
+  return permission.permissionType === 'MENU' ? '菜单' : '按钮'
 }
 
 function toggleExpand(): void {
@@ -165,11 +179,12 @@ function resetFilters(): void {
               </span>
               <span class="permission-tree-card__name">{{ data.permissionName }}</span>
               <code class="permission-tree-card__code">{{ data.permissionCode }}</code>
-              <el-tag size="small" type="info" effect="light">
-                {{ actionLabel(data.action) }}
-              </el-tag>
-              <el-tag size="small" effect="plain">
-                {{ data.permissionType === 'MENU' ? '菜单' : '按钮' }}
+              <el-tag
+                size="small"
+                :type="isSystemLoginPermission(data) ? 'success' : 'primary'"
+                effect="plain"
+              >
+                {{ permissionTypeLabel(data) }}
               </el-tag>
             </div>
           </template>

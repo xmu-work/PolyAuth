@@ -2,7 +2,7 @@ import type { Router } from 'vue-router'
 import {
   BUSINESS_LAYOUT_ROUTE_NAME,
   createBusinessRoute,
-  hasAccessibleBusinessRoute,
+  hasAdminLoginAccess,
 } from './business-routes'
 import { useAuthStore } from '@/stores/auth.store'
 import { usePermissionStore } from '@/stores/permission.store'
@@ -80,7 +80,7 @@ export async function prepareAccessAfterLogin(router: Router): Promise<boolean> 
   }
 
   await permissionStore.fetchPermissions(authStore.userId)
-  if (!hasAccessibleBusinessRoute(permissionStore.permissionIds)) {
+  if (!hasAdminLoginAccess(permissionStore.permissionIds)) {
     removeBusinessRoute(router)
     accessReady = false
     return false

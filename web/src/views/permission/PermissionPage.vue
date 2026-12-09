@@ -225,6 +225,7 @@ function refreshAll(): void {
 
       <section class="permission-page__tree">
         <PermissionTreeCard
+          :system-id="selectedSystemId"
           :permissions="permissions"
           :selected-permission-id="selectedPermissionId"
           :loading="permissionsLoading"

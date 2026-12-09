@@ -4,14 +4,13 @@ import dayjs from 'dayjs'
 import { Download } from '@element-plus/icons-vue'
 import { exportLogs, listLogs } from '@/api/log.api'
 import { listSystems } from '@/api/system.api'
-import { listUsers } from '@/api/user.api'
+import { fetchAllUsers } from '@/composables/useUserOptions'
 import { useTable } from '@/composables/useTable'
 import { dateTimeColumnFormatter, toLocalISO } from '@/utils/time'
 import { DigitalBool } from '@/constants/enums'
 import type { LogEntry, LogType } from '@/types/log.types'
 import type { System } from '@/types/system.types'
 import type { User } from '@/types/user.types'
-import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
 
 /**
  * 统一日志查询卡：时间范围必填（默认当天），
@@ -109,8 +108,8 @@ async function download(): Promise<void> {
 
 onMounted(() => {
   void refresh(1)
-  void listUsers({ page: 1, size: 100 }).then((result) => {
-    users.value = result.list
+  void fetchAllUsers().then((result) => {
+    users.value = result
   })
   void listSystems().then((result) => {
     systems.value = result
@@ -139,7 +138,6 @@ function asLog(row: unknown): LogEntry {
           </p>
         </div>
         <el-button
-          v-perm="FP.LOG_LIST"
           :icon="Download"
           @click="download"
         >

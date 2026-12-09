@@ -1,16 +1,12 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { getSensitiveUser, getUser } from '@/api/user.api'
 import { useDict } from '@/composables/useDict'
 import { useOrgNames } from '@/composables/useOrgTree'
 import { useUserAuthorization, type EffectiveRole } from '@/composables/useUserAuthorization'
-import {
-  AccountStatus,
-  OperationActionLabel,
-  type OperationActionCode,
-} from '@/constants/enums'
-import type { User } from '@/types/user.types'
-import type { SensitiveUser } from '@/types/user.types'
+import { AccountStatus } from '@/constants/enums'
+import { usePermissionStore } from '@/stores/permission.store'
+import type { SensitiveUser, User } from '@/types/user.types'
 import { formatDateTime } from '@/utils/time'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
 
@@ -21,12 +17,19 @@ import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
  */
 const props = defineProps<{
   userId: number | null
+  reloadSignal?: number
 }>()
+
+const emit = defineEmits<{ manageRoles: [user: User] }>()
 
 const visible = defineModel<boolean>({ default: false })
 
 const { dictLabel, accountStatusOptions } = useDict()
 const { resolve: resolveOrgNames, nameOf } = useOrgNames()
+const permissionStore = usePermissionStore()
+const canManageRoles = computed(
+  () => permissionStore.canAccess(FP.ROLE_ASSIGN) || permissionStore.canAccess(FP.ROLE_REVOKE),
+)
 
 const loading = ref(false)
 const error = ref<string | null>(null)
@@ -63,7 +66,7 @@ const STATUS_TAG: Record<string, TagType> = {
 }
 
 watch(
-  () => [visible.value, props.userId] as const,
+  () => [visible.value, props.userId, props.reloadSignal] as const,
   () => void loadDetail(),
   { immediate: true },
 )
@@ -112,10 +115,6 @@ async function revealSensitive(): Promise<void> {
 
 function dash(value: string | number | null | undefined): string {
   return value === null || value === undefined || value === '' ? '—' : String(value)
-}
-
-function actionLabel(action: OperationActionCode): string {
-  return OperationActionLabel[action] ?? action
 }
 
 function permissionTypeLabel(type: 'MENU' | 'BUTTON'): string {
@@ -196,6 +195,16 @@ function grantPeriod(role: EffectiveRole): string {
               统计当前生效角色（含父角色继承）与角色授予的前端权限；后端 API 权限随所映射的前端权限生效。
             </p>
           </div>
+          <el-button
+            v-if="canManageRoles && detail"
+            data-testid="drawer-manage-roles"
+            type="primary"
+            plain
+            size="small"
+            @click="emit('manageRoles', detail)"
+          >
+            管理角色
+          </el-button>
         </div>
 
         <el-alert
@@ -265,9 +274,6 @@ function grantPeriod(role: EffectiveRole): string {
                 <el-table-column label="类型" width="64">
                   <template #default="{ row }">{{ permissionTypeLabel(row.permissionType) }}</template>
                 </el-table-column>
-                <el-table-column label="授权动作" width="110">
-                  <template #default="{ row }">{{ actionLabel(row.allowedAction) }}</template>
-                </el-table-column>
                 <el-table-column label="来源角色" min-width="140">
                   <template #default="{ row }">
                     <el-tag
@@ -310,6 +316,13 @@ function grantPeriod(role: EffectiveRole): string {
 
 .user-detail-drawer__divider {
   margin: var(--space-5) var(--space-0);
+}
+
+.user-detail-drawer__section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
 }
 
 .user-detail-drawer__section-title {

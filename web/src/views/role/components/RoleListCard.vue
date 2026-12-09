@@ -88,7 +88,7 @@ defineExpose({ reload: loadRoles })
       <el-table-column prop="createdAt" label="创建时间" min-width="160" :formatter="dateTimeColumnFormatter" />
       <el-table-column label="操作" width="90" fixed="right">
         <template #default="{ row }">
-          <el-button v-perm.disable="FP.ROLE_GET" link type="primary" @click="openDetail(row)">
+          <el-button link type="primary" @click="openDetail(row)">
             详情
           </el-button>
         </template>

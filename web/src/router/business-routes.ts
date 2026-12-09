@@ -1,5 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 import {
+  ADMIN_LOGIN_PERMISSION,
   ADMIN_MENU_PERMISSIONS,
   ADMIN_MENU_PERMISSION_CODES,
 } from '@/constants/permissions'
@@ -99,6 +100,23 @@ export function visibleBusinessRoutes(permissionIds: ReadonlySet<number>): Route
 
 export function hasAccessibleBusinessRoute(permissionIds: ReadonlySet<number>): boolean {
   return visibleBusinessRoutes(permissionIds).length > 0
+}
+
+/**
+ * 校验用户是否具备登录并进入管理后台的权限：
+ * requireExplicitLogin 为 true 时，强制要求同时拥有 ADMIN_LOGIN 登录权限与至少一个可访问菜单。
+ */
+export function hasAdminLoginAccess(
+  permissionIds: ReadonlySet<number>,
+  requireExplicitLogin = false,
+): boolean {
+  if (!hasAccessibleBusinessRoute(permissionIds)) {
+    return false
+  }
+  if (requireExplicitLogin && !permissionIds.has(ADMIN_LOGIN_PERMISSION.ID)) {
+    return false
+  }
+  return true
 }
 
 export function createBusinessRoute(permissionIds: ReadonlySet<number>): RouteRecordRaw | null {

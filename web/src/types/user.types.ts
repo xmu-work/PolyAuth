@@ -23,6 +23,8 @@ export interface User {
 export interface UserListQuery extends PageQuery {
   orgId?: number
   accountStatus?: AccountStatusCode
+  /** 账号或姓名关键字（后端暂未支持时前端自动跨页过滤兜底） */
+  keyword?: string
 }
 
 export interface UserCreatePayload {

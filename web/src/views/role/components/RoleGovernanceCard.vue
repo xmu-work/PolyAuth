@@ -10,6 +10,7 @@ import {
   updateRole,
 } from '@/api/role.api'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
+import { refreshAccessRoutes } from '@/router/access'
 import type { Role } from '@/types/role.types'
 
 /** RBAC1/RBAC3 角色治理：父角色、启停与静态互斥配置。 */
@@ -86,6 +87,7 @@ async function save(): Promise<void> {
     ElMessage.success('角色继承与状态已更新')
     emit('updated')
     await load()
+    void refreshAccessRoutes(true)
   } finally {
     submitting.value = false
   }
@@ -100,6 +102,7 @@ async function addExclusion(): Promise<void> {
   ElMessage.success('角色互斥关系已建立')
   emit('updated')
   await load()
+  void refreshAccessRoutes(true)
 }
 
 async function removeExclusion(peerId: number): Promise<void> {
@@ -110,6 +113,7 @@ async function removeExclusion(peerId: number): Promise<void> {
   ElMessage.success('角色互斥关系已解除')
   emit('updated')
   await load()
+  void refreshAccessRoutes(true)
 }
 
 function roleLabel(roleId: number): string {

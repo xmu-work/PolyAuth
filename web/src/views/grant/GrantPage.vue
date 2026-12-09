@@ -2,7 +2,8 @@
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { listRoles, revokeRole } from '@/api/role.api'
-import { listUsers } from '@/api/user.api'
+import { getUser } from '@/api/user.api'
+import { refreshAccessRoutes } from '@/router/access'
 import GrantFormCard from './components/GrantFormCard.vue'
 import UserRoleListCard from './components/UserRoleListCard.vue'
 import RevokeDialog from './components/RevokeDialog.vue'
@@ -43,9 +44,8 @@ async function handleRevoke(grant: UserRole): Promise<void> {
 
 async function resolveUserName(userId: number): Promise<string> {
   try {
-    const page = await listUsers({ page: 1, size: 100 })
-    const user = page.list.find((item) => item.id === userId)
-    return user ? `${user.userNo} · ${user.realName}` : `用户 #${userId}`
+    const user = await getUser(userId)
+    return `${user.userNo} · ${user.realName}`
   } catch {
     return `用户 #${userId}`
   }
@@ -71,6 +71,7 @@ async function handleRevokeConfirm(): Promise<void> {
     ElMessage.success('授权已回收，下一次权限判定立即生效')
     revokeDialogVisible.value = false
     listReloadSignal.value += 1
+    void refreshAccessRoutes(true)
   } catch {
     // 3004 等提示由拦截器统一 toast；保持对话框开启便于重试或取消
   } finally {

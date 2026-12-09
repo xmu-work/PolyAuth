@@ -2,7 +2,8 @@
 import { reactive, ref, watch } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
-import { createSystem } from '@/api/system.api'
+import { createPermission, createSystem } from '@/api/system.api'
+import { OperationAction } from '@/constants/enums'
 import { toFieldErrors } from '@/utils/formErrors'
 import type { System } from '@/types/system.types'
 
@@ -19,12 +20,14 @@ interface SystemCreateForm {
   systemCode: string
   systemName: string
   description: string
+  autoCreateLoginPermission: boolean
 }
 
 const form = reactive<SystemCreateForm>({
   systemCode: '',
   systemName: '',
   description: '',
+  autoCreateLoginPermission: true,
 })
 
 watch(visible, (open) => {
@@ -34,6 +37,7 @@ watch(visible, (open) => {
   form.systemCode = ''
   form.systemName = ''
   form.description = ''
+  form.autoCreateLoginPermission = true
   serverErrors.value = {}
   formRef.value?.clearValidate()
 })
@@ -76,7 +80,23 @@ async function submit(): Promise<void> {
       systemName: form.systemName.trim(),
       description: form.description.trim() || undefined,
     })
-    ElMessage.success(`系统「${system.systemName}」登记成功`)
+    if (form.autoCreateLoginPermission) {
+      try {
+        await createPermission({
+          systemId: system.id,
+          permissionCode: `${system.systemCode.toUpperCase()}_LOGIN`,
+          permissionName: `登录${system.systemName}`,
+          permissionType: 'MENU',
+          action: OperationAction.VIEW,
+          sortNo: 0,
+        })
+        ElMessage.success(`系统「${system.systemName}」及系统登录权限登记成功`)
+      } catch {
+        ElMessage.warning(`系统「${system.systemName}」已登记，但登录权限自动创建失败，请手动补充`)
+      }
+    } else {
+      ElMessage.success(`系统「${system.systemName}」登记成功`)
+    }
     visible.value = false
     emit('success', system)
   } catch (error) {
@@ -105,6 +125,14 @@ async function submit(): Promise<void> {
           show-word-limit
           placeholder="系统的业务范围说明"
         />
+      </el-form-item>
+      <el-form-item>
+        <el-checkbox
+          v-model="form.autoCreateLoginPermission"
+          data-testid="auto-create-login-perm"
+        >
+          自动创建该系统的「登录系统」权限（推荐）
+        </el-checkbox>
       </el-form-item>
     </el-form>
 

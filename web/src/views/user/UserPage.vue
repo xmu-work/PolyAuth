@@ -7,6 +7,7 @@ import UserTableCard from './components/UserTableCard.vue'
 import UserCreateDialog from './components/UserCreateDialog.vue'
 import UserSealDialog from './components/UserSealDialog.vue'
 import UserDetailDrawer from './components/UserDetailDrawer.vue'
+import UserRoleGrantDialog from './components/UserRoleGrantDialog.vue'
 import UserTransferDialog from './components/UserTransferDialog.vue'
 import type { User } from '@/types/user.types'
 
@@ -14,6 +15,7 @@ import type { User } from '@/types/user.types'
 const selectedOrgId = ref<number | null>(null)
 const treeReloadSignal = ref(0)
 const tableReloadSignal = ref(0)
+const detailReloadSignal = ref(0)
 
 const createDialogVisible = ref(false)
 
@@ -25,6 +27,8 @@ const detailDrawerVisible = ref(false)
 const detailUserId = ref<number | null>(null)
 const transferDialogVisible = ref(false)
 const transferringUser = ref<User | null>(null)
+const roleGrantDialogVisible = ref(false)
+const roleGrantUser = ref<User | null>(null)
 
 function handleSelect(orgId: number | null): void {
   selectedOrgId.value = orgId
@@ -70,6 +74,16 @@ function handleTransfer(user: User): void {
 function handleTransferred(): void {
   tableReloadSignal.value += 1
 }
+
+function handleManageRoles(user: User): void {
+  roleGrantUser.value = user
+  roleGrantDialogVisible.value = true
+}
+
+function handleRolesChanged(): void {
+  tableReloadSignal.value += 1
+  detailReloadSignal.value += 1
+}
 </script>
 
 <template>
@@ -87,6 +101,7 @@ function handleTransferred(): void {
       @seal="handleSeal"
       @detail="handleDetail"
       @transfer="handleTransfer"
+      @manage-roles="handleManageRoles"
     />
     <UserCreateDialog v-model="createDialogVisible" @success="handleCreated" />
     <UserSealDialog
@@ -95,7 +110,17 @@ function handleTransferred(): void {
       :loading="sealSubmitting"
       @confirm="handleSealConfirm"
     />
-    <UserDetailDrawer v-model="detailDrawerVisible" :user-id="detailUserId" />
+    <UserDetailDrawer
+      v-model="detailDrawerVisible"
+      :user-id="detailUserId"
+      :reload-signal="detailReloadSignal"
+      @manage-roles="handleManageRoles"
+    />
+    <UserRoleGrantDialog
+      v-model="roleGrantDialogVisible"
+      :user="roleGrantUser"
+      @changed="handleRolesChanged"
+    />
     <UserTransferDialog
       v-model="transferDialogVisible"
       :user="transferringUser"

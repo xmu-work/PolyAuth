@@ -4,7 +4,8 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { Promotion } from '@element-plus/icons-vue'
 import { grantRole, listRoles } from '@/api/role.api'
-import { listUsers } from '@/api/user.api'
+import { fetchAllUsers } from '@/composables/useUserOptions'
+import { refreshAccessRoutes } from '@/router/access'
 import { useAuthStore } from '@/stores/auth.store'
 import { toFieldErrors } from '@/utils/formErrors'
 import type { Role } from '@/types/role.types'
@@ -43,11 +44,11 @@ const form = reactive<GrantForm>({
 
 onMounted(async () => {
   try {
-    const [userPage, roleList] = await Promise.all([
-      listUsers({ page: 1, size: 100 }),
+    const [allUsers, roleList] = await Promise.all([
+      fetchAllUsers(),
       listRoles(),
     ])
-    users.value = userPage.list
+    users.value = allUsers
     roles.value = roleList
   } catch {
     // 选项加载失败由拦截器 toast；表单仍可重试（切换用户触发列表卡提示）
@@ -94,6 +95,7 @@ async function submit(): Promise<void> {
     form.grantReason = ''
     formRef.value?.clearValidate()
     emit('granted', form.userId)
+    void refreshAccessRoutes(true)
   } catch (error) {
     serverErrors.value = toFieldErrors(error)
   } finally {

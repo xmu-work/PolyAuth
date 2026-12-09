@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
-import { usePermissionStore } from '@/stores/permission.store'
+import { ref } from 'vue'
 import RoleListCard from './components/RoleListCard.vue'
 import RoleDetailCard from './components/RoleDetailCard.vue'
 import RoleCreateDialog from './components/RoleCreateDialog.vue'
@@ -9,35 +7,26 @@ import RoleGovernanceCard from './components/RoleGovernanceCard.vue'
 import RoleMembersCard from './components/RoleMembersCard.vue'
 import RolePermissionBindCard from './components/RolePermissionBindCard.vue'
 
-/** 角色管理：列表页 → 详情页；详情页的扩展能力通过下拉菜单按需展示。 */
+/** 角色管理：列表页 → 详情页；详情页直接以标签页展示角色权限、成员与治理配置。 */
 type RolePanel = 'permissions' | 'members' | 'governance'
 
 const mode = ref<'list' | 'detail'>('list')
 const selectedRoleId = ref<number | null>(null)
-const activePanel = ref<RolePanel | ''>('')
+const activePanel = ref<RolePanel>('permissions')
 const listReloadSignal = ref(0)
 const detailReloadSignal = ref(0)
 const createDialogVisible = ref(false)
 
-const permissionStore = usePermissionStore()
-const panelOptions = computed(() =>
-  [
-    { value: 'permissions' as const, label: '角色权限', permissionId: FP.ROLE_PERMISSION_LIST },
-    { value: 'members' as const, label: '当前授权（角色成员）', permissionId: FP.ROLE_ASSIGN_LIST },
-    { value: 'governance' as const, label: '继承、启停与互斥', permissionId: FP.ROLE_UPDATE },
-  ].filter((option) => permissionStore.canAccess(option.permissionId)),
-)
-
 function handleDetail(roleId: number): void {
   selectedRoleId.value = roleId
-  activePanel.value = ''
+  activePanel.value = 'permissions'
   mode.value = 'detail'
 }
 
 function handleBack(): void {
   mode.value = 'list'
   selectedRoleId.value = null
-  activePanel.value = ''
+  activePanel.value = 'permissions'
   listReloadSignal.value += 1
 }
 
@@ -66,44 +55,25 @@ function handleRoleCreated(): void {
 
       <RoleDetailCard :role-id="selectedRoleId" :reload-signal="detailReloadSignal" />
 
-      <el-card class="role-page__panel-card" shadow="never">
-        <div class="role-page__panel-header">
-          <div>
-            <h2 class="role-page__panel-title">扩展功能</h2>
-            <p class="role-page__panel-hint">选择要查看的功能，按需展示</p>
-          </div>
-          <el-select
-            v-model="activePanel"
-            clearable
-            placeholder="选择要查看的功能"
-            class="role-page__panel-select"
-          >
-            <el-option
-              v-for="option in panelOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </el-select>
-        </div>
-        <el-empty
-          v-if="activePanel === ''"
-          description="请选择要查看的功能"
-          :image-size="72"
-        />
-      </el-card>
-
-      <RolePermissionBindCard v-if="activePanel === 'permissions'" :role-id="selectedRoleId" />
-      <RoleMembersCard
-        v-else-if="activePanel === 'members'"
-        :role-id="selectedRoleId"
-        :reload-signal="listReloadSignal"
-      />
-      <RoleGovernanceCard
-        v-else-if="activePanel === 'governance'"
-        :role-id="selectedRoleId"
-        @updated="handleRoleCreated"
-      />
+      <el-tabs v-model="activePanel" class="role-page__tabs">
+        <el-tab-pane label="角色权限" name="permissions">
+          <RolePermissionBindCard v-if="activePanel === 'permissions'" :role-id="selectedRoleId" />
+        </el-tab-pane>
+        <el-tab-pane label="角色成员" name="members">
+          <RoleMembersCard
+            v-if="activePanel === 'members'"
+            :role-id="selectedRoleId"
+            :reload-signal="listReloadSignal"
+          />
+        </el-tab-pane>
+        <el-tab-pane label="继承、启停与互斥" name="governance">
+          <RoleGovernanceCard
+            v-if="activePanel === 'governance'"
+            :role-id="selectedRoleId"
+            @updated="handleRoleCreated"
+          />
+        </el-tab-pane>
+      </el-tabs>
     </template>
 
     <RoleCreateDialog v-model="createDialogVisible" @success="handleRoleCreated" />
@@ -129,41 +99,7 @@ function handleRoleCreated(): void {
   font-weight: 600;
 }
 
-.role-page__panel-card {
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-}
-
-.role-page__panel-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
-}
-
-.role-page__panel-title {
-  margin: var(--space-0);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-lg);
-}
-
-.role-page__panel-hint {
-  margin: var(--space-2) var(--space-0) var(--space-0);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.role-page__panel-select {
-  width: 280px;
-}
-
-@media (width <= 1080px) {
-  .role-page__panel-header {
-    flex-direction: column;
-  }
-
-  .role-page__panel-select {
-    width: 100%;
-  }
+.role-page__tabs :deep(.el-tabs__header) {
+  margin-bottom: var(--space-3);
 }
 </style>
