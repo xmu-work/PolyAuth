@@ -18,6 +18,13 @@ public interface UserAccountRepository {
     DomainPage<UserAccount> findPage(int page, int pageSize, Long orgId,
                                      String accountStatus);
 
+    /**
+     * 按组织与账号状态查询全部未删除用户，用于按解密姓名或账号执行关键字检索。
+     */
+    default List<UserAccount> findAllActive(Long orgId, String accountStatus) {
+        return findPage(1, Integer.MAX_VALUE, orgId, accountStatus).items();
+    }
+
     List<UserAccount> findByOrgId(Long orgId);
 
     UserAccount save(UserAccount user);

@@ -59,6 +59,13 @@ public class JpaUserAccountRepositoryAdapter implements UserAccountRepository {
     }
 
     @Override
+    public List<UserAccount> findAllActive(Long orgId, String accountStatus) {
+        return repository.findAllActive(orgId, accountStatus).stream()
+                .map(UserAccountMapper::toDomain)
+                .toList();
+    }
+
+    @Override
     public List<UserAccount> findByOrgId(Long orgId) {
         return repository.findByOrgIdAndIsDeleted(orgId, 0).stream()
                 .map(UserAccountMapper::toDomain)

@@ -30,5 +30,17 @@ public interface UserAccountJpaRepository extends JpaRepository<UserAccountEntit
             String accountStatus,
             Pageable pageable);
 
+    @Query("""
+            select user from UserAccountEntity user
+            where user.isDeleted = 0
+              and (:orgId is null or user.orgId = :orgId)
+              and (:accountStatus is null or user.accountStatus = :accountStatus)
+            """)
+    List<UserAccountEntity> findAllActive(
+            @Param("orgId")
+            Long orgId,
+            @Param("accountStatus")
+            String accountStatus);
+
     List<UserAccountEntity> findByOrgIdAndIsDeleted(Long orgId, Integer isDeleted);
 }

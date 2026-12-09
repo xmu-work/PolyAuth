@@ -22,12 +22,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -91,6 +94,46 @@ public class AccountService implements AccountUseCase {
         probe.setAccountStatus(accountStatus);
         probe.setIsDeleted(0);
         return userRepository.findAll(Example.of(probe), pageable);
+    }
+
+    /**
+     * 按组织、状态与账号/姓名关键字分页查询用户。
+     */
+    @Override
+    public Page<IamUser> listUsers(Pageable pageable, Long orgId, String accountStatus, String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return listUsers(pageable, orgId, accountStatus);
+        }
+        String normalized = keyword.trim().toLowerCase(Locale.ROOT);
+        IamUser probe = new IamUser();
+        probe.setOrgId(orgId);
+        probe.setAccountStatus(accountStatus);
+        probe.setIsDeleted(0);
+        List<IamUser> matched = userRepository.findAll(Example.of(probe)).stream()
+                .filter(user -> matchesKeyword(user, normalized))
+                .toList();
+        int start = (int) Math.min(pageable.getOffset(), matched.size());
+        int end = Math.min(start + pageable.getPageSize(), matched.size());
+        return new PageImpl<>(matched.subList(start, end), pageable, matched.size());
+    }
+
+    /**
+     * 判断用户是否命中账号、解密姓名或主键关键字。
+     */
+    private boolean matchesKeyword(IamUser user, String normalizedKeyword) {
+        if (user.getUserNo() != null
+                && user.getUserNo().toLowerCase(Locale.ROOT).contains(normalizedKeyword)) {
+            return true;
+        }
+        if (user.getId() != null && String.valueOf(user.getId()).equals(normalizedKeyword)) {
+            return true;
+        }
+        if (user.getNameEnc() != null) {
+            String realName = cryptoComponent.decrypt(user.getNameEnc());
+            return realName != null
+                    && realName.toLowerCase(Locale.ROOT).contains(normalizedKeyword);
+        }
+        return false;
     }
 
     /**

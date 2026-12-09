@@ -399,7 +399,10 @@ class ApiControllerTest {
         when(accountService.getSensitiveView(5L)).thenReturn(
                 new com.polyauth.service.port.account.SensitiveUserView());
         when(accountService.changeStatus(5L, "DISABLED", null, 1L)).thenReturn(user);
-        when(accountService.listUsers(any(), isNull(), isNull())).thenReturn(new PageImpl<>(List.of(user)));
+        when(accountService.listUsers(any(), isNull(), isNull(), isNull()))
+                .thenReturn(new PageImpl<>(List.of(user)));
+        when(accountService.listUsers(any(), isNull(), isNull(), eq("SG00019")))
+                .thenReturn(new PageImpl<>(List.of(user)));
         when(accountService.toView(user)).thenReturn(view);
 
         mvc.perform(post("/users").header("Authorization", AUTH)
@@ -411,6 +414,10 @@ class ApiControllerTest {
                 .andExpect(status().isOk());
         mvc.perform(get("/users").header("Authorization", AUTH).param("page", "1").param("size", "20"))
                 .andExpect(jsonPath("$.data.total").value(1));
+        mvc.perform(get("/users").header("Authorization", AUTH)
+                        .param("page", "1").param("size", "20").param("keyword", "SG00019"))
+                .andExpect(jsonPath("$.data.total").value(1));
+        verify(accountService).listUsers(any(), isNull(), isNull(), eq("SG00019"));
         mvc.perform(put("/users/5/status").header("Authorization", AUTH).param("targetStatus", "DISABLED"))
                 .andExpect(status().isOk());
     }

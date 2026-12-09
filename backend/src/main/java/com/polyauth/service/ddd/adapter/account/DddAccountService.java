@@ -35,8 +35,13 @@ public class DddAccountService implements AccountUseCase {
 
     @Override
     public Page<IamUser> listUsers(Pageable pageable, Long orgId, String accountStatus) {
+        return listUsers(pageable, orgId, accountStatus, null);
+    }
+
+    @Override
+    public Page<IamUser> listUsers(Pageable pageable, Long orgId, String accountStatus, String keyword) {
         DomainPage<UserAccount> page = useCase.page(
-                pageable.getPageNumber() + 1, pageable.getPageSize(), orgId, accountStatus);
+                pageable.getPageNumber() + 1, pageable.getPageSize(), orgId, accountStatus, keyword);
         return new PageImpl<>(
                 page.items().stream().map(this::toEntity).toList(),
                 pageable, page.total());

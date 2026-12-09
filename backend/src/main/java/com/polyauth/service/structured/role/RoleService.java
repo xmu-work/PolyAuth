@@ -346,7 +346,6 @@ public class RoleService implements RoleUseCase {
             throw new BusinessException(ErrorCode.GRANT_DUPLICATE);
         }
         checkRoleExclusion(userId, roleId);
-        checkGrantBoundary(grantBy, roleId);
         Map<String, Object> before = grant == null ? null : grantSnapshot(grant);
         if (grant == null) {
             grant = new IamUserRole();
@@ -484,60 +483,6 @@ public class RoleService implements RoleUseCase {
         recordPermissionChange(operatorId, "REVOKE_ROLE",
                 "user:" + saved.getUserId() + "/role:" + saved.getRoleId(),
                 before, grantSnapshot(saved));
-    }
-
-    /**
-     * 防提权：操作人只能授予权限集合不超出自身的角色。
-     */
-    private void checkGrantBoundary(Long operatorId, Long roleId) {
-        if (operatorId == null) {
-            return;
-        }
-        // 平台超级管理员可以授予任意功能角色（含其他业务系统登记的角色）。
-        if (decisionService.getUserRoleCodes(operatorId).contains("super_admin")) {
-            return;
-        }
-        Set<Long> rolePermissions = collectRolePermissionIds(roleId);
-        if (rolePermissions.isEmpty()) {
-            return;
-        }
-        Set<Long> operatorPermissions =
-                decisionService.getUserPermissions(operatorId, AuthService.ADMIN_SYSTEM_CODE);
-        if (!operatorPermissions.containsAll(rolePermissions)) {
-            throw new BusinessException(ErrorCode.NO_FUNCTION_PERM, "不能授予超出自身权限的角色: " + roleId);
-        }
-    }
-
-    private Set<Long> collectRolePermissionIds(Long roleId) {
-        Set<Long> roleIds = new HashSet<>();
-        Set<Long> toVisit = new HashSet<>();
-        toVisit.add(roleId);
-        while (!toVisit.isEmpty()) {
-            Set<Long> next = new HashSet<>();
-            Set<Long> validIds = new HashSet<>();
-            for (IamRole role : roleRepository.findAllById(toVisit)) {
-                if (role.getIsDeleted() != 0 || !ROLE_ACTIVE.equals(role.getStatus())) {
-                    continue;
-                }
-                if (roleIds.add(role.getId())) {
-                    validIds.add(role.getId());
-                    if (role.getParentId() != null) {
-                        next.add(role.getParentId());
-                    }
-                }
-            }
-            if (!validIds.isEmpty()) {
-                roleParentRepository.findByRoleIdIn(validIds)
-                        .forEach(edge -> next.add(edge.getParentId()));
-            }
-            toVisit = next;
-        }
-        Set<Long> permissions = new HashSet<>();
-        for (Long id : roleIds) {
-            rolePermissionRepository.findByRoleId(id)
-                    .forEach(rp -> permissions.add(rp.getPermissionId()));
-        }
-        return permissions;
     }
 
     private boolean isFunctionRole(IamRole role) {

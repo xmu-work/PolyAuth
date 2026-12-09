@@ -18,8 +18,11 @@ import com.polyauth.service.ddd.domain.repository.RoleRepository;
 import com.polyauth.service.ddd.domain.repository.UserAccountRepository;
 import com.polyauth.service.ddd.domain.repository.PermissionCatalogRepository;
 import com.polyauth.service.ddd.domain.repository.RoleExclusionRepository;
+import com.polyauth.service.ddd.domain.model.OperationAction;
 import com.polyauth.service.ddd.domain.model.RoleExclusion;
+import com.polyauth.service.ddd.domain.model.RolePermissionGrant;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -44,6 +47,7 @@ class RoleManagementUseCaseTest {
     private InMemoryRoleRepository roles;
     private InMemoryRoleGrantRepository grants;
     private InMemoryUserAccountRepository users;
+    private InMemoryRolePermissionRepository rolePermissions;
     private PermissionAccessUseCase permissionAccessUseCase;
     private RoleManagementUseCase useCase;
 
@@ -52,9 +56,10 @@ class RoleManagementUseCaseTest {
         roles = new InMemoryRoleRepository();
         grants = new InMemoryRoleGrantRepository();
         users = new InMemoryUserAccountRepository();
+        rolePermissions = new InMemoryRolePermissionRepository();
         permissionAccessUseCase = org.mockito.Mockito.mock(PermissionAccessUseCase.class);
         useCase = new RoleManagementUseCase(
-                roles, users, grants, new EmptyRolePermissionRepository(),
+                roles, users, grants, rolePermissions,
                 new EmptyPermissionCatalogRepository(), new EmptyRoleExclusionRepository(),
                 permissionAccessUseCase, new NoOpAuditTrail(), CLOCK);
     }
@@ -94,6 +99,28 @@ class RoleManagementUseCaseTest {
 
         RoleGrant grant = useCase.grantRole(
                 new GrantRoleCommand(5L, role.id(), null, 1L, "临时审计"));
+
+        assertThat(grant.status().name()).isEqualTo("ACTIVE");
+        assertThat(grants.findByUserIdAndRoleId(5L, role.id())).contains(grant);
+    }
+
+    /**
+     * 验证 DDD 策略下授予角色不因操作人未持有目标角色权限而抛 403。
+     */
+    @Test
+    @DisplayName("FR-14 DDD 策略允许授予超出操作人自身权限集合的角色")
+    void grantsRoleEvenWhenOperatorLacksRolePermissions() {
+        Role role = roles.save(Role.create(
+                "COURSE_TEACHER", "课程教师", RoleType.FUNC, null, List.of(), 1L, now()));
+        rolePermissions.bind(role.id(), 40001L, OperationAction.ALL, 1L);
+        users.save(UserAccount.restore(
+                5L, "004", "hash", "cipher", AccountStatus.NORMAL,
+                false, now(), now(), 0L));
+        org.mockito.Mockito.when(permissionAccessUseCase.permissions(9L, "ADMIN"))
+                .thenReturn(java.util.Set.of());
+
+        RoleGrant grant = useCase.grantRole(
+                new GrantRoleCommand(5L, role.id(), null, 9L, "跨系统授权"));
 
         assertThat(grant.status().name()).isEqualTo("ACTIVE");
         assertThat(grants.findByUserIdAndRoleId(5L, role.id())).contains(grant);
@@ -226,27 +253,32 @@ class RoleManagementUseCaseTest {
         }
     }
 
-    private static final class EmptyRolePermissionRepository implements RolePermissionRepository {
+    private static final class InMemoryRolePermissionRepository implements RolePermissionRepository {
+
+        private final List<RolePermissionGrant> data = new ArrayList<>();
 
         @Override
-        public List<com.polyauth.service.ddd.domain.model.RolePermissionGrant> findByRoleId(Long roleId) {
-            return List.of();
+        public List<RolePermissionGrant> findByRoleId(Long roleId) {
+            return data.stream().filter(item -> item.roleId().equals(roleId)).toList();
         }
 
         @Override
-        public List<com.polyauth.service.ddd.domain.model.RolePermissionGrant> findByRoleIds(
+        public List<RolePermissionGrant> findByRoleIds(
                 java.util.Collection<Long> roleIds) {
-            return List.of();
+            return data.stream().filter(item -> roleIds.contains(item.roleId())).toList();
         }
 
         @Override
         public void bind(Long roleId, Long permissionId,
-                         com.polyauth.service.ddd.domain.model.OperationAction allowedAction,
+                         OperationAction allowedAction,
                          Long operatorId) {
+            data.add(new RolePermissionGrant(roleId, permissionId, allowedAction));
         }
 
         @Override
         public void unbind(Long roleId, Long permissionId) {
+            data.removeIf(item -> item.roleId().equals(roleId)
+                    && item.permissionId().equals(permissionId));
         }
     }
 

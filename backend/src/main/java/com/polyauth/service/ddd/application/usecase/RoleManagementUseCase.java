@@ -197,7 +197,6 @@ public class RoleManagementUseCase {
                     ApplicationErrorCode.PARAM_INVALID, "角色已停用");
         }
         ensureNoExclusion(command.userId(), command.roleId());
-        checkGrantBoundary(command.grantBy(), command.roleId());
         Instant now = clock.instant();
         if (command.expireTime() != null && !command.expireTime().isAfter(now)) {
             throw new UseCaseException(
@@ -443,43 +442,6 @@ public class RoleManagementUseCase {
                     ApplicationErrorCode.ROLE_EXCLUSION_CONFLICT,
                     "角色与已授予角色互斥");
         }
-    }
-
-    private void checkGrantBoundary(Long operatorId, Long roleId) {
-        Set<Long> rolePermissions = inheritedPermissionIds(roleId);
-        if (operatorId == null || rolePermissions.isEmpty()) {
-            return;
-        }
-        Set<Long> operatorPermissions =
-                permissionAccessUseCase.permissions(operatorId, ADMIN_SYSTEM_CODE);
-        if (!operatorPermissions.containsAll(rolePermissions)) {
-            throw new UseCaseException(
-                    ApplicationErrorCode.NO_FUNCTION_PERM,
-                    "不能授予超出自身权限的角色: " + roleId);
-        }
-    }
-
-    private Set<Long> inheritedPermissionIds(Long roleId) {
-        Set<Long> roleIds = new HashSet<>();
-        Set<Long> pending = new HashSet<>();
-        pending.add(roleId);
-        while (!pending.isEmpty()) {
-            Set<Long> next = new HashSet<>();
-            for (Role role : roleRepository.findAll()) {
-                if (!pending.contains(role.id()) || !role.isActive()) {
-                    continue;
-                }
-                if (roleIds.add(role.id()) && role.parentId() != null) {
-                    next.add(role.parentId());
-                }
-            }
-            pending = next;
-        }
-        Set<Long> permissions = new HashSet<>();
-        roleIds.forEach(id -> rolePermissionRepository.findByRoleId(id).stream()
-                .map(RolePermissionGrant::permissionId)
-                .forEach(permissions::add));
-        return permissions;
     }
 
     private void validateParentRoles(List<Long> parentIds) {

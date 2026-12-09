@@ -176,18 +176,29 @@ class RoleServiceTest {
         assertThat(saved.getValue().getAllowedAction()).isEqualTo("VIEW");
     }
 
+    /**
+     * 验证管理员可以授予包含其他系统或自身未持有权限的角色（不再触发越权 403 拦截）。
+     */
     @Test
-    void grantRejectsRoleBeyondOperatorPermissions() {
+    @DisplayName("FR-14 授予角色不拦截超出操作人自身权限集合的角色")
+    void grantAllowsRoleBeyondOperatorPermissions() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(
                 TestFixtures.user(1L, "NORMAL", TestFixtures.crypto(), "p")));
         when(roleRepository.findById(2L)).thenReturn(Optional.of(TestFixtures.role(2L, "ACTIVE")));
         when(userRoleRepository.findByUserIdAndRoleId(1L, 2L)).thenReturn(Optional.empty());
-        when(roleRepository.findAllById(any())).thenReturn(List.of(TestFixtures.role(2L, "ACTIVE")));
-        when(rolePermissionRepository.findByRoleId(2L)).thenReturn(List.of(binding(2L, 50L)));
-        when(decisionService.getUserPermissions(9L, "ADMIN")).thenReturn(Set.of());
+        lenient().when(roleRepository.findAllById(any()))
+                .thenReturn(List.of(TestFixtures.role(2L, "ACTIVE")));
+        lenient().when(rolePermissionRepository.findByRoleId(2L))
+                .thenReturn(List.of(binding(2L, 40001L)));
+        lenient().when(decisionService.getUserPermissions(9L, "ADMIN")).thenReturn(Set.of());
+        lenient().when(userRoleRepository.save(any(IamUserRole.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
 
-        assertThatThrownBy(() -> roleService.grantRole(1L, 2L, null, 9L, null))
-                .satisfies(e -> assertThat(code(e)).isEqualTo(ErrorCode.NO_FUNCTION_PERM.getCode()));
+        IamUserRole grant = roleService.grantRole(1L, 2L, null, 9L, "跨系统角色授权");
+
+        assertThat(grant.getStatus()).isEqualTo("ACTIVE");
+        assertThat(grant.getRoleId()).isEqualTo(2L);
+        assertThat(grant.getGrantBy()).isEqualTo(9L);
     }
 
     /**

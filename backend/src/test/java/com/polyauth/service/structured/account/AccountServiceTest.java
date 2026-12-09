@@ -112,6 +112,40 @@ class AccountServiceTest {
                         && ex.getProbe().getIsDeleted() == 0), any(PageRequest.class));
     }
 
+    /**
+     * 验证按关键字支持账号与解密姓名模糊搜索并正确分页。
+     */
+    @Test
+    @DisplayName("FR-06 结构化用户列表支持按账号与姓名关键字搜索")
+    @SuppressWarnings("unchecked")
+    void listUsersFiltersByKeywordMatchingUserNoOrDecryptedRealName() {
+        IamUser u1 = TestFixtures.user(1L, "NORMAL", crypto, "p");
+        u1.setUserNo("SG00001");
+        u1.setNameEnc(crypto.encrypt("张三"));
+        IamUser u2 = TestFixtures.user(150L, "NORMAL", crypto, "p");
+        u2.setUserNo("SG00019");
+        u2.setNameEnc(crypto.encrypt("李四"));
+        IamUser u3 = TestFixtures.user(199L, "NORMAL", crypto, "p");
+        u3.setUserNo("0000719");
+        u3.setNameEnc(crypto.encrypt("张伟"));
+        lenient().when(userRepository.findAll(any(Example.class)))
+                .thenReturn(List.of(u1, u2, u3));
+        lenient().when(userRepository.findAll(any(Example.class), any(PageRequest.class)))
+                .thenReturn(new PageImpl<>(List.of(u1, u2, u3)));
+
+        Page<IamUser> byUserNo = accountService.listUsers(
+                PageRequest.of(0, 20), null, null, "sg00019");
+        assertThat(byUserNo.getTotalElements()).isEqualTo(1);
+        assertThat(byUserNo.getContent()).extracting(IamUser::getUserNo)
+                .containsExactly("SG00019");
+
+        Page<IamUser> byName = accountService.listUsers(
+                PageRequest.of(0, 20), null, null, "张");
+        assertThat(byName.getTotalElements()).isEqualTo(2);
+        assertThat(byName.getContent()).extracting(IamUser::getUserNo)
+                .containsExactly("SG00001", "0000719");
+    }
+
     @Test
     void getUserThrowsNotFoundForMissingOrDeleted() {
         IamUser deleted = TestFixtures.user(2L, "NORMAL", crypto, "p");

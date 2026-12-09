@@ -15,6 +15,14 @@ public interface AccountUseCase {
 
     Page<? extends UserAccountData> listUsers(Pageable pageable, Long orgId, String accountStatus);
 
+    /**
+     * 按组织、账号状态与账号/姓名关键字分页查询用户。
+     */
+    default Page<? extends UserAccountData> listUsers(Pageable pageable, Long orgId,
+                                                      String accountStatus, String keyword) {
+        return listUsers(pageable, orgId, accountStatus);
+    }
+
     UserAccountData getUser(Long userId);
 
     UserAccountData changeStatus(Long userId, String targetStatus, String reason);

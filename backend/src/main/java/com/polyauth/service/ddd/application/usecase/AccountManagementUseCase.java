@@ -24,6 +24,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -104,6 +105,45 @@ public class AccountManagementUseCase {
     public DomainPage<UserAccount> page(int page, int pageSize, Long orgId,
                                         String accountStatus) {
         return userRepository.findPage(page, pageSize, orgId, accountStatus);
+    }
+
+    /**
+     * 按组织、状态与账号/姓名关键字分页查询用户。
+     */
+    @Transactional(readOnly = true)
+    public DomainPage<UserAccount> page(int page, int pageSize, Long orgId,
+                                        String accountStatus, String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return page(page, pageSize, orgId, accountStatus);
+        }
+        String normalized = keyword.trim().toLowerCase(Locale.ROOT);
+        List<UserAccount> matched = userRepository.findAllActive(orgId, accountStatus).stream()
+                .filter(user -> matchesKeyword(user, normalized))
+                .toList();
+        int safePage = Math.max(page, 1);
+        int safeSize = Math.max(pageSize, 1);
+        int start = Math.min((safePage - 1) * safeSize, matched.size());
+        int end = Math.min(start + safeSize, matched.size());
+        return new DomainPage<>(matched.size(), safePage, safeSize, matched.subList(start, end));
+    }
+
+    /**
+     * 判断领域用户是否命中账号、解密姓名或主键关键字。
+     */
+    private boolean matchesKeyword(UserAccount user, String normalizedKeyword) {
+        if (user.userNo() != null
+                && user.userNo().toLowerCase(Locale.ROOT).contains(normalizedKeyword)) {
+            return true;
+        }
+        if (user.id() != null && String.valueOf(user.id()).equals(normalizedKeyword)) {
+            return true;
+        }
+        if (user.nameEnc() != null) {
+            String realName = crypto.decrypt(user.nameEnc());
+            return realName != null
+                    && realName.toLowerCase(Locale.ROOT).contains(normalizedKeyword);
+        }
+        return false;
     }
 
     /**

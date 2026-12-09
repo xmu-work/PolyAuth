@@ -104,8 +104,12 @@ public class UserController {
             Long orgId,
             @RequestParam(required = false)
             @Pattern(regexp = "NORMAL|DISABLED|SEALED|LOCKED")
-            String accountStatus) {
-        Page<? extends UserAccountData> result = accountService.listUsers(PageRequest.of(page - 1, size), orgId, accountStatus);
+            String accountStatus,
+            @RequestParam(required = false)
+            @Size(max = 64)
+            String keyword) {
+        Page<? extends UserAccountData> result = accountService.listUsers(
+                PageRequest.of(page - 1, size), orgId, accountStatus, keyword);
         return Result.success(PageResult.of(result.getTotalElements(), page, size,
                 result.getContent().stream()
                         .map(accountService::toView)
