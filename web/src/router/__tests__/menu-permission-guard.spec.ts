@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
-import { ADMIN_ACTION_PERMISSIONS, ADMIN_MENU_PERMISSIONS } from '@/constants/permissions'
+import {
+  ADMIN_ACTION_PERMISSIONS,
+  ADMIN_LOGIN_PERMISSION,
+  ADMIN_MENU_PERMISSIONS,
+} from '@/constants/permissions'
 import { useAppStore } from '@/stores/app.store'
 import { useAuthStore } from '@/stores/auth.store'
 import { usePermissionStore } from '@/stores/permission.store'
@@ -37,7 +41,10 @@ describe('FR-38 路由守卫菜单权限校验全覆盖', () => {
 
     apiMocks.validateSession.mockResolvedValue(true)
     apiMocks.checkPermission.mockResolvedValue(true)
-    apiMocks.getUserPermissionIds.mockResolvedValue(Object.values(ADMIN_MENU_PERMISSIONS))
+    apiMocks.getUserPermissionIds.mockResolvedValue([
+      ADMIN_LOGIN_PERMISSION.ID,
+      ...Object.values(ADMIN_MENU_PERMISSIONS),
+    ])
 
     tokenStorage.save({
       accessToken: 'valid-token',

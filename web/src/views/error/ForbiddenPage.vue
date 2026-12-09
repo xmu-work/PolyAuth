@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import ResultPage from './ResultPage.vue'
 import { refreshAccessRoutes, resetAccessState } from '@/router/access'
-import { hasAccessibleBusinessRoute } from '@/router/business-routes'
+import { hasAdminLoginAccess } from '@/router/business-routes'
 import { useAppStore } from '@/stores/app.store'
 import { useAuthStore } from '@/stores/auth.store'
 import { usePermissionStore } from '@/stores/permission.store'
@@ -17,7 +17,7 @@ const refreshing = ref(false)
 const loggingOut = ref(false)
 
 const hasAccessibleMenu = computed(() =>
-  hasAccessibleBusinessRoute(permissionStore.permissionIds),
+  hasAdminLoginAccess(permissionStore.permissionIds, true),
 )
 
 const description = computed(() =>
@@ -30,7 +30,7 @@ async function retryPermissions(): Promise<void> {
   refreshing.value = true
   try {
     await refreshAccessRoutes()
-    if (hasAccessibleBusinessRoute(permissionStore.permissionIds)) {
+    if (hasAdminLoginAccess(permissionStore.permissionIds, true)) {
       await router.replace('/')
     } else {
       ElMessage.warning('当前账号仍无可访问的管理后台菜单')

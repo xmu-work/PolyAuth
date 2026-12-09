@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { authApi } from '@/api'
-import { allBusinessPaths, hasAccessibleBusinessRoute } from './business-routes'
+import { allBusinessPaths, hasAdminLoginAccess } from './business-routes'
 import { ensureAccessReady, isAccessReady, installBusinessRoutes } from './access'
 import { useAppStore } from '@/stores/app.store'
 import { useAuthStore } from '@/stores/auth.store'
@@ -58,7 +58,7 @@ export function installRouterGuards(): void {
         to.name === 'LoginPage' &&
         authStore.hasValidSession &&
         isAccessReady() &&
-        hasAccessibleBusinessRoute(usePermissionStore().permissionIds)
+        hasAdminLoginAccess(usePermissionStore().permissionIds, true)
       ) {
         return { path: '/', replace: true }
       }
@@ -92,6 +92,10 @@ export function installRouterGuards(): void {
 
     const permissionStore = usePermissionStore()
     installBusinessRoutes(router)
+
+    if (!hasAdminLoginAccess(permissionStore.permissionIds, true)) {
+      return { name: 'ForbiddenPage', replace: true }
+    }
 
     if (to.name === 'NotFoundPage' && (allBusinessPaths.has(to.path) || to.path === '/')) {
       return { name: 'ForbiddenPage', replace: true }

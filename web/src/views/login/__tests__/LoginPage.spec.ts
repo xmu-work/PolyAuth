@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import ElementPlus, { ElMessage } from 'element-plus'
 import LoginPage from '@/views/login/LoginPage.vue'
-import { ADMIN_ACTION_PERMISSIONS, ADMIN_MENU_PERMISSIONS } from '@/constants/permissions'
+import {
+  ADMIN_ACTION_PERMISSIONS,
+  ADMIN_LOGIN_PERMISSION,
+  ADMIN_MENU_PERMISSIONS,
+} from '@/constants/permissions'
 import { resetAccessState } from '@/router/access'
 import { useAuthStore } from '@/stores/auth.store'
 import { tokenStorage } from '@/utils/tokenStorage'
@@ -120,9 +124,30 @@ describe('登录页后台权限拦截与错误提示', () => {
     expect(errorSpy).not.toHaveBeenCalled()
   })
 
-  it('拥有 ADMIN 菜单权限时正常跳转，且忽略 redirect=/403 回退至首页', async () => {
-    mocks.routeQuery = { redirect: '/403' }
+  it('仅有菜单权限但无 ADMIN_LOGIN 登录权限时同样拦截登录并吊销令牌', async () => {
     mocks.getUserPermissionIds.mockResolvedValueOnce([ADMIN_MENU_PERMISSIONS.HOME])
+    const errorSpy = vi.spyOn(ElMessage, 'error').mockImplementation(() => ({ close: () => {} }))
+
+    const wrapper = mount(LoginPage, {
+      global: {
+        plugins: [ElementPlus],
+      },
+    })
+
+    await submitCredentials(wrapper, 'SG000002', 'Pass@123')
+
+    expect(mocks.logout).toHaveBeenCalledTimes(1)
+    expect(useAuthStore().hasValidSession).toBe(false)
+    expect(mocks.replace).not.toHaveBeenCalled()
+    expect(errorSpy).toHaveBeenCalledWith('当前账号暂无权限管理后台访问权限，请使用管理员账号登录')
+  })
+
+  it('拥有 ADMIN_LOGIN 与菜单权限时正常跳转，且忽略 redirect=/403 回退至首页', async () => {
+    mocks.routeQuery = { redirect: '/403' }
+    mocks.getUserPermissionIds.mockResolvedValueOnce([
+      ADMIN_LOGIN_PERMISSION.ID,
+      ADMIN_MENU_PERMISSIONS.HOME,
+    ])
 
     const wrapper = mount(LoginPage, {
       global: {

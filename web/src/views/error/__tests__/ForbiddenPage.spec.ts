@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import ElementPlus, { ElMessage } from 'element-plus'
 import ForbiddenPage from '@/views/error/ForbiddenPage.vue'
-import { ADMIN_ACTION_PERMISSIONS, ADMIN_MENU_PERMISSIONS } from '@/constants/permissions'
+import {
+  ADMIN_ACTION_PERMISSIONS,
+  ADMIN_LOGIN_PERMISSION,
+  ADMIN_MENU_PERMISSIONS,
+} from '@/constants/permissions'
 import { resetAccessState } from '@/router/access'
 import { useAuthStore } from '@/stores/auth.store'
 import { usePermissionStore } from '@/stores/permission.store'
@@ -99,8 +103,11 @@ describe('403 无访问权限页交互与退出口', () => {
     expect(warningSpy).toHaveBeenCalledWith('当前账号仍无可访问的管理后台菜单')
   })
 
-  it('拥有至少一个菜单权限时展示返回首页按钮并可跳回首页', async () => {
-    usePermissionStore().setPermissions([ADMIN_MENU_PERMISSIONS.HOME])
+  it('拥有登录权限与至少一个菜单权限时展示返回首页按钮并可跳回首页', async () => {
+    usePermissionStore().setPermissions([
+      ADMIN_LOGIN_PERMISSION.ID,
+      ADMIN_MENU_PERMISSIONS.HOME,
+    ])
 
     const wrapper = mount(ForbiddenPage, {
       global: {

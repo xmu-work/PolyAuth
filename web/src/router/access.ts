@@ -80,7 +80,7 @@ export async function prepareAccessAfterLogin(router: Router): Promise<boolean> 
   }
 
   await permissionStore.fetchPermissions(authStore.userId)
-  if (!hasAdminLoginAccess(permissionStore.permissionIds)) {
+  if (!hasAdminLoginAccess(permissionStore.permissionIds, true)) {
     removeBusinessRoute(router)
     accessReady = false
     return false
