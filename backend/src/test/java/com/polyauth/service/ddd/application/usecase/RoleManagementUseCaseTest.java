@@ -58,10 +58,24 @@ class RoleManagementUseCaseTest {
         users = new InMemoryUserAccountRepository();
         rolePermissions = new InMemoryRolePermissionRepository();
         permissionAccessUseCase = org.mockito.Mockito.mock(PermissionAccessUseCase.class);
+        com.polyauth.infrastructure.persistence.constraint.RelationConstraintStore constraintStore =
+                org.mockito.Mockito.mock(
+                        com.polyauth.infrastructure.persistence.constraint.RelationConstraintStore.class);
+        org.mockito.Mockito.when(constraintStore.loadFacts(
+                        org.mockito.ArgumentMatchers.any()))
+                .thenReturn(java.util.List.of());
+        com.polyauth.service.functional.constraint.ConstraintChecker constraintChecker =
+                new com.polyauth.service.functional.constraint.ConstraintChecker(
+                        new com.polyauth.service.functional.constraint.ConstraintEngine(
+                                java.util.List.of(
+                                        new com.polyauth.service.functional.constraint.CardinalityConstraintRule(),
+                                        new com.polyauth.service.functional.constraint.MutualExclusionConstraintRule(),
+                                        new com.polyauth.service.functional.constraint.CoexistenceConstraintRule())),
+                        constraintStore);
         useCase = new RoleManagementUseCase(
                 roles, users, grants, rolePermissions,
                 new EmptyPermissionCatalogRepository(), new EmptyRoleExclusionRepository(),
-                permissionAccessUseCase, new NoOpAuditTrail(), CLOCK);
+                permissionAccessUseCase, new NoOpAuditTrail(), constraintChecker, CLOCK);
     }
 
     @Test

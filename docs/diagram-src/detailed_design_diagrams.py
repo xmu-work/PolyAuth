@@ -125,7 +125,7 @@ def class_auth():
     t3 = _box(d, "token", 1680, 110, 520, "TokenSession",
               ["- tokenId: String", "- userId: Long", "- systemCode: String",
                "- tokenHash: String", "- expireAt: Instant", "- revoked: boolean"],
-              ["+ issue(...): TokenSession", "+ revoke(Instant): TokenSession",
+              ["+ issue(String, Long, String, String, Instant, Instant, String): TokenSession", "+ revoke(Instant): TokenSession",
                "+ isActive(Instant): boolean"],
               "«domain entity»", "domain")
     l = _box(d, "urepo", 100, 640, 520, "UserAccountRepository",
@@ -173,15 +173,15 @@ def class_account():
               "- crypto: AccountCrypto",
               "- auditTrail: AuditTrail",
               "- clock: Clock"],
-             ["+ create(...): UserAccount",
-              "+ page(...): DomainPage<UserAccount>",
+             ["+ create(String, String, String, String, Long, String): UserAccount",
+              "+ page(int, int, Long, String): DomainPage<UserAccount>",
               "+ changeStatus(Long, String, String, Long): UserAccount",
               "+ transfer(Long, Long, String, Long): UserAccount",
               "+ toView(UserAccount): UserVO"],
              "«application service»", "service")
     t1 = _box(d, "ctl", 100, 110, 520, "UserController",
               ["- accountService: AccountUseCase"],
-              ["+ create(...): Result<UserVO>",
+              ["+ create(String, String, String, String, Long, String): Result<UserVO>",
                "+ changeStatus(Long, String, String): Result<UserVO>",
                "+ transfer(Long, TransferUserDTO): Result<UserVO>"],
               "«controller»", "caller")
@@ -194,12 +194,12 @@ def class_account():
                "+ canAuthenticate(): boolean"],
               "«domain entity»", "domain")
     t3 = _box(d, "audit", 1680, 110, 520, "AuditTrail",
-              [], ["+ recordPermissionChange(...): void"],
+              [], ["+ recordPermissionChange(Long, String, String, Object, Object): void"],
               "«interface»", "interface")
     l = _box(d, "urepo", 100, 640, 520, "UserAccountRepository",
              [], ["+ findById(Long): Optional<UserAccount>",
                   "+ findByUserNo(String): Optional<UserAccount>",
-                  "+ findPage(...): DomainPage<UserAccount>",
+                  "+ findPage(int, int, Long, String): DomainPage<UserAccount>",
                   "+ save(UserAccount): UserAccount"],
              "«interface»", "interface")
     r = _box(d, "orepo", 1680, 640, 520, "OrganizationRepository",
@@ -256,14 +256,14 @@ def class_role():
               ["- id: Long", "- roleCode: String", "- roleName: String",
                "- roleType: RoleType", "- parentIds: List<Long>",
                "- status: RoleStatus", "- version: Long"],
-              ["+ create(...): Role", "+ update(...): void",
+              ["+ create(String, String, RoleType, String): Role", "+ update(String, String, RoleStatus, List<Long>, Long): void",
                "+ isActive(): boolean"],
               "«domain entity»", "domain")
     t2 = _box(d, "grant", 890, 110, 520, "RoleGrant",
               ["- id: Long", "- userId: Long", "- roleId: Long",
                "- effectiveTime: Instant", "- expireTime: Instant",
                "- status: RoleGrantStatus"],
-              ["+ grant(...): RoleGrant", "+ reactivate(...): RoleGrant",
+              ["+ grant(Long, Long, Instant, Instant, Long, String, Instant): RoleGrant", "+ reactivate(Instant, Instant, Long, String, Instant): RoleGrant",
                "+ revoke(Instant): void", "+ isEffective(Instant): boolean"],
               "«domain entity»", "domain")
     t3 = _box(d, "rpg", 1680, 110, 520, "RolePermissionGrant",
@@ -347,7 +347,7 @@ def class_decision():
                    "+ findViewFacts(String): List<PermissionFact>"],
               "«interface»", "interface")
     b3 = _box(d, "resolver", 1680, 1210, 520, "PermissionResolver",
-              [], ["+ resolve(...): Set<Long>"],
+              [], ["+ resolve(List<RoleGrant>, Map<Long,Role>, List<RolePermissionGrant>, List<PermissionFact>, String, Instant): Set<Long>"],
               "«MetaClass · domain service»", "domain")
     _grid(d, c, [t1, t2, t3], l, r, [b2, b3],
           ("userRepository", "roleGrantRepository",
@@ -373,14 +373,14 @@ def class_org():
     c = _box(d, "uc", 850, 620, 620, "OrganizationUseCase",
              ["- repository: OrganizationRepository",
               "- auditTrail: AuditTrail"],
-             ["+ create(...): Organization", "+ update(...): Organization",
+             ["+ create(String, String, OrganizationType, Integer, Long, Integer, Long): Organization", "+ update(String, Integer, Long, OrganizationStatus, Long): Organization",
               "+ tree(Long): List<Organization>",
               "+ move(Long, Long, Long): Organization",
               "+ children(Long): List<Organization>"],
              "«application service»", "service")
     t1 = _box(d, "ctl", 100, 110, 520, "OrganizationController",
               ["- organizationService: OrganizationUseCase"],
-              ["+ create(...): Result<OrganizationVO>",
+              ["+ create(String, String, OrganizationType, Integer, Long, Integer): Result<OrganizationVO>",
                "+ move(Long, Long): Result<OrganizationVO>",
                "+ tree(Long): Result<List<OrganizationVO>>"],
               "«controller»", "caller")
@@ -393,7 +393,7 @@ def class_org():
                "+ contains(Long): boolean", "+ selfPath(): String"],
               "«domain entity»", "domain")
     t3 = _box(d, "audit", 1680, 110, 520, "AuditTrail",
-              [], ["+ recordPermissionChange(...): void"],
+              [], ["+ recordPermissionChange(Long, String, String, Object, Object): void"],
               "«interface»", "interface")
     l = _box(d, "repo", 100, 640, 520, "OrganizationRepository",
              [], ["+ findById(Long): Optional<Organization>",
@@ -431,7 +431,7 @@ def class_permission():
              ["- permissionRepository: PermissionAdministrationRepository",
               "- apiRepository: ApiAdministrationRepository",
               "- systemRepository: SystemRepository"],
-             ["+ create(...): PermissionNode",
+             ["+ create(Long, Long, String, String, String, String, OperationAction, Integer): PermissionNode",
               "+ list(Long): List<PermissionNode>",
               "+ bindApi(Long, Long): ApiEndpoint",
               "+ unbindApi(Long, Long): void"],
@@ -444,13 +444,13 @@ def class_permission():
     t2 = _box(d, "apiuc", 890, 110, 540, "ApiCatalogUseCase",
               ["- apiRepository: ApiAdministrationRepository",
                "- systemRepository: SystemRepository"],
-              ["+ register(...): ApiEndpoint", "+ list(Long): List<ApiEndpoint>"],
+              ["+ register(Long, String, String, String, String): ApiEndpoint", "+ list(Long): List<ApiEndpoint>"],
               "«application service»", "caller")
     t3 = _box(d, "perm", 1680, 110, 520, "PermissionNode",
               ["- id: Long", "- systemId: Long", "- parentId: Long",
                "- permissionCode: String", "- permissionType: String",
                "- action: OperationAction", "- status: String"],
-              ["+ create(...): PermissionNode", "+ isActive(): boolean"],
+              ["+ create(Long, Long, String, String, String, String, OperationAction, Integer): PermissionNode", "+ isActive(): boolean"],
               "«domain entity»", "domain")
     l = _box(d, "prepo", 100, 640, 540, "PermissionAdministrationRepository",
              [], ["+ findBySystemAndCode(Long, String): Optional<PermissionNode>",
@@ -501,18 +501,18 @@ def class_audit():
              "«application service»", "service")
     t1 = _box(d, "ctl", 100, 110, 520, "LogController",
               ["- logService: LogUseCase"],
-              ["+ page(...): Result<PageResult<LogVO>>",
-               "+ export(...): ResponseEntity<byte[]>"],
+              ["+ page(AuditQuery, int, int): Result<PageResult<LogVO>>",
+               "+ export(AuditQuery): ResponseEntity<byte[]>"],
               "«controller»", "caller")
     t2 = _box(d, "trail", 890, 110, 520, "AuditTrail",
-              [], ["+ recordLogin(...): void",
-                   "+ recordPermissionChange(...): void"],
+              [], ["+ recordLogin(Long, String, String, boolean, String, String, String): void",
+                   "+ recordPermissionChange(Long, String, String, Object, Object): void"],
               "«interface»", "interface")
     t3 = _box(d, "logsvc", 1680, 110, 520, "LogService",
               ["- logRepository: IamLogRepository"],
-              ["+ record(...): void",
-               "+ recordPermissionChange(...): void",
-               "+ queryLogs(...): Page<IamLog>"],
+              ["+ record(Long, String, String, String, String, String, String, boolean, String, String): void",
+               "+ recordPermissionChange(Long, String, String, Object, Object): void",
+               "+ queryLogs(Pageable, Long, String, String, String, String, Integer, LocalDateTime, LocalDateTime): Page<IamLog>"],
               "«structured service»", "infra")
     l = _box(d, "qrepo", 100, 640, 520, "AuditQueryRepository",
              [], ["+ findPage(AuditQuery, int, int): DomainPage<AuditEntry>",
@@ -570,7 +570,7 @@ def class_crypto():
               "«application service»", "caller")
     t2 = _box(d, "accuc", 890, 110, 520, "AccountManagementUseCase",
               ["- crypto: AccountCrypto"],
-              ["+ create(...): UserAccount"],
+              ["+ create(String, String, String, String, Long, String): UserAccount"],
               "«application service»", "caller")
     l = _box(d, "aes", 100, 640, 520, "AesNameCipher",
              [], ["+ encrypt(String): String", "+ decrypt(String): String"],
@@ -579,7 +579,7 @@ def class_crypto():
              [], ["+ verify(String, String): boolean"],
              "«adapter · implements PasswordVerifier»", "infra")
     b1 = _box(d, "acctport", 100, 1210, 520, "AccountCrypto",
-              [], ["+ encrypt/decrypt/hash(...)",
+              [], ["+ encrypt(String): String", "+ decrypt(String): String", "+ hash(String): String",
                    "+ hashPassword(String): String"],
               "«interface · port»", "interface")
     b2 = _box(d, "hmac", 890, 1210, 520, "HmacTokenSecretHasher",
@@ -613,7 +613,7 @@ def class_cache():
               "- lockPrefix: String"],
              ["+ currentVersion(): long", "+ bumpVersion(): long",
               "+ getPermissionSnapshot(Long, String, long): String",
-              "+ putPermissionSnapshot(...): void",
+              "+ putPermissionSnapshot(Long, String, long, String): void",
               "+ tryLock(String, long): String",
               "+ unlock(String, String): boolean"],
              "«infrastructure component»", "infra")
@@ -625,22 +625,22 @@ def class_cache():
     t2 = _box(d, "filter", 890, 110, 540, "IdempotencyFilter",
               ["- idempotencyStore: IdempotencyStore",
                "- objectMapper: ObjectMapper"],
-              ["+ doFilterInternal(...): void"],
+              ["+ doFilterInternal(HttpServletRequest, HttpServletResponse, FilterChain): void"],
               "«servlet filter»", "caller")
     t3 = _box(d, "store", 1680, 110, 520, "IdempotencyStore",
               [], ["+ acquire(String, String, long): Status",
-                   "+ complete(...): void", "+ release(String): void"],
+                   "+ complete(String, int, String, long): void", "+ release(String): void"],
               "«interface»", "interface")
     l = _box(d, "redisstore", 100, 640, 540, "RedisIdempotencyStore",
              ["- redisTemplate: StringRedisTemplate"],
-             ["+ acquire(...): Status", "+ complete(...): void"],
+             ["+ acquire(String, String, long): Status", "+ complete(String, int, String, long): void"],
              "«adapter»", "infra")
     r = _box(d, "replay", 1680, 640, 520, "ReplayGuard",
              [], ["+ check(String, String, long, long): void"],
              "«interface»", "interface")
     b1 = _box(d, "redisreplay", 890, 1210, 520, "RedisReplayGuard",
               ["- redisTemplate: StringRedisTemplate"],
-              ["+ check(...): void"],
+              ["+ check(String, String, long, long): void"],
               "«adapter»", "infra")
     b2 = _box(d, "template", 100, 1210, 540, "StringRedisTemplate",
               [], ["+ opsForValue(): ValueOperations<String, String>",
@@ -672,8 +672,8 @@ def class_web():
     c = _box(d, "interceptor", 850, 620, 620, "AuthInterceptor",
              ["- authService: AuthUseCase", "- apiService: ApiUseCase",
               "- decisionService: DecisionUseCase", "- logService: LogUseCase"],
-             ["+ preHandle(...): boolean",
-              "+ afterCompletion(...): void",
+             ["+ preHandle(HttpServletRequest, HttpServletResponse, Object): boolean",
+              "+ afterCompletion(HttpServletRequest, HttpServletResponse, Object, Exception): void",
               "+ bearerToken(String): String"],
              "«component»", "service")
     t1 = _box(d, "authctl", 100, 110, 520, "IdentityAuthController",
@@ -683,23 +683,23 @@ def class_web():
               "«controller»", "caller")
     t2 = _box(d, "userctl", 890, 110, 520, "UserController",
               ["- accountService: AccountUseCase"],
-              ["+ create(...): Result<UserVO>",
-               "+ page(...): Result<PageResult<UserVO>>"],
+              ["+ create(String, String, String, String, Long, String): Result<UserVO>",
+               "+ page(int, int, Long, String): Result<PageResult<UserVO>>"],
               "«controller»", "caller")
     t3 = _box(d, "error", 1680, 110, 520, "GlobalExceptionHandler",
               [], ["+ handleBusiness(BusinessException): ResponseEntity<?>",
-                   "+ handleValidation(...): ResponseEntity<?>",
+                   "+ handleValidation(Exception, HttpServletRequest): ResponseEntity<?>",
                    "+ handleInternal(Exception): ResponseEntity<?>"],
               "«controller advice»", "infra")
     l = _box(d, "idem", 100, 640, 520, "IdempotencyFilter",
              ["- idempotencyStore: IdempotencyStore"],
-             ["+ doFilterInternal(...): void"],
+             ["+ doFilterInternal(HttpServletRequest, HttpServletResponse, FilterChain): void"],
              "«servlet filter»", "infra")
     r = _box(d, "webcfg", 1680, 640, 520, "WebConfig",
              ["- authInterceptor: AuthInterceptor",
               "- openApiAuthInterceptor: OpenApiAuthInterceptor"],
-             ["+ addInterceptors(...): void",
-              "+ addCorsMappings(...): void"],
+             ["+ addInterceptors(InterceptorRegistry): void",
+              "+ addCorsMappings(CorsRegistry): void"],
              "«configuration»", "infra")
     b1 = _box(d, "result", 100, 1210, 520, "Result<T>",
               ["- code: int", "- message: String", "- data: T",
@@ -1393,11 +1393,11 @@ def class_data_permission():
               "- clock: Clock"],
              ["+ authorize(Long, String, Long, Long, Long, Long): ResourceDecision",
               "+ getEffectiveDataScopes(Long, String): Set<RoleDataScope>",
-              "- checkScope(DataScope, ResourceContext): boolean"],
+              "- checkScope(RoleDataScope, ResourceContext): boolean"],
              "«application service»", "service")
     t1 = _box(d, "interceptor", 100, 110, 520, "AuthInterceptor",
               ["- decisionService: DecisionUseCase"],
-              ["+ preHandle(...): boolean"], "«boundary»", "caller")
+              ["+ preHandle(HttpServletRequest, HttpServletResponse, Object): boolean"], "«boundary»", "caller")
     t2 = _box(d, "grant", 890, 110, 520, "RoleGrant",
               ["- userId: Long", "- roleId: Long", "- status: RoleGrantStatus",
                "- effectiveTime: Instant", "- expireTime: Instant"],
@@ -1463,8 +1463,6 @@ def seq_data_permission_normal():
     a4 = s.activation("urepo", 860, 950, name="a-user")
     _call(s, "dataperm", "urepo", 860, "findById(targetUserId)", dp, a4,
           "Optional<UserAccount>", 950)
-    s.note(1700, 980, 460, ["checkScope(scope, targetContext)",
-                            "→ 命中 COMPANY/BRANCH/DEPT/PROJECT/SELF"])
     s.reply("dataperm", "decision", 1070, "ResourceDecision(ALLOW, matchedScope)", dp, de)
     s.reply("decision", "interceptor", 1160, "true", de, i)
     s.note(200, 1270, 360, ["响应：200 放行"])
@@ -1496,7 +1494,6 @@ def seq_data_permission_exception():
     a2 = s.activation("srepo", 500, 620, name="a-scopes")
     _call(s, "dataperm", "srepo", 500, "findByRoleIds(roleIds)", dp, a2,
           "List<RoleDataScope>(无匹配)", 620)
-    s.note(1280, 650, 420, ["checkScope(...) = false", "→ 不命中任何范围"])
     s.reply("dataperm", "decision", 800, "ResourceDecision(DENY, null)", dp, de)
     s.reply("decision", "interceptor", 900, "false", de, i)
     s.note(200, 1030, 380, ["响应：403 NO_FUNCTION_PERM"])

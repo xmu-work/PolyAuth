@@ -3,12 +3,13 @@ import { ref } from 'vue'
 import RoleListCard from './components/RoleListCard.vue'
 import RoleDetailCard from './components/RoleDetailCard.vue'
 import RoleCreateDialog from './components/RoleCreateDialog.vue'
+import RoleConstraintCard from './components/RoleConstraintCard.vue'
 import RoleGovernanceCard from './components/RoleGovernanceCard.vue'
 import RoleMembersCard from './components/RoleMembersCard.vue'
 import RolePermissionBindCard from './components/RolePermissionBindCard.vue'
 
 /** 角色管理：列表页 → 详情页；详情页直接以标签页展示角色权限、成员与治理配置。 */
-type RolePanel = 'permissions' | 'members' | 'governance'
+type RolePanel = 'permissions' | 'members' | 'governance' | 'constraints'
 
 const mode = ref<'list' | 'detail'>('list')
 const selectedRoleId = ref<number | null>(null)
@@ -69,6 +70,13 @@ function handleRoleCreated(): void {
         <el-tab-pane label="继承、启停与互斥" name="governance">
           <RoleGovernanceCard
             v-if="activePanel === 'governance'"
+            :role-id="selectedRoleId"
+            @updated="handleRoleCreated"
+          />
+        </el-tab-pane>
+        <el-tab-pane label="RBAC2 关系约束" name="constraints">
+          <RoleConstraintCard
+            v-if="activePanel === 'constraints'"
             :role-id="selectedRoleId"
             @updated="handleRoleCreated"
           />

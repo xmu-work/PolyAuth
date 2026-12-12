@@ -45,6 +45,7 @@ VALUES
 (20006, 1, 10004, 'ROLE_CREATE',          '新建角色',         'BUTTON', NULL, 'ALL', 1, 'ACTIVE', 0),
 (20035, 1, 10004, 'ROLE_UPDATE',          '修改角色与继承',   'BUTTON', NULL, 'ALL', 2, 'ACTIVE', 0),
 (20036, 1, 10004, 'ROLE_EXCLUSION_MANAGE','管理角色互斥',     'BUTTON', NULL, 'ALL', 3, 'ACTIVE', 0),
+(20040, 1, 10004, 'ROLE_CONSTRAINT_MANAGE','管理 RBAC2 关系约束', 'BUTTON', NULL, 'ALL', 7, 'ACTIVE', 0),
 (20015, 1, 10004, 'ROLE_PERM_BIND',       '角色授权',         'BUTTON', NULL, 'ALL', 4, 'ACTIVE', 0),
 (20016, 1, 10004, 'ROLE_PERM_UNBIND',     '角色取消授权',     'BUTTON', NULL, 'ALL', 5, 'ACTIVE', 0),
 (20008, 1, 10005, 'ROLE_ASSIGN',          '分配用户角色',     'BUTTON', NULL, 'ALL', 1, 'ACTIVE', 0),
@@ -111,7 +112,17 @@ VALUES
 (30030, 1, 20022, 'ORG_MOVE',             '移动组织节点',     '/organizations/{orgId}/parent',           'PUT',    'ACTIVE', 0),
 (30041, 1, 20037, 'ORG_UPDATE',           '修改和停用组织',   '/organizations/{orgId}',                  'PUT',    'ACTIVE', 0),
 (30031, 1, 10008, 'LOG_LIST',             '查询统一日志',     '/logs',                                   'GET',    'ACTIVE', 0),
-(30044, 1, 10008, 'LOG_EXPORT',           '导出统一日志',     '/logs/export',                            'GET',    'ACTIVE', 0);
+(30044, 1, 10008, 'LOG_EXPORT',           '导出统一日志',     '/logs/export',                            'GET',    'ACTIVE', 0),
+(30046, 1, 10004, 'ROLE_CONSTRAINT_LIST',   '查询关系约束', '/constraints', 'GET', 'ACTIVE', 0),
+(30047, 1, 20040, 'ROLE_CONSTRAINT_CREATE', '新建关系约束', '/constraints', 'POST', 'ACTIVE', 0),
+(30048, 1, 20040, 'ROLE_CONSTRAINT_DELETE', '删除关系约束', '/constraints/{constraintId}', 'DELETE', 'ACTIVE', 0);
+
+-- 4.1 RBAC2 约束示例：全局基数上限
+INSERT INTO iam_relation_constraint
+    (id, constraint_type, relation_scope, subject_id, min_count, max_count, enabled, description)
+VALUES
+(1, 'CARDINALITY', 'USER_ROLE', NULL, NULL, 8, 1, '单个用户最多持有 8 个角色'),
+(2, 'CARDINALITY', 'ROLE_PERMISSION', NULL, NULL, 200, 1, '单个角色最多绑定 200 个前端权限');
 
 -- 5. RBAC1/RBAC3 基线功能角色
 INSERT INTO iam_role (id, role_code, role_name, role_type, status, description, is_deleted)

@@ -92,7 +92,7 @@
 <line x1="1680.0" y1="1298.0" x2="2200.0" y2="1298.0" stroke="#a17a2c" stroke-width="1.2"/>
 <text x="1940.0" y="1232.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«MetaClass · domain service»</text>
 <text x="1940.0" y="1256.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">PermissionResolver</text>
-<text x="1692.0" y="1317.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ resolve(...): Set&lt;Long&gt;</text>
+<text x="1692.0" y="1317.0" font-size="9.5" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ resolve(List&lt;RoleGrant&gt;, Map&lt;Long,Role&gt;, List&lt;RolePermissionGrant&gt;, List&lt;PermissionFact&gt;, String, Instant): Set&lt;Long&gt;</text>
 <rect x="676.1" y="704.0" width="117.7" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
 <text x="735.0" y="721.0" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">userRepository</text>
 <rect x="1498.2" y="704.0" width="153.6" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>

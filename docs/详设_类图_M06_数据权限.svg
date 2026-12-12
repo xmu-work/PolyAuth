@@ -29,7 +29,7 @@
 <text x="862.0" y="787.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- clock: Clock</text>
 <text x="862.0" y="826.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ authorize(Long, String, Long, Long, Long, Long): ResourceDecision</text>
 <text x="862.0" y="847.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ getEffectiveDataScopes(Long, String): Set&lt;RoleDataScope&gt;</text>
-<text x="862.0" y="868.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- checkScope(DataScope, ResourceContext): boolean</text>
+<text x="862.0" y="868.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- checkScope(RoleDataScope, ResourceContext): boolean</text>
 <rect x="100.0" y="110.0" width="520.0" height="142.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#6b5b95" stroke-width="2.0"/>
 <path d="M107.0,110.0 H613.0 Q620.0,110.0 620.0,117.0 V174.0 H100.0 V117.0 Q100.0,110.0 107.0,110.0 Z" fill="#f5f1fb" stroke="none"/>
 <line x1="100.0" y1="174.0" x2="620.0" y2="174.0" stroke="#6b5b95" stroke-width="1.5"/>
@@ -37,7 +37,7 @@
 <text x="360.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«boundary»</text>
 <text x="360.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">AuthInterceptor</text>
 <text x="112.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- decisionService: DecisionUseCase</text>
-<text x="112.0" y="232.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ preHandle(...): boolean</text>
+<text x="112.0" y="232.0" font-size="12.7" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ preHandle(HttpServletRequest, HttpServletResponse, Object): boolean</text>
 <rect x="890.0" y="110.0" width="520.0" height="226.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
 <path d="M897.0,110.0 H1403.0 Q1410.0,110.0 1410.0,117.0 V174.0 H890.0 V117.0 Q890.0,110.0 897.0,110.0 Z" fill="#fffaf0" stroke="none"/>
 <line x1="890.0" y1="174.0" x2="1410.0" y2="174.0" stroke="#a17a2c" stroke-width="1.5"/>

@@ -3,13 +3,12 @@ package com.polyauth.infrastructure.crypto;
 import com.polyauth.service.ddd.application.port.NameCipher;
 import com.polyauth.service.ddd.application.port.AccountCrypto;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -24,9 +23,7 @@ public class AesNameCipher implements NameCipher, AccountCrypto {
     private static final String PREFIX = "v1:";
     private static final int TAG_BITS = 128;
     private static final int IV_BYTES = 12;
-    private static final String PASSWORD_ALGORITHM = "pbkdf2_sha256";
-    private static final int PASSWORD_ITERATIONS = 65536;
-    private static final int PASSWORD_KEY_BITS = 256;
+    private static final BCryptPasswordEncoder BCRYPT = new BCryptPasswordEncoder(12);
     private static final SecureRandom RANDOM = new SecureRandom();
 
     @Value("${crypto.aes-key}")
@@ -98,12 +95,7 @@ public class AesNameCipher implements NameCipher, AccountCrypto {
 
     @Override
     public String hashPassword(String password) {
-        byte[] salt = new byte[16];
-        RANDOM.nextBytes(salt);
-        return PASSWORD_ALGORITHM + "$" + PASSWORD_ITERATIONS + "$"
-                + Base64.getEncoder().encodeToString(salt) + "$"
-                + Base64.getEncoder().encodeToString(
-                pbkdf2(password, salt, PASSWORD_ITERATIONS));
+        return BCRYPT.encode(password);
     }
 
     @Override
@@ -122,18 +114,6 @@ public class AesNameCipher implements NameCipher, AccountCrypto {
         }
         return phone.substring(0, 3) + "****"
                 + phone.substring(phone.length() - 4);
-    }
-
-    private byte[] pbkdf2(String password, byte[] salt, int iterations) {
-        try {
-            PBEKeySpec spec = new PBEKeySpec(
-                    password.toCharArray(), salt, iterations, PASSWORD_KEY_BITS);
-            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                    .generateSecret(spec)
-                    .getEncoded();
-        } catch (Exception exception) {
-            throw new IllegalStateException("密码哈希失败", exception);
-        }
     }
 
     private SecretKeySpec keySpec(boolean versioned) throws Exception {

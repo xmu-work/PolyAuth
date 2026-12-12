@@ -35,6 +35,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import com.polyauth.service.port.constraint.RelationConstraintUseCase;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.OffsetDateTime;
@@ -51,6 +52,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest
+@org.springframework.context.annotation.Import(com.polyauth.config.SecurityConfiguration.class)
 class ApiControllerTest {
 
     private static final String AUTH = "Bearer good-token";
@@ -82,6 +84,8 @@ class ApiControllerTest {
     private IdempotencyStore idempotencyStore;
     @MockitoBean
     private IdentityService identityService;
+    @MockitoBean
+    private RelationConstraintUseCase relationConstraintUseCase;
 
     @BeforeEach
     void setUp() {

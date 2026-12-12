@@ -44,6 +44,8 @@ public enum ErrorCode {
     // 操作对象（而非当前登录人）的账号状态不允许该操作；不能用 2005/2006，否则前端会把操作人强制登出
     TARGET_USER_ABNORMAL(3010, "目标用户非正常状态", 409),
     ROLE_EXCLUSION_CONFLICT(3011, "角色互斥冲突", 409),
+    RELATION_CONSTRAINT_VIOLATION(3012, "关系约束冲突", 409),
+    DATA_TAMPERED(3013, "数据完整性校验失败", 409),
 
     // 4xxx 限流
     RATE_LIMITED(4001, "触发限流", 429),

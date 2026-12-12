@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS iam_user (
     leave_time     DATETIME     NULL     COMMENT '离职时间',
     last_login_at  DATETIME     NULL     COMMENT '最近登录时间',
     is_deleted     TINYINT      NOT NULL DEFAULT 0,
+    signature      VARCHAR(64)  NULL     COMMENT '用户信息 HMAC-SHA256 完整性签名',
     created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     version        BIGINT       NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
@@ -119,6 +120,7 @@ CREATE TABLE IF NOT EXISTS iam_user_role (
     grant_by       BIGINT       NULL     COMMENT '授权人',
     grant_reason   VARCHAR(255) NULL     COMMENT '授权原因',
     status         VARCHAR(16)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE/EXPIRED/REVOKED',
+    signature      VARCHAR(64)  NULL     COMMENT '用户-角色关系 HMAC-SHA256 完整性签名',
     created_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     version        BIGINT       NOT NULL DEFAULT 0 COMMENT '乐观锁版本',
@@ -213,6 +215,7 @@ CREATE TABLE IF NOT EXISTS iam_role_permission (
     role_id        BIGINT      NOT NULL,
     permission_id  BIGINT      NOT NULL,
     allowed_action VARCHAR(64) NOT NULL COMMENT '授予的操作（12 种之一）',
+    signature      VARCHAR(64) NULL     COMMENT '角色-权限关系 HMAC-SHA256 完整性签名',
     created_at     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     created_by     BIGINT      NULL,
     PRIMARY KEY (id),
@@ -242,6 +245,44 @@ CREATE TABLE IF NOT EXISTS iam_role_exclusion (
     CONSTRAINT fk_role_exclusion_peer FOREIGN KEY (excluded_role_id) REFERENCES iam_role (id),
     CONSTRAINT chk_role_exclusion_order CHECK (role_id < excluded_role_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色静态互斥';
+
+-- ----------------------------------------------------------
+-- 11.1 RBAC2 关系约束（基数 / 互斥 / 共现）
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS iam_relation_constraint (
+    id              BIGINT       NOT NULL AUTO_INCREMENT,
+    constraint_type VARCHAR(16)  NOT NULL COMMENT 'CARDINALITY 基数 / MUTEX 互斥 / COEXISTENCE 共现',
+    relation_scope  VARCHAR(24)  NOT NULL COMMENT 'USER_ROLE 用户-角色 / ROLE_PERMISSION 角色-权限',
+    subject_id      BIGINT       NULL COMMENT '约束主体；NULL 表示对全部主体生效',
+    min_count       INT          NULL COMMENT '基数下限',
+    max_count       INT          NULL COMMENT '基数上限',
+    enabled         TINYINT      NOT NULL DEFAULT 1,
+    description     VARCHAR(255) NULL,
+    created_by      BIGINT       NULL,
+    created_at      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_constraint_scope (relation_scope),
+    KEY idx_constraint_subject (subject_id),
+    CONSTRAINT chk_constraint_type CHECK (
+        constraint_type IN ('CARDINALITY', 'MUTEX', 'COEXISTENCE')),
+    CONSTRAINT chk_constraint_scope CHECK (
+        relation_scope IN ('USER_ROLE', 'ROLE_PERMISSION')),
+    CONSTRAINT chk_constraint_count CHECK (
+        (constraint_type <> 'CARDINALITY')
+        OR (min_count IS NOT NULL OR max_count IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='RBAC2 关系约束';
+
+CREATE TABLE IF NOT EXISTS iam_relation_constraint_item (
+    id            BIGINT NOT NULL AUTO_INCREMENT,
+    constraint_id BIGINT NOT NULL,
+    item_id       BIGINT NOT NULL COMMENT '角色 ID 或权限 ID',
+    item_order    INT    NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_constraint_item (constraint_id, item_id),
+    KEY idx_constraint_item_ref (item_id),
+    CONSTRAINT fk_constraint_item FOREIGN KEY (constraint_id)
+        REFERENCES iam_relation_constraint (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='关系约束成员';
 
 -- ----------------------------------------------------------
 -- 12. 令牌表

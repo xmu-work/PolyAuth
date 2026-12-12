@@ -29,6 +29,9 @@ public class RolePermissionEntity {
     @Column(name = "allowed_action", nullable = false, length = 64)
     private String allowedAction;
 
+    @Column(name = "signature", length = 64)
+    private String signature;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -65,6 +68,14 @@ public class RolePermissionEntity {
 
     public void setAllowedAction(String allowedAction) {
         this.allowedAction = allowedAction;
+    }
+
+    public String getSignature() {
+        return signature;
+    }
+
+    public void setSignature(String signature) {
+        this.signature = signature;
     }
 
     public LocalDateTime getCreatedAt() {

@@ -153,7 +153,7 @@ image::详设_类图_M01_认证.png[M01 统一认证核心类图,width=100%]
 | `AuthenticationUseCase` | 控制 | 认证用例编排；只依赖端口，不依赖 JPA/JJWT 实现 | `userRepository`、`tokenRepository`、`passwordVerifier`、`nameCipher`、`tokenSecretHasher`、`tokenIssuer`、`accountCrypto`、`auditTrail`、`clock` | `login(LoginCommand)`、`authenticate(String)`、`logout(String)`、`validate(String)`、`changePassword(Long,String,String)` | FR-31～FR-34
 | `IdentityAccessUseCase` | 控制 | 统一身份查询用例编排；只读账号/组织/权限事实 | `userRepository`、`organizationRepository`、`permissionAccessUseCase`、`auditTrail` | `getCurrentUser(Long,String)`、`hasPermissionCode(Long,String,String)`、`hasApiOperation(Long,String,String)`、`pageDepartments(...)`、`lookupUser(...)` | FR-33
 | `UserAccount` | 实体 | 账号状态与登录时间的行为归属 | `id`、`userNo`、`passwordHash`、`nameEnc`、`orgId`、`status`、`deleted`、`version` | `canAuthenticate()`、`recordLogin(LocalDateTime)`、`changePassword(String,Long,LocalDateTime)` | FR-01、FR-31
-| `TokenSession` | 实体 | 令牌会话生命周期 | `tokenId`、`userId`、`systemCode`、`tokenHash`、`issuedAt`、`expireAt`、`revoked`、`clientIp` | `issue(...)`、`restore(...)`、`isActive(Instant)`、`revoke(Instant)` | FR-32、FR-34
+| `TokenSession` | 实体 | 令牌会话生命周期 | `tokenId`、`userId`、`systemCode`、`tokenHash`、`issuedAt`、`expireAt`、`revoked`、`clientIp` | `issue(String, Long, String, String, Instant, Instant, String)`、`restore(...)`、`isActive(Instant)`、`revoke(Instant)` | FR-32、FR-34
 |===
 
 [.table-note]
@@ -888,7 +888,7 @@ image::详设_类图_M06_数据权限.png[M06 数据权限核心类图,width=100
 |===
 | 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
 
-| `DataPermissionService` | 控制 | 功能权限通过后的资源级联合判定 | `roleGrantRepository`、`roleDataScopeRepository`、`organizationRepository`、`userAccountRepository`、`clock` | `authorize(...)`、`getEffectiveDataScopes(...)`、`checkScope(...)` | FR-22～FR-26
+| `DataPermissionService` | 控制 | 功能权限通过后的资源级联合判定 | `roleGrantRepository`、`roleDataScopeRepository`、`organizationRepository`、`userAccountRepository`、`clock` | `authorize(Long, String, Long, Long, Long, Long)`、`getEffectiveDataScopes(Long, String)`、`checkScope(RoleDataScope, ResourceContext)` | FR-22～FR-26
 | `AuthInterceptor` | 边界 | 认证后调用 M07/M06 判定 | `decisionService` | `preHandle(...)` | FR-37
 | `RoleGrant` | 实体 | 用户-角色授权有效期 | `userId`、`roleId`、`status`、`effectiveTime`、`expireTime` | `isEffective(Instant)` | FR-27
 | `RoleDataScope` | 实体 | 角色-数据范围绑定 | `roleId`、`scopeType`、`orgId`、`projectId`、`status`、`expireTime` | `isActive(Instant)` | FR-22～FR-26
@@ -944,11 +944,11 @@ image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=
 09 for scope in scopes:
 10     switch scope.scopeType:
 11         COMPANY:  若 targetOrg 属于根组织树: 返回 ALLOW(scope)
-13         BRANCH:
-14         DEPT:     若 targetOrgId 在 scope.orgId 子树: 返回 ALLOW(scope)
-15         PROJECT:  若 projectId == scope.projectId: 返回 ALLOW(scope)
-16         SELF:     若 targetUserId == userId: 返回 ALLOW(scope)
-17 返回 DENY
+12         BRANCH:
+13         DEPT:     若 targetOrgId 在 scope.orgId 子树: 返回 ALLOW(scope)
+14         PROJECT:  若 projectId == scope.projectId: 返回 ALLOW(scope)
+15         SELF:     若 targetUserId == userId: 返回 ALLOW(scope)
+16 返回 DENY
 ----
 
 ==== 2.11.5 模块内数据结构
@@ -1488,7 +1488,7 @@ image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=
 | API-32 | `roleId`（Long，必填）；`scopeType`（String，必填，COMPANY/BRANCH/DEPT/PROJECT/SELF）；`orgId`/`projectId`（Long，否）；`expireTime`（DateTime，否）；`scopeCode`（String，否，≤32） | 范围列表 / 绑定结果 | 1001、1005、3009、2007
 |===
 
-⚠️ *边界声明*：本表只列参数名、类型、必填与范围；完整字段说明与示例见第 4.2.1～4.2.11 节及 `api/openapi.yaml`。
+⚠️ *边界声明*：本表只列参数名、类型、必填与范围；示例值参见 4.2.1/4.2.7 与 `api/openapi.yaml`，异常码触发条件见表 6-1。
 
 === 4.3 外部接口详细设计
 

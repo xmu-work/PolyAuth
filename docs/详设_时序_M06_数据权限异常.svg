@@ -56,10 +56,6 @@
 <line x1="187.0" y1="900.0" x2="197.0" y2="895.5" stroke="#415269" stroke-width="1.5"/><line x1="187.0" y1="900.0" x2="197.0" y2="904.5" stroke="#415269" stroke-width="1.5"/>
 <rect x="427.4" y="877.0" width="45.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
 <text x="450.0" y="890.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">false</text>
-<path d="M1280.0,650.0 H1684.0 L1700.0,666.0 V710.0 H1280.0 Z" fill="#fffbe8" stroke="#b18b2f" stroke-width="1.4"/>
-<path d="M1684.0,650.0 V666.0 H1700.0" fill="none" stroke="#b18b2f" stroke-width="1.2"/>
-<text x="1291.0" y="670.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="SimSun, 宋体, serif">checkScope(...) = false</text>
-<text x="1291.0" y="689.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="SimSun, 宋体, serif">→ 不命中任何范围</text>
 <path d="M200.0,1030.0 H564.0 L580.0,1046.0 V1071.0 H200.0 Z" fill="#fffbe8" stroke="#b18b2f" stroke-width="1.4"/>
 <path d="M564.0,1030.0 V1046.0 H580.0" fill="none" stroke="#b18b2f" stroke-width="1.2"/>
 <text x="211.0" y="1050.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="SimSun, 宋体, serif">响应：403 NO_FUNCTION_PERM</text>

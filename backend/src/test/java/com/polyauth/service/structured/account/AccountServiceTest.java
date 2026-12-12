@@ -10,6 +10,7 @@ import com.polyauth.service.structured.role.RoleService;
 import com.polyauth.service.common.enums.ErrorCode;
 import com.polyauth.service.common.exception.BusinessException;
 import com.polyauth.infrastructure.crypto.CryptoComponent;
+import com.polyauth.infrastructure.crypto.RelationSignatureService;
 import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
 import com.polyauth.infrastructure.persistence.structured.entity.IamOrg;
 import com.polyauth.infrastructure.persistence.structured.repository.IamOrgRepository;
@@ -56,7 +57,8 @@ class AccountServiceTest {
     @BeforeEach
     void setUp() {
         accountService = new AccountService(
-                userRepository, crypto, authService, roleService, orgRepository, logService);
+                userRepository, crypto, new RelationSignatureService(crypto),
+                authService, roleService, orgRepository, logService);
         ReflectionTestUtils.setField(accountService, "defaultPassword", "Init@123");
     }
 

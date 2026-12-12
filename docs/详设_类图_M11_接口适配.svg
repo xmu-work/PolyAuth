@@ -26,8 +26,8 @@
 <text x="862.0" y="724.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- apiService: ApiUseCase</text>
 <text x="862.0" y="745.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- decisionService: DecisionUseCase</text>
 <text x="862.0" y="766.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- logService: LogUseCase</text>
-<text x="862.0" y="805.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ preHandle(...): boolean</text>
-<text x="862.0" y="826.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ afterCompletion(...): void</text>
+<text x="862.0" y="805.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ preHandle(HttpServletRequest, HttpServletResponse, Object): boolean</text>
+<text x="862.0" y="826.0" font-size="12.7" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ afterCompletion(HttpServletRequest, HttpServletResponse, Object, Exception): void</text>
 <text x="862.0" y="847.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ bearerToken(String): String</text>
 <rect x="100.0" y="110.0" width="520.0" height="184.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#6b5b95" stroke-width="2.0"/>
 <path d="M107.0,110.0 H613.0 Q620.0,110.0 620.0,117.0 V174.0 H100.0 V117.0 Q100.0,110.0 107.0,110.0 Z" fill="#f5f1fb" stroke="none"/>
@@ -46,8 +46,8 @@
 <text x="1150.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«controller»</text>
 <text x="1150.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">UserController</text>
 <text x="902.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- accountService: AccountUseCase</text>
-<text x="902.0" y="232.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(...): Result&lt;UserVO&gt;</text>
-<text x="902.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ page(...): Result&lt;PageResult&lt;UserVO&gt;&gt;</text>
+<text x="902.0" y="232.0" font-size="12.8" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(String, String, String, String, Long, String): Result&lt;UserVO&gt;</text>
+<text x="902.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ page(int, int, Long, String): Result&lt;PageResult&lt;UserVO&gt;&gt;</text>
 <rect x="1680.0" y="110.0" width="520.0" height="169.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#9a4c4c" stroke-width="2.0"/>
 <path d="M1687.0,110.0 H2193.0 Q2200.0,110.0 2200.0,117.0 V174.0 H1680.0 V117.0 Q1680.0,110.0 1687.0,110.0 Z" fill="#fdf2f2" stroke="none"/>
 <line x1="1680.0" y1="174.0" x2="2200.0" y2="174.0" stroke="#9a4c4c" stroke-width="1.5"/>
@@ -55,7 +55,7 @@
 <text x="1940.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«controller advice»</text>
 <text x="1940.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">GlobalExceptionHandler</text>
 <text x="1692.0" y="217.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ handleBusiness(BusinessException): ResponseEntity&lt;?&gt;</text>
-<text x="1692.0" y="238.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ handleValidation(...): ResponseEntity&lt;?&gt;</text>
+<text x="1692.0" y="238.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ handleValidation(Exception, HttpServletRequest): ResponseEntity&lt;?&gt;</text>
 <text x="1692.0" y="259.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ handleInternal(Exception): ResponseEntity&lt;?&gt;</text>
 <rect x="100.0" y="640.0" width="520.0" height="142.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#9a4c4c" stroke-width="2.0"/>
 <path d="M107.0,640.0 H613.0 Q620.0,640.0 620.0,647.0 V704.0 H100.0 V647.0 Q100.0,640.0 107.0,640.0 Z" fill="#fdf2f2" stroke="none"/>
@@ -64,7 +64,7 @@
 <text x="360.0" y="662.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«servlet filter»</text>
 <text x="360.0" y="686.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">IdempotencyFilter</text>
 <text x="112.0" y="723.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- idempotencyStore: IdempotencyStore</text>
-<text x="112.0" y="762.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ doFilterInternal(...): void</text>
+<text x="112.0" y="762.0" font-size="11.4" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ doFilterInternal(HttpServletRequest, HttpServletResponse, FilterChain): void</text>
 <rect x="1680.0" y="640.0" width="520.0" height="184.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#9a4c4c" stroke-width="2.0"/>
 <path d="M1687.0,640.0 H2193.0 Q2200.0,640.0 2200.0,647.0 V704.0 H1680.0 V647.0 Q1680.0,640.0 1687.0,640.0 Z" fill="#fdf2f2" stroke="none"/>
 <line x1="1680.0" y1="704.0" x2="2200.0" y2="704.0" stroke="#9a4c4c" stroke-width="1.5"/>
@@ -73,8 +73,8 @@
 <text x="1940.0" y="686.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">WebConfig</text>
 <text x="1692.0" y="723.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- authInterceptor: AuthInterceptor</text>
 <text x="1692.0" y="744.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- openApiAuthInterceptor: OpenApiAuthInterceptor</text>
-<text x="1692.0" y="783.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ addInterceptors(...): void</text>
-<text x="1692.0" y="804.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ addCorsMappings(...): void</text>
+<text x="1692.0" y="783.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ addInterceptors(InterceptorRegistry): void</text>
+<text x="1692.0" y="804.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ addCorsMappings(CorsRegistry): void</text>
 <rect x="100.0" y="1210.0" width="520.0" height="247.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
 <path d="M107.0,1210.0 H613.0 Q620.0,1210.0 620.0,1217.0 V1274.0 H100.0 V1217.0 Q100.0,1210.0 107.0,1210.0 Z" fill="#fffaf0" stroke="none"/>
 <line x1="100.0" y1="1274.0" x2="620.0" y2="1274.0" stroke="#a17a2c" stroke-width="1.5"/>

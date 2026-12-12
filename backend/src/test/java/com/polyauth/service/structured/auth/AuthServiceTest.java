@@ -9,6 +9,7 @@ import com.polyauth.service.structured.log.LogService;
 import com.polyauth.service.common.enums.ErrorCode;
 import com.polyauth.service.common.exception.BusinessException;
 import com.polyauth.infrastructure.crypto.CryptoComponent;
+import com.polyauth.infrastructure.crypto.RelationSignatureService;
 import com.polyauth.infrastructure.persistence.structured.entity.IamToken;
 import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
 import com.polyauth.infrastructure.persistence.structured.repository.IamTokenRepository;
@@ -49,7 +50,8 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(userRepository, tokenRepository, crypto, logService);
+        authService = new AuthService(userRepository, tokenRepository, crypto,
+                new RelationSignatureService(crypto), logService);
         ReflectionTestUtils.setField(authService, "jwtSecret", "test-secret-key-at-least-256-bits-long-0123456789");
         ReflectionTestUtils.setField(authService, "accessTokenExpire", 7200L);
         ReflectionTestUtils.setField(authService, "issuer", "polyauth");

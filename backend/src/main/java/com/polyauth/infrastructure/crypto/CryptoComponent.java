@@ -1,6 +1,7 @@
 package com.polyauth.infrastructure.crypto;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.Cipher;
@@ -36,12 +37,15 @@ public class CryptoComponent {
     private static final String KEY_VERSION = "v1";
     private static final String CIPHER_PREFIX = KEY_VERSION + ":";
 
-    /** 密码哈希：算法标识与迭代次数内嵌，便于以后升级参数而不破坏旧哈希 */
+    /** 历史 PBKDF2 密码哈希：仅用于校验并渐进升级到 BCrypt */
     private static final String PWD_ALGO = "pbkdf2_sha256";
     private static final int PWD_ITERATIONS = 65536;
     private static final int PWD_KEY_LENGTH = 256;
     /** 兼容历史格式（Base64(盐):Base64(哈希)）所使用的迭代次数 */
     private static final int LEGACY_PWD_ITERATIONS = 65536;
+
+    /** BCrypt 强度：12 轮，兼顾安全与登录延迟 */
+    private static final BCryptPasswordEncoder BCRYPT = new BCryptPasswordEncoder(12);
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -134,22 +138,34 @@ public class CryptoComponent {
     }
 
     /**
-     * 密码哈希：pbkdf2_sha256$迭代次数$Base64(盐)$Base64(哈希)，随机盐。
+     * 密码哈希：BCrypt（随机盐内嵌），旧 PBKDF2 哈希在登录成功后渐进升级。
      */
     public String hashPassword(String password) {
-        byte[] salt = new byte[16];
-        RANDOM.nextBytes(salt);
-        String saltB64 = Base64.getEncoder().encodeToString(salt);
-        String hashB64 = Base64.getEncoder().encodeToString(pbkdf2(password, salt, PWD_ITERATIONS));
-        return PWD_ALGO + "$" + PWD_ITERATIONS + "$" + saltB64 + "$" + hashB64;
+        return BCRYPT.encode(password);
     }
 
     /**
-     * 校验密码是否与哈希匹配（常量时间比较），兼容历史 盐:哈希 格式。
+     * 判断存储值是否为 BCrypt 哈希。
+     */
+    public boolean isBcryptHash(String stored) {
+        return stored != null
+                && (stored.startsWith("$2a$")
+                || stored.startsWith("$2b$")
+                || stored.startsWith("$2y$"));
+    }
+
+    /**
+     * 校验密码是否与哈希匹配（常量时间比较）。
+     *
+     * <p>优先按 BCrypt 校验；同时兼容历史 PBKDF2 与 盐:哈希 格式，
+     * 使存量账号可以在登录成功后平滑升级到 BCrypt。
      */
     public boolean verifyPassword(String password, String stored) {
         if (password == null || stored == null) {
             return false;
+        }
+        if (isBcryptHash(stored)) {
+            return BCRYPT.matches(password, stored);
         }
         if (stored.contains("$")) {
             String[] parts = stored.split("\\$");

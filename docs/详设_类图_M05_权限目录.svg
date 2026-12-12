@@ -25,7 +25,7 @@
 <text x="862.0" y="703.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- permissionRepository: PermissionAdministrationRepository</text>
 <text x="862.0" y="724.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- apiRepository: ApiAdministrationRepository</text>
 <text x="862.0" y="745.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- systemRepository: SystemRepository</text>
-<text x="862.0" y="784.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(...): PermissionNode</text>
+<text x="862.0" y="784.0" font-size="11.5" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(Long, Long, String, String, String, String, OperationAction, Integer): PermissionNode</text>
 <text x="862.0" y="805.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ list(Long): List&lt;PermissionNode&gt;</text>
 <text x="862.0" y="826.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ bindApi(Long, Long): ApiEndpoint</text>
 <text x="862.0" y="847.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ unbindApi(Long, Long): void</text>
@@ -46,7 +46,7 @@
 <text x="1160.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">ApiCatalogUseCase</text>
 <text x="902.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- apiRepository: ApiAdministrationRepository</text>
 <text x="902.0" y="214.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- systemRepository: SystemRepository</text>
-<text x="902.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ register(...): ApiEndpoint</text>
+<text x="902.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ register(Long, String, String, String, String): ApiEndpoint</text>
 <text x="902.0" y="274.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ list(Long): List&lt;ApiEndpoint&gt;</text>
 <rect x="1680.0" y="110.0" width="520.0" height="289.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
 <path d="M1687.0,110.0 H2193.0 Q2200.0,110.0 2200.0,117.0 V174.0 H1680.0 V117.0 Q1680.0,110.0 1687.0,110.0 Z" fill="#fffaf0" stroke="none"/>
@@ -61,7 +61,7 @@
 <text x="1692.0" y="277.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- permissionType: String</text>
 <text x="1692.0" y="298.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- action: OperationAction</text>
 <text x="1692.0" y="319.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- status: String</text>
-<text x="1692.0" y="358.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(...): PermissionNode</text>
+<text x="1692.0" y="358.0" font-size="9.5" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(Long, Long, String, String, String, String, OperationAction, Integer): PermissionNode</text>
 <text x="1692.0" y="379.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ isActive(): boolean</text>
 <rect x="100.0" y="640.0" width="540.0" height="169.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
 <path d="M107.0,640.0 H633.0 Q640.0,640.0 640.0,647.0 V704.0 H100.0 V647.0 Q100.0,640.0 107.0,640.0 Z" fill="#eef7f1" stroke="none"/>

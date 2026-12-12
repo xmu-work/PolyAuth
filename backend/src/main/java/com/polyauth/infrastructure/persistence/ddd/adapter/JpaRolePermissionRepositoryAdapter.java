@@ -3,6 +3,7 @@ package com.polyauth.infrastructure.persistence.ddd.adapter;
 import com.polyauth.service.ddd.domain.model.OperationAction;
 import com.polyauth.service.ddd.domain.model.RolePermissionGrant;
 import com.polyauth.service.ddd.domain.repository.RolePermissionRepository;
+import com.polyauth.infrastructure.crypto.RelationSignatureService;
 import com.polyauth.infrastructure.persistence.ddd.entity.RolePermissionEntity;
 import com.polyauth.infrastructure.persistence.ddd.repository.RolePermissionJpaRepository;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -20,12 +21,15 @@ import java.util.List;
 public class JpaRolePermissionRepositoryAdapter implements RolePermissionRepository {
 
     private final RolePermissionJpaRepository repository;
+    private final RelationSignatureService signatureService;
 
     /**
-     * 注入角色权限绑定 Spring Data Repository。
+     * 注入角色权限绑定 Spring Data Repository 与签名服务。
      */
-    public JpaRolePermissionRepositoryAdapter(RolePermissionJpaRepository repository) {
+    public JpaRolePermissionRepositoryAdapter(RolePermissionJpaRepository repository,
+                                              RelationSignatureService signatureService) {
         this.repository = repository;
+        this.signatureService = signatureService;
     }
 
     @Override
@@ -55,6 +59,8 @@ public class JpaRolePermissionRepositoryAdapter implements RolePermissionReposit
         entity.setRoleId(roleId);
         entity.setPermissionId(permissionId);
         entity.setAllowedAction(allowedAction.name());
+        entity.setSignature(signatureService.signRolePermission(
+                roleId, permissionId, allowedAction.name()));
         entity.setCreatedAt(LocalDateTime.now());
         entity.setCreatedBy(operatorId);
         repository.save(entity);
@@ -67,6 +73,13 @@ public class JpaRolePermissionRepositoryAdapter implements RolePermissionReposit
     }
 
     private RolePermissionGrant toDomain(RolePermissionEntity entity) {
+        boolean trusted = signatureService.verifyRolePermission(
+                entity.getSignature(), entity.getRoleId(), entity.getPermissionId(),
+                entity.getAllowedAction());
+        if (!trusted) {
+            throw new IllegalStateException("角色-权限关系签名校验失败，数据可能被篡改: "
+                    + entity.getId());
+        }
         return new RolePermissionGrant(entity.getId(), entity.getRoleId(),
                 entity.getPermissionId(),
                 OperationAction.valueOf(entity.getAllowedAction()),

@@ -211,7 +211,9 @@ MySQL 建议设置 `default-time-zone = '+08:00'`；`seed.sql` 已在会话级�
 
 ```bash
 ./mvnw clean test
-./mvnw -Dspring-boot.run.arguments=--app.backend-strategy=structured spring-boot:run
+# 主 MVC 应用需显式指定 main class（仓库同时包含满血模型的响应式入口）
+./mvnw -Dspring-boot.run.main-class=com.polyauth.PolyAuthApplication \
+  -Dspring-boot.run.arguments="--app.backend-strategy=structured" spring-boot:run
 ```
 
 结构化策略地址：`http://localhost:8080/api/v1`。
@@ -219,10 +221,33 @@ MySQL 建议设置 `default-time-zone = '+08:00'`；`seed.sql` 已在会话级�
 切换到 DDD 策略（同一 JAR、同一端口、同一数据库）：
 
 ```bash
-./mvnw -Dspring-boot.run.arguments=--app.backend-strategy=ddd spring-boot:run
+./mvnw -Dspring-boot.run.main-class=com.polyauth.PolyAuthApplication \
+  -Dspring-boot.run.arguments="--app.backend-strategy=ddd" spring-boot:run
 ```
 
-两种策略共用 `iam_platform` 的 schema 和 seed；启动前执行 `backend/src/main/resources/db/schema.sql` 与 `seed.sql`。
+两种策略共用 `iam_platform` 的 schema 和 seed；新安装执行 `schema.sql` 与 `seed.sql`。
+既有库升级执行 `backend/src/main/resources/db/rbac2_constraints_upgrade.sql`。
+
+本地环境适配：
+
+- 无 MongoDB：追加 `--app.log-store=jpa`；生产默认 `mongodb`，日志写入 Spring Data MongoDB。
+- 无 Redis：保留 `--iam.redis.fail-open=true`，缓存使用 `CACHE_TYPE=simple`；有 Redis 时设置 `CACHE_TYPE=redis`。
+- 历史用户/关系数据启动时由 `SignatureBackfillRunner` 自动补 HMAC 签名。
+
+满血模型（DDD）专享的 WebFlux + R2DBC 高频只读 API（默认端口 8081）：
+
+```bash
+./mvnw -Dspring-boot.run.main-class=com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication \
+  -Dspring-boot.run.profiles=reactive spring-boot:run
+```
+
+| 端点 | 说明 |
+|---|---|
+| `GET /api/v1/reactive/permissions?userId=&systemCode=` | 递归角色继承后的一次性权限查询 |
+| `GET /api/v1/reactive/permissions/check?userId=&systemCode=&permissionCode=` | 高频权限判定 |
+| `GET /api/v1/reactive/users/{userId}/roles` | 有效角色编码 |
+
+三范式目录对照与需求映射见 [docs/08_三范式与新技术实现说明.md](docs/08_三范式与新技术实现说明.md)。
 
 双策略契约验证：
 

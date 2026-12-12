@@ -48,6 +48,13 @@ public class IamUserRole implements RoleGrantData {
     @Column(name = "status", nullable = false, length = 16)
     private String status;
 
+    @Column(name = "revoked_at")
+    private LocalDateTime revokedAt;
+
+    /** 用户-角色关系 HMAC-SHA256 完整性签名 */
+    @Column(name = "signature", length = 64)
+    private String signature;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

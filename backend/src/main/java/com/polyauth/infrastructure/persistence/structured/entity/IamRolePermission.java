@@ -29,6 +29,10 @@ public class IamRolePermission implements RolePermissionData {
     @Column(name = "allowed_action", nullable = false, length = 64)
     private String allowedAction;
 
+    /** 角色-权限关系 HMAC-SHA256 完整性签名 */
+    @Column(name = "signature", length = 64)
+    private String signature;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

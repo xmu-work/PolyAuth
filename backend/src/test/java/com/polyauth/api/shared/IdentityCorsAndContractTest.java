@@ -26,6 +26,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import com.polyauth.service.port.constraint.RelationConstraintUseCase;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.hamcrest.Matchers.containsString;
@@ -50,6 +51,8 @@ class IdentityCorsAndContractTest {
 
     @Nested
     @WebMvcTest
+    @org.springframework.context.annotation.Import(
+            com.polyauth.config.SecurityConfiguration.class)
     class DefaultWildcardCors {
 
         @Autowired
@@ -79,6 +82,8 @@ class IdentityCorsAndContractTest {
         private IdempotencyStore idempotencyStore;
         @MockitoBean
         private IdentityService identityService;
+        @MockitoBean
+        private RelationConstraintUseCase relationConstraintUseCase;
 
         @BeforeEach
         void setUp() {
@@ -158,6 +163,8 @@ class IdentityCorsAndContractTest {
 
     @Nested
     @WebMvcTest
+    @org.springframework.context.annotation.Import(
+            com.polyauth.config.SecurityConfiguration.class)
     @TestPropertySource(properties = "cors.allowed-origins=https://course.example.edu/")
     class RestrictedOriginCors {
 
@@ -188,6 +195,8 @@ class IdentityCorsAndContractTest {
         private IdempotencyStore idempotencyStore;
         @MockitoBean
         private IdentityService identityService;
+        @MockitoBean
+        private RelationConstraintUseCase relationConstraintUseCase;
 
         @Test
         @DisplayName("白名单模式支持末尾斜杠自动规范化并拒绝未授权来源")

@@ -26,7 +26,12 @@ import com.polyauth.infrastructure.persistence.structured.repository.IamUserRepo
 import com.polyauth.infrastructure.persistence.structured.repository.IamUserRoleRepository;
 import com.polyauth.api.shared.RequestIdFilter;
 import com.polyauth.infrastructure.cache.BusinessLockExecutor;
+import com.polyauth.infrastructure.crypto.RelationSignatureService;
+import com.polyauth.service.functional.constraint.ConstraintChecker;
+import com.polyauth.service.functional.constraint.ConstraintViolation;
+import com.polyauth.service.functional.constraint.RelationScope;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -73,6 +78,8 @@ public class RoleService implements RoleUseCase {
     private final IamRoleExclusionRepository roleExclusionRepository;
     private final DecisionService decisionService;
     private final LogService logService;
+    private final RelationSignatureService signatureService;
+    private final ConstraintChecker constraintChecker;
     private final BusinessLockExecutor lockExecutor;
     private final TransactionTemplate transactionTemplate;
 
@@ -143,6 +150,7 @@ public class RoleService implements RoleUseCase {
      *
      * <p>锁必须包住整个数据库事务：先提交再释放锁，避免后一个请求在提交前读到旧数据。
      */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public IamRole updateRole(Long roleId, String roleName, String description, String status,
                               List<Long> parentIds, Long operatorId) {
         return lockExecutor.execute("role:update:" + roleId,
@@ -217,6 +225,8 @@ public class RoleService implements RoleUseCase {
         binding.setRoleId(roleId);
         binding.setPermissionId(DATA_VIEW_PERMISSION_ID);
         binding.setAllowedAction(OperationAction.VIEW.getCode());
+        binding.setSignature(signatureService.signRolePermission(
+                roleId, DATA_VIEW_PERMISSION_ID, OperationAction.VIEW.getCode()));
         binding.setCreatedAt(now);
         rolePermissionRepository.save(binding);
     }
@@ -312,18 +322,23 @@ public class RoleService implements RoleUseCase {
      *
      * <p>授予的唯一键锁在外层，事务在锁内执行，确保锁释放时数据已经提交。
      */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public IamUserRole grantRole(Long userId, Long roleId, LocalDateTime expireTime,
                                  Long grantBy, String grantReason) {
         return lockExecutor.execute("role:grant:" + userId + ":" + roleId,
                 () -> transactionTemplate.execute(statusHolder ->
-                        grantRoleLocked(userId, roleId, expireTime, grantBy, grantReason)));
+                        grantRoleLocked(userId, roleId, expireTime, grantBy, grantReason,
+                                Set.of(roleId))));
     }
 
     /**
      * 在用户与角色唯一键锁内完成授予或恢复。
+     *
+     * @param proposedRoles 本次批量授予涉及的完整角色集合，用于共现约束一次性求值
      */
     private IamUserRole grantRoleLocked(Long userId, Long roleId, LocalDateTime expireTime,
-                                        Long grantBy, String grantReason) {
+                                        Long grantBy, String grantReason,
+                                        Set<Long> proposedRoles) {
         IamUser user = userRepository.findById(userId)
                 .filter(u -> u.getIsDeleted() == 0)
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "用户不存在: " + userId));
@@ -346,6 +361,7 @@ public class RoleService implements RoleUseCase {
             throw new BusinessException(ErrorCode.GRANT_DUPLICATE);
         }
         checkRoleExclusion(userId, roleId);
+        checkRelationConstraints(userId, proposedRoles);
         Map<String, Object> before = grant == null ? null : grantSnapshot(grant);
         if (grant == null) {
             grant = new IamUserRole();
@@ -359,6 +375,10 @@ public class RoleService implements RoleUseCase {
         grant.setGrantReason(grantReason);
         grant.setStatus(GRANT_ACTIVE);
         grant.setUpdatedAt(now);
+        grant.setRevokedAt(null);
+        grant.setSignature(signatureService.signUserRole(
+                grant.getUserId(), grant.getRoleId(), grant.getStatus(),
+                grant.getEffectiveTime(), grant.getExpireTime()));
         IamUserRole saved = userRoleRepository.save(grant);
         recordPermissionChange(grantBy, "GRANT_ROLE", "user:" + userId + "/role:" + roleId,
                 before, grantSnapshot(saved));
@@ -368,14 +388,24 @@ public class RoleService implements RoleUseCase {
     /**
      * 批量授予角色。每个角色独立加锁并提交，避免外层事务把锁包在未提交事务内。
      */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void grantRoles(Long userId, List<Long> roleIds, LocalDateTime expireTime,
                            Long grantBy, String grantReason) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return;
+        }
+        Set<Long> proposed = new HashSet<>(roleIds);
+        checkRelationConstraints(userId, proposed);
         for (Long roleId : roleIds) {
-            grantRole(userId, roleId, expireTime, grantBy, grantReason);
+            lockExecutor.execute("role:grant:" + userId + ":" + roleId,
+                    () -> transactionTemplate.execute(statusHolder ->
+                            grantRoleLocked(userId, roleId, expireTime, grantBy,
+                                    grantReason, proposed)));
         }
     }
 
     @Transactional
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void revokeRole(Long userId, Long roleId, Long operatorId) {
         IamUserRole grant = userRoleRepository.findByUserIdAndRoleId(userId, roleId)
                 .filter(g -> GRANT_ACTIVE.equals(g.getStatus()))
@@ -389,23 +419,29 @@ public class RoleService implements RoleUseCase {
     }
 
     @Transactional
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void revokeAllRoles(Long userId, Long operatorId) {
         userRoleRepository.findByUserIdAndStatus(userId, GRANT_ACTIVE)
                 .forEach(grant -> revokeGrant(grant, operatorId));
     }
 
     public List<IamUserRole> getUserRoles(Long userId) {
-        return userRoleRepository.findByUserId(userId);
+        return userRoleRepository.findByUserId(userId).stream()
+                .map(this::verifyGrant)
+                .toList();
     }
 
     public List<IamUserRole> getRoleUsers(Long roleId) {
-        return userRoleRepository.findByRoleId(roleId);
+        return userRoleRepository.findByRoleId(roleId).stream()
+                .map(this::verifyGrant)
+                .toList();
     }
 
     /**
      * 为角色授予前端菜单/按钮权限。
      */
     @Transactional
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void bindRolePermissions(Long roleId, List<Long> permissionIds,
                                     String allowedAction, Long createdBy) {
         if (permissionIds == null || permissionIds.isEmpty()) {
@@ -425,6 +461,9 @@ public class RoleService implements RoleUseCase {
                 .map(IamRolePermission::getPermissionId)
                 .collect(Collectors.toSet());
         Set<Long> before = new HashSet<>(bound);
+        Set<Long> desired = new HashSet<>(bound);
+        desired.addAll(permissionIds);
+        checkRolePermissionConstraints(roleId, desired);
         LocalDateTime now = LocalDateTime.now();
         for (Long permissionId : permissionIds) {
             IamPermission permission = permissionRepository.findById(permissionId)
@@ -441,6 +480,8 @@ public class RoleService implements RoleUseCase {
             binding.setRoleId(roleId);
             binding.setPermissionId(permissionId);
             binding.setAllowedAction(allowedAction);
+            binding.setSignature(signatureService.signRolePermission(
+                    roleId, permissionId, allowedAction));
             binding.setCreatedAt(now);
             binding.setCreatedBy(createdBy);
             rolePermissionRepository.save(binding);
@@ -454,6 +495,7 @@ public class RoleService implements RoleUseCase {
     }
 
     @Transactional
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void unbindRolePermissions(Long roleId, List<Long> permissionIds, Long operatorId) {
         if (permissionIds != null && permissionIds.contains(DATA_VIEW_PERMISSION_ID)) {
             throw new BusinessException(ErrorCode.PARAM_INVALID,
@@ -464,6 +506,7 @@ public class RoleService implements RoleUseCase {
                 .filter(rp -> permissionIds.contains(rp.getPermissionId()))
                 .forEach(rolePermissionRepository::delete);
         Set<Long> after = currentPermissionIds(roleId);
+        checkRolePermissionConstraints(roleId, after);
         if (!before.equals(after)) {
             recordPermissionChange(operatorId, "UNBIND_ROLE_PERMISSION", "role:" + roleId,
                     permissionSnapshot(roleId, before, null),
@@ -472,13 +515,19 @@ public class RoleService implements RoleUseCase {
     }
 
     public List<IamRolePermission> getRolePermissions(Long roleId) {
-        return rolePermissionRepository.findByRoleId(roleId);
+        return rolePermissionRepository.findByRoleId(roleId).stream()
+                .map(this::verifyRolePermission)
+                .toList();
     }
 
     private void revokeGrant(IamUserRole grant, Long operatorId) {
         Map<String, Object> before = grantSnapshot(grant);
         grant.setStatus(GRANT_REVOKED);
         grant.setUpdatedAt(LocalDateTime.now());
+        grant.setRevokedAt(LocalDateTime.now());
+        grant.setSignature(signatureService.signUserRole(
+                grant.getUserId(), grant.getRoleId(), grant.getStatus(),
+                grant.getEffectiveTime(), grant.getExpireTime()));
         IamUserRole saved = userRoleRepository.save(grant);
         recordPermissionChange(operatorId, "REVOKE_ROLE",
                 "user:" + saved.getUserId() + "/role:" + saved.getRoleId(),
@@ -517,6 +566,63 @@ public class RoleService implements RoleUseCase {
             snapshot.put("allowedAction", allowedAction);
         }
         return snapshot;
+    }
+
+    /**
+     * 校验用户-角色关系是否满足基数、互斥与共现约束。
+     */
+    private void checkRelationConstraints(Long userId, Set<Long> proposedRoles) {
+        Set<Long> desired = userRoleRepository.findByUserIdAndStatus(userId, GRANT_ACTIVE).stream()
+                .filter(grant -> isGrantEffective(grant, LocalDateTime.now()))
+                .map(IamUserRole::getRoleId)
+                .collect(Collectors.toCollection(HashSet::new));
+        desired.addAll(proposedRoles);
+        List<ConstraintViolation> violations = constraintChecker.check(
+                RelationScope.USER_ROLE, userId, desired);
+        if (!violations.isEmpty()) {
+            throw new BusinessException(ErrorCode.RELATION_CONSTRAINT_VIOLATION,
+                    violations.get(0).message());
+        }
+    }
+
+    /**
+     * 校验角色-权限关系是否满足基数、互斥与共现约束。
+     */
+    private void checkRolePermissionConstraints(Long roleId, Set<Long> desiredPermissions) {
+        List<ConstraintViolation> violations = constraintChecker.check(
+                RelationScope.ROLE_PERMISSION, roleId, desiredPermissions);
+        if (!violations.isEmpty()) {
+            throw new BusinessException(ErrorCode.RELATION_CONSTRAINT_VIOLATION,
+                    violations.get(0).message());
+        }
+    }
+
+    /**
+     * 校验用户-角色关系签名，失败即拒绝返回被篡改的数据。
+     */
+    private IamUserRole verifyGrant(IamUserRole grant) {
+        boolean trusted = signatureService.verifyUserRole(
+                grant.getSignature(), grant.getUserId(), grant.getRoleId(),
+                grant.getStatus(), grant.getEffectiveTime(), grant.getExpireTime());
+        if (!trusted) {
+            throw new BusinessException(ErrorCode.DATA_TAMPERED,
+                    "用户-角色关系签名校验失败，数据可能被篡改: " + grant.getId());
+        }
+        return grant;
+    }
+
+    /**
+     * 校验角色-权限关系签名。
+     */
+    private IamRolePermission verifyRolePermission(IamRolePermission binding) {
+        boolean trusted = signatureService.verifyRolePermission(
+                binding.getSignature(), binding.getRoleId(),
+                binding.getPermissionId(), binding.getAllowedAction());
+        if (!trusted) {
+            throw new BusinessException(ErrorCode.DATA_TAMPERED,
+                    "角色-权限关系签名校验失败，数据可能被篡改: " + binding.getId());
+        }
+        return binding;
     }
 
     /**

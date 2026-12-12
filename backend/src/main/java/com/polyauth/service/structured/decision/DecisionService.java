@@ -1,6 +1,7 @@
 package com.polyauth.service.structured.decision;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.decision.DecisionUseCase;
+import org.springframework.cache.annotation.Cacheable;
 
 import com.polyauth.service.common.enums.AccountStatus;
 import com.polyauth.service.common.enums.OperationAction;
@@ -66,6 +67,7 @@ public class DecisionService implements DecisionUseCase {
      * 查询用户在某子系统下已授权的前端权限 ID 集合。
      */
     @Transactional(readOnly = true)
+    @Cacheable(value = "permissionIds", key = "#userId + ':' + #systemCode")
     public Set<Long> getUserPermissions(Long userId, String systemCode) {
         // 1. 用户必须存在且为正常状态
         boolean userNormal = userRepository.findById(userId)
@@ -107,6 +109,7 @@ public class DecisionService implements DecisionUseCase {
      * 查询用户当前生效的角色编码，包含父角色继承并过滤过期或停用授权。
      */
     @Transactional(readOnly = true)
+    @Cacheable(value = "userRoleCodes", key = "#userId")
     public Set<String> getUserRoleCodes(Long userId) {
         boolean userNormal = userRepository.findById(userId)
                 .filter(u -> u.getIsDeleted() == 0 && AccountStatus.NORMAL.getCode().equals(u.getAccountStatus()))

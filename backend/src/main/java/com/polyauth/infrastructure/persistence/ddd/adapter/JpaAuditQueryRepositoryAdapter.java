@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -20,6 +21,7 @@ import java.util.List;
  */
 @Repository
 @ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
+@ConditionalOnExpression("'${app.log-store:mongodb}' == 'jpa'")
 public class JpaAuditQueryRepositoryAdapter implements AuditQueryRepository {
 
     private final AuditLogJpaRepository repository;

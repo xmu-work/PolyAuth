@@ -21,6 +21,7 @@ import java.util.TreeSet;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -61,6 +62,7 @@ public class PermissionAccessUseCase {
     /**
      * 查询用户在目标系统内的功能权限集合。
      */
+    @Cacheable(value = "permissionIds", key = "#userId + ':' + #systemCode")
     public Set<Long> permissions(Long userId, String systemCode) {
         UserAccount user = userRepository.findById(userId).orElse(null);
         if (user == null || !user.canAuthenticate()) {
@@ -110,6 +112,7 @@ public class PermissionAccessUseCase {
     /**
      * 查询用户当前有效角色编码，供统一身份契约返回。
      */
+    @Cacheable(value = "userRoleCodes", key = "#userId")
     public Set<String> roleCodes(Long userId) {
         UserAccount user = userRepository.findById(userId).orElse(null);
         if (user == null || !user.canAuthenticate()) {

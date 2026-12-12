@@ -22,8 +22,8 @@
 <text x="1160.0" y="666.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">OrganizationUseCase</text>
 <text x="862.0" y="703.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- repository: OrganizationRepository</text>
 <text x="862.0" y="724.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- auditTrail: AuditTrail</text>
-<text x="862.0" y="763.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(...): Organization</text>
-<text x="862.0" y="784.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ update(...): Organization</text>
+<text x="862.0" y="763.0" font-size="12.5" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(String, String, OrganizationType, Integer, Long, Integer, Long): Organization</text>
+<text x="862.0" y="784.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ update(String, Integer, Long, OrganizationStatus, Long): Organization</text>
 <text x="862.0" y="805.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ tree(Long): List&lt;Organization&gt;</text>
 <text x="862.0" y="826.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ move(Long, Long, Long): Organization</text>
 <text x="862.0" y="847.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ children(Long): List&lt;Organization&gt;</text>
@@ -34,7 +34,7 @@
 <text x="360.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«controller»</text>
 <text x="360.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">OrganizationController</text>
 <text x="112.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- organizationService: OrganizationUseCase</text>
-<text x="112.0" y="232.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(...): Result&lt;OrganizationVO&gt;</text>
+<text x="112.0" y="232.0" font-size="9.9" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(String, String, OrganizationType, Integer, Long, Integer): Result&lt;OrganizationVO&gt;</text>
 <text x="112.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ move(Long, Long): Result&lt;OrganizationVO&gt;</text>
 <text x="112.0" y="274.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ tree(Long): Result&lt;List&lt;OrganizationVO&gt;&gt;</text>
 <rect x="890.0" y="110.0" width="520.0" height="310.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
@@ -59,7 +59,7 @@
 <line x1="1680.0" y1="198.0" x2="2200.0" y2="198.0" stroke="#3d7a57" stroke-width="1.2"/>
 <text x="1940.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
 <text x="1940.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">AuditTrail</text>
-<text x="1692.0" y="217.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordPermissionChange(...): void</text>
+<text x="1692.0" y="217.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordPermissionChange(Long, String, String, Object, Object): void</text>
 <rect x="100.0" y="640.0" width="520.0" height="190.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
 <path d="M107.0,640.0 H613.0 Q620.0,640.0 620.0,647.0 V704.0 H100.0 V647.0 Q100.0,640.0 107.0,640.0 Z" fill="#eef7f1" stroke="none"/>
 <line x1="100.0" y1="704.0" x2="620.0" y2="704.0" stroke="#3d7a57" stroke-width="1.5"/>

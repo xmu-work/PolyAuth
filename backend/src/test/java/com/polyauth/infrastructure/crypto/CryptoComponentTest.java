@@ -45,6 +45,16 @@ class CryptoComponentTest {
     }
 
     @Test
+    void newPasswordsUseBcryptAndRemainVerifiable() {
+        String hash = crypto.hashPassword("Admin@123");
+
+        assertThat(hash).startsWith("$2");
+        assertThat(crypto.isBcryptHash(hash)).isTrue();
+        assertThat(crypto.verifyPassword("Admin@123", hash)).isTrue();
+        assertThat(crypto.verifyPassword("wrong", hash)).isFalse();
+    }
+
+    @Test
     void encryptDecryptRoundTrip() {
         String cipher = crypto.encrypt("13812345678");
 

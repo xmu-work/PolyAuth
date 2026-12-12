@@ -62,6 +62,10 @@ class RoleServiceTest {
     @Mock
     private LogService logService;
     @Mock
+    private com.polyauth.infrastructure.crypto.RelationSignatureService signatureService;
+    @Mock
+    private com.polyauth.service.functional.constraint.ConstraintChecker constraintChecker;
+    @Mock
     private BusinessLockExecutor lockExecutor;
     @Mock
     private TransactionTemplate transactionTemplate;
@@ -78,6 +82,23 @@ class RoleServiceTest {
         lenient().when(transactionTemplate.execute(any()))
                 .thenAnswer(invocation -> ((TransactionCallback<?>) invocation.getArgument(0))
                         .doInTransaction(null));
+        lenient().when(constraintChecker.check(any(), any(), any()))
+                .thenReturn(List.of());
+        lenient().when(signatureService.signUser(any(), any(), any(), any(), any(),
+                        any(), any(), anyInt()))
+                .thenReturn("user-signature");
+        lenient().when(signatureService.signUserRole(any(), any(), any(), any(), any()))
+                .thenReturn("grant-signature");
+        lenient().when(signatureService.signRolePermission(any(), any(), any()))
+                .thenReturn("permission-signature");
+        lenient().when(signatureService.verifyUser(any(), any(), any(), any(), any(),
+                        any(), any(), any(), anyInt()))
+                .thenReturn(true);
+        lenient().when(signatureService.verifyUserRole(any(), any(), any(), any(),
+                        any(), any()))
+                .thenReturn(true);
+        lenient().when(signatureService.verifyRolePermission(any(), any(), any(), any()))
+                .thenReturn(true);
     }
 
     private static int code(Throwable e) {

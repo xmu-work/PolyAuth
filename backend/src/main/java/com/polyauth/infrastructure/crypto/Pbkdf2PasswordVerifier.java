@@ -1,6 +1,7 @@
 package com.polyauth.infrastructure.crypto;
 
 import com.polyauth.service.ddd.application.port.PasswordVerifier;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKeyFactory;
@@ -17,11 +18,17 @@ public class Pbkdf2PasswordVerifier implements PasswordVerifier {
     private static final String ALGORITHM = "pbkdf2_sha256";
     private static final int LEGACY_ITERATIONS = 65536;
     private static final int KEY_LENGTH = 256;
+    private static final BCryptPasswordEncoder BCRYPT = new BCryptPasswordEncoder(12);
 
     @Override
     public boolean verify(String rawPassword, String storedHash) {
         if (rawPassword == null || storedHash == null) {
             return false;
+        }
+        if (storedHash.startsWith("$2a$")
+                || storedHash.startsWith("$2b$")
+                || storedHash.startsWith("$2y$")) {
+            return BCRYPT.matches(rawPassword, storedHash);
         }
         if (storedHash.contains("$")) {
             String[] parts = storedHash.split("\\$");

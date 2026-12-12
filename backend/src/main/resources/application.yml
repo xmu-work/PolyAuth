@@ -7,6 +7,13 @@ spring:
   application:
     name: polyauth
 
+  # 主 MVC 应用禁用 R2DBC 自动配置：否则 ConnectionFactory 会让 JDBC DataSource 自动配置退让
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcAutoConfiguration
+      - org.springframework.boot.autoconfigure.r2dbc.R2dbcTransactionManagerAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.r2dbc.R2dbcRepositoriesAutoConfiguration
+
   # 数据源（Druid）——生产环境请通过环境变量注入，禁止沿用默认凭据/默认密钥
   datasource:
     type: com.alibaba.druid.pool.DruidDataSource
@@ -34,7 +41,7 @@ spring:
         format_sql: true
         dialect: org.hibernate.dialect.MySQLDialect
 
-  # Redis
+  # Redis（Spring Cache 后端；本地无 Redis 时可用 CACHE_TYPE=simple）
   data:
     redis:
       host: ${REDIS_HOST:localhost}
@@ -47,6 +54,28 @@ spring:
           max-active: 16
           max-idle: 8
           min-idle: 2
+    # MongoDB：审计日志读缓存与只追加日志存储
+    mongodb:
+      uri: ${MONGO_URI:mongodb://localhost:27017/polyauth}
+      auto-index-creation: true
+
+  # R2DBC：满血模型（ddd）的高频只读 API 专用连接
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:mysql://localhost:3306/iam_platform}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    pool:
+      initial-size: 2
+      max-size: 10
+
+  # Spring Cache：生产使用 Redis，本地无 Redis 时用 simple 内存缓存
+  cache:
+    type: ${CACHE_TYPE:simple}
+    redis:
+      time-to-live: ${CACHE_TTL:300s}
+      key-prefix: "iam:cache:"
+      use-key-prefix: true
+      cache-null-values: false
 
   # Jackson
   jackson:
@@ -58,6 +87,14 @@ spring:
 # 双 Service 实现选择：structured（默认）或 ddd
 app:
   backend-strategy: ${APP_BACKEND_STRATEGY:structured}
+  # 审计日志存储：mongodb（默认）或 jpa（本地无 MongoDB 时回退）
+  log-store: ${LOG_STORE:mongodb}
+  # 历史用户/关系数据启动时自动补 HMAC 签名
+  signature:
+    backfill: ${SIGNATURE_BACKFILL:true}
+  # 满血模型专用的 WebFlux + R2DBC 只读应用开关；主 MVC 应用保持 false
+  reactive:
+    enabled: ${REACTIVE_ENABLED:false}
 
 # JWT 配置（生产环境通过 JWT_SECRET 环境变量注入）
 jwt:

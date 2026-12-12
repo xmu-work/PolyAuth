@@ -22,6 +22,9 @@ import com.polyauth.service.ddd.domain.repository.RoleRepository;
 import com.polyauth.service.ddd.domain.repository.RoleExclusionRepository;
 import com.polyauth.service.ddd.domain.repository.UserAccountRepository;
 import com.polyauth.service.ddd.domain.service.RoleHierarchy;
+import com.polyauth.service.functional.constraint.ConstraintChecker;
+import com.polyauth.service.functional.constraint.ConstraintViolation;
+import com.polyauth.service.functional.constraint.RelationScope;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -36,6 +39,7 @@ import java.util.HashSet;
 import java.util.UUID;
 import java.util.function.Function;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,6 +86,7 @@ public class RoleManagementUseCase {
     private final RoleExclusionRepository roleExclusionRepository;
     private final PermissionAccessUseCase permissionAccessUseCase;
     private final AuditTrail auditTrail;
+    private final ConstraintChecker constraintChecker;
     private final Clock clock;
 
     /**
@@ -95,6 +100,7 @@ public class RoleManagementUseCase {
                                  RoleExclusionRepository roleExclusionRepository,
                                  PermissionAccessUseCase permissionAccessUseCase,
                                  AuditTrail auditTrail,
+                                 ConstraintChecker constraintChecker,
                                  Clock clock) {
         this.roleRepository = roleRepository;
         this.userRepository = userRepository;
@@ -104,6 +110,7 @@ public class RoleManagementUseCase {
         this.roleExclusionRepository = roleExclusionRepository;
         this.permissionAccessUseCase = permissionAccessUseCase;
         this.auditTrail = auditTrail;
+        this.constraintChecker = constraintChecker;
         this.clock = clock;
     }
 
@@ -159,6 +166,7 @@ public class RoleManagementUseCase {
     /**
      * 更新角色。
      */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public Role updateRole(UpdateRoleCommand command) {
         Role role = requireRole(command.roleId());
         RoleStatus status = parseStatus(command.status());
@@ -182,6 +190,7 @@ public class RoleManagementUseCase {
     /**
      * 授予用户角色。
      */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public RoleGrant grantRole(GrantRoleCommand command) {
         UserAccount user = userRepository.findById(command.userId())
                 .orElseThrow(() -> new UseCaseException(
@@ -197,6 +206,7 @@ public class RoleManagementUseCase {
                     ApplicationErrorCode.PARAM_INVALID, "角色已停用");
         }
         ensureNoExclusion(command.userId(), command.roleId());
+        checkRelationConstraints(command.userId(), command.roleId());
         Instant now = clock.instant();
         if (command.expireTime() != null && !command.expireTime().isAfter(now)) {
             throw new UseCaseException(
@@ -239,6 +249,7 @@ public class RoleManagementUseCase {
     /**
      * 回收用户角色授权。
      */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void revokeRole(Long userId, Long roleId, Long operatorId) {
         RoleGrant grant = roleGrantRepository.findByUserIdAndRoleId(userId, roleId)
                 .filter(item -> item.status().name().equals("ACTIVE"))
@@ -270,6 +281,7 @@ public class RoleManagementUseCase {
     /**
      * 为角色授予前端菜单或按钮权限。
      */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void bindPermissions(Long roleId, List<Long> permissionIds,
                                 String allowedAction, Long operatorId) {
         Role role = requireRole(roleId);
@@ -299,6 +311,9 @@ public class RoleManagementUseCase {
                         ApplicationErrorCode.PARAM_INVALID, "权限已停用: " + permissionId);
             }
         }
+        Set<Long> desired = new HashSet<>(before);
+        desired.addAll(permissionIds);
+        checkRolePermissionConstraints(roleId, desired);
         permissionIds.stream().distinct()
                 .forEach(permissionId -> rolePermissionRepository.bind(
                         roleId, permissionId, action, operatorId));
@@ -323,6 +338,7 @@ public class RoleManagementUseCase {
     /**
      * 解除角色与前端权限绑定。
      */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void unbindPermissions(Long roleId, List<Long> permissionIds,
                                   Long operatorId) {
         if (permissionIds != null && permissionIds.contains(DATA_VIEW_PERMISSION_ID)) {
@@ -343,6 +359,7 @@ public class RoleManagementUseCase {
                         roleId, permissionId));
         List<Long> after = rolePermissionRepository.findByRoleId(roleId).stream()
                 .map(RolePermissionGrant::permissionId).sorted().toList();
+        checkRolePermissionConstraints(roleId, new HashSet<>(after));
         auditTrail.recordPermissionChange(operatorId, ADMIN_SYSTEM_CODE,
                 "UNBIND_ROLE_PERMISSION", "role:" + roleId,
                 Map.of("roleId", roleId, "permissionIds", before),
@@ -417,6 +434,38 @@ public class RoleManagementUseCase {
                         + "/exclude:" + exclusion.excludedRoleId(),
                 Map.of("roleId", exclusion.roleId(),
                         "excludedRoleId", exclusion.excludedRoleId()), null);
+    }
+
+    /**
+     * 校验用户-角色关系是否满足基数、互斥与共现约束。
+     */
+    private void checkRelationConstraints(Long userId, Long roleId) {
+        Set<Long> desired = roleGrantRepository.findByUserId(userId).stream()
+                .filter(grant -> grant.status().name().equals("ACTIVE"))
+                .filter(grant -> grant.isEffective(clock.instant()))
+                .map(RoleGrant::roleId)
+                .collect(java.util.stream.Collectors.toCollection(HashSet::new));
+        desired.add(roleId);
+        List<ConstraintViolation> violations = constraintChecker.check(
+                RelationScope.USER_ROLE, userId, desired);
+        if (!violations.isEmpty()) {
+            throw new UseCaseException(
+                    ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION,
+                    violations.get(0).message());
+        }
+    }
+
+    /**
+     * 校验角色-权限关系是否满足基数、互斥与共现约束。
+     */
+    private void checkRolePermissionConstraints(Long roleId, Set<Long> desired) {
+        List<ConstraintViolation> violations = constraintChecker.check(
+                RelationScope.ROLE_PERMISSION, roleId, desired);
+        if (!violations.isEmpty()) {
+            throw new UseCaseException(
+                    ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION,
+                    violations.get(0).message());
+        }
     }
 
     private Role requireRole(Long roleId) {

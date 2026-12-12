@@ -1,0 +1,37 @@
+# 满血模型（DDD）专用 WebFlux + R2DBC 只读应用
+# 启动：./mvnw spring-boot:run \
+#   -Dspring-boot.run.main-class=com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication \
+#   -Dspring-boot.run.profiles=reactive
+
+server:
+  port: ${REACTIVE_PORT:8081}
+
+spring:
+  main:
+    web-application-type: reactive
+  # 覆盖主应用的排除列表：本进程只保留 R2DBC / WebFlux
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.mongo.MongoRepositoriesAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+  webflux:
+    base-path: /api/v1
+  r2dbc:
+    url: ${R2DBC_URL:r2dbc:mysql://localhost:3306/iam_platform}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    pool:
+      initial-size: 2
+      max-size: 10
+  cache:
+    type: none
+
+app:
+  reactive:
+    enabled: true

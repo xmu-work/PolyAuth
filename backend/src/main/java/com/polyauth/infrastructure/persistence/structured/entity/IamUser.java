@@ -25,7 +25,7 @@ public class IamUser implements UserAccountData {
     @Column(name = "user_no", nullable = false, length = 32)
     private String userNo;
 
-    /** 登录密码 PBKDF2 哈希（格式：盐:哈希），不存明文 */
+    /** 登录密码 BCrypt 哈希；历史 PBKDF2 哈希会在登录成功后自动升级 */
     @Column(name = "password_hash", nullable = false, length = 128)
     private String passwordHash;
 
@@ -63,6 +63,10 @@ public class IamUser implements UserAccountData {
 
     @Column(name = "is_deleted", nullable = false, columnDefinition = "tinyint")
     private Integer isDeleted;
+
+    /** 用户信息 HMAC-SHA256 完整性签名 */
+    @Column(name = "signature", length = 64)
+    private String signature;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;

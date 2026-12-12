@@ -45,6 +45,9 @@ public class RoleGrantEntity {
     @Column(name = "status", nullable = false, length = 16)
     private String status;
 
+    @Column(name = "signature", length = 64)
+    private String signature;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -125,6 +128,14 @@ public class RoleGrantEntity {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getSignature() {
+        return signature;
+    }
+
+    public void setSignature(String signature) {
+        this.signature = signature;
     }
 
     public LocalDateTime getCreatedAt() {

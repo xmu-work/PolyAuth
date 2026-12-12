@@ -11,6 +11,7 @@ import com.polyauth.service.common.enums.AccountStatus;
 import com.polyauth.service.common.enums.ErrorCode;
 import com.polyauth.service.common.exception.BusinessException;
 import com.polyauth.infrastructure.crypto.CryptoComponent;
+import com.polyauth.infrastructure.crypto.RelationSignatureService;
 import com.polyauth.infrastructure.persistence.structured.entity.IamToken;
 import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
 import com.polyauth.infrastructure.persistence.structured.repository.IamTokenRepository;
@@ -57,6 +58,7 @@ public class AuthService implements AuthUseCase {
     private final IamUserRepository userRepository;
     private final IamTokenRepository tokenRepository;
     private final CryptoComponent cryptoComponent;
+    private final RelationSignatureService signatureService;
     private final LogService logService;
 
     @Value("${jwt.secret}")
@@ -94,11 +96,16 @@ public class AuthService implements AuthUseCase {
                     .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED, "账号或密码错误。"));
 
             validateAccountStatus(user.getAccountStatus());
+            verifySignature(user);
 
             String systemCode = request.getSystems().get(0);
             String accessToken = generateToken(user.getUserNo(),
                     request.getSystems(), accessTokenExpire);
             saveToken(user.getId(), accessToken, request.getClientIp(), systemCode);
+            // 存量 PBKDF2 哈希在登录成功后平滑升级为 BCrypt。
+            if (!cryptoComponent.isBcryptHash(user.getPasswordHash())) {
+                user.setPasswordHash(cryptoComponent.hashPassword(request.getPassword()));
+            }
             user.setLastLoginAt(LocalDateTime.now());
             userRepository.save(user);
 
@@ -121,6 +128,21 @@ public class AuthService implements AuthUseCase {
                     request.getUsername(), null, request.getClientIp(), false,
                     String.valueOf(exception.getCode()), RequestIdFilter.currentRequestId());
             throw exception;
+        }
+    }
+
+    /**
+     * 登录前校验用户信息 HMAC 签名，防止姓名、电话或组织被篡改。
+     */
+    private void verifySignature(IamUser user) {
+        boolean trusted = signatureService.verifyUser(
+                user.getSignature(), user.getId(), user.getUserNo(), user.getNameEnc(),
+                user.getPhoneEnc(), user.getOrgId(), user.getPost(),
+                user.getAccountStatus(),
+                user.getIsDeleted() == null ? 0 : user.getIsDeleted());
+        if (!trusted) {
+            throw new BusinessException(ErrorCode.DATA_TAMPERED,
+                    "用户信息签名校验失败，数据可能被篡改");
         }
     }
 

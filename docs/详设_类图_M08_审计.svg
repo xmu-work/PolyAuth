@@ -33,16 +33,16 @@
 <text x="360.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«controller»</text>
 <text x="360.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">LogController</text>
 <text x="112.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- logService: LogUseCase</text>
-<text x="112.0" y="232.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ page(...): Result&lt;PageResult&lt;LogVO&gt;&gt;</text>
-<text x="112.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ export(...): ResponseEntity&lt;byte[]&gt;</text>
+<text x="112.0" y="232.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ page(AuditQuery, int, int): Result&lt;PageResult&lt;LogVO&gt;&gt;</text>
+<text x="112.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ export(AuditQuery): ResponseEntity&lt;byte[]&gt;</text>
 <rect x="890.0" y="110.0" width="520.0" height="148.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
 <path d="M897.0,110.0 H1403.0 Q1410.0,110.0 1410.0,117.0 V174.0 H890.0 V117.0 Q890.0,110.0 897.0,110.0 Z" fill="#eef7f1" stroke="none"/>
 <line x1="890.0" y1="174.0" x2="1410.0" y2="174.0" stroke="#3d7a57" stroke-width="1.5"/>
 <line x1="890.0" y1="198.0" x2="1410.0" y2="198.0" stroke="#3d7a57" stroke-width="1.2"/>
 <text x="1150.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
 <text x="1150.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">AuditTrail</text>
-<text x="902.0" y="217.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordLogin(...): void</text>
-<text x="902.0" y="238.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordPermissionChange(...): void</text>
+<text x="902.0" y="217.0" font-size="12.4" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordLogin(Long, String, String, boolean, String, String, String): void</text>
+<text x="902.0" y="238.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordPermissionChange(Long, String, String, Object, Object): void</text>
 <rect x="1680.0" y="110.0" width="520.0" height="184.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#9a4c4c" stroke-width="2.0"/>
 <path d="M1687.0,110.0 H2193.0 Q2200.0,110.0 2200.0,117.0 V174.0 H1680.0 V117.0 Q1680.0,110.0 1687.0,110.0 Z" fill="#fdf2f2" stroke="none"/>
 <line x1="1680.0" y1="174.0" x2="2200.0" y2="174.0" stroke="#9a4c4c" stroke-width="1.5"/>
@@ -50,9 +50,9 @@
 <text x="1940.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«structured service»</text>
 <text x="1940.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">LogService</text>
 <text x="1692.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- logRepository: IamLogRepository</text>
-<text x="1692.0" y="232.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ record(...): void</text>
-<text x="1692.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordPermissionChange(...): void</text>
-<text x="1692.0" y="274.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ queryLogs(...): Page&lt;IamLog&gt;</text>
+<text x="1692.0" y="232.0" font-size="9.9" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ record(Long, String, String, String, String, String, String, boolean, String, String): void</text>
+<text x="1692.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordPermissionChange(Long, String, String, Object, Object): void</text>
+<text x="1692.0" y="274.0" font-size="9.5" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ queryLogs(Pageable, Long, String, String, String, String, Integer, LocalDateTime, LocalDateTime): Page&lt;IamLog&gt;</text>
 <rect x="100.0" y="640.0" width="520.0" height="148.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
 <path d="M107.0,640.0 H613.0 Q620.0,640.0 620.0,647.0 V704.0 H100.0 V647.0 Q100.0,640.0 107.0,640.0 Z" fill="#eef7f1" stroke="none"/>
 <line x1="100.0" y1="704.0" x2="620.0" y2="704.0" stroke="#3d7a57" stroke-width="1.5"/>

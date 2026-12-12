@@ -95,10 +95,16 @@ public class AuthenticationUseCase {
                     .orElseThrow(() -> new UseCaseException(
                             ApplicationErrorCode.UNAUTHENTICATED, "账号或密码错误。"));
             validateAccount(user);
+            Instant now = clock.instant();
+            LocalDateTime nowLocal = LocalDateTime.ofInstant(now, clock.getZone());
+            // 存量 PBKDF2 哈希在登录成功后平滑升级为 BCrypt。
+            if (!isBcryptHash(user.passwordHash())) {
+                user = user.changePassword(
+                        accountCrypto.hashPassword(command.password()), null, nowLocal);
+            }
 
             AccessTokenIssuer.IssuedToken issued =
                     tokenIssuer.issue(user.userNo(), List.copyOf(command.systems()));
-            Instant now = clock.instant();
             TokenSession session = TokenSession.issue(
                     UUID.randomUUID().toString(),
                     user.id(),
@@ -108,8 +114,7 @@ public class AuthenticationUseCase {
                     now.plusSeconds(issued.expiresIn()),
                     command.clientIp());
             tokenRepository.save(session);
-            userRepository.save(user.recordLogin(
-                    LocalDateTime.ofInstant(now, clock.getZone())));
+            userRepository.save(user.recordLogin(nowLocal));
             auditTrail.recordLogin(user.id(), user.userNo(), systemCode, true,
                     null, command.clientIp(), command.requestId());
             return new LoginResult(issued.value(), "Bearer", issued.expiresIn(),
@@ -121,6 +126,16 @@ public class AuthenticationUseCase {
                     command.clientIp(), command.requestId());
             throw exception;
         }
+    }
+
+    /**
+     * 判断密码哈希是否已是 BCrypt。
+     */
+    private boolean isBcryptHash(String hash) {
+        return hash != null
+                && (hash.startsWith("$2a$")
+                || hash.startsWith("$2b$")
+                || hash.startsWith("$2y$"));
     }
 
     /**

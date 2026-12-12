@@ -39,9 +39,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import({
         JpaRoleRepositoryAdapter.class,
         JpaRoleGrantRepositoryAdapter.class,
-        JpaPermissionCatalogRepositoryAdapter.class
+        JpaPermissionCatalogRepositoryAdapter.class,
+        JpaAdapterTest.SignatureConfig.class
 })
 class JpaAdapterTest {
+
+    @org.springframework.boot.test.context.TestConfiguration
+    static class SignatureConfig {
+
+        @org.springframework.context.annotation.Bean
+        com.polyauth.infrastructure.crypto.RelationSignatureService relationSignatureService() {
+            return new com.polyauth.infrastructure.crypto.RelationSignatureService(
+                    com.polyauth.TestFixtures.crypto());
+        }
+    }
 
     @Autowired
     private RoleRepository roleRepository;

@@ -3,6 +3,7 @@ package com.polyauth.service.structured.log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.polyauth.service.common.enums.ErrorCode;
 import com.polyauth.service.common.exception.BusinessException;
+import com.polyauth.infrastructure.persistence.log.JpaLogStore;
 import com.polyauth.infrastructure.persistence.structured.entity.IamLog;
 import com.polyauth.infrastructure.persistence.structured.repository.IamLogRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,7 +31,7 @@ class LogServiceTest {
 
     @BeforeEach
     void setUp() {
-        logService = new LogService(logRepository, new ObjectMapper());
+        logService = new LogService(new JpaLogStore(logRepository, new ObjectMapper()));
     }
 
     @Test

@@ -29,8 +29,8 @@
 <text x="862.0" y="787.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- crypto: AccountCrypto</text>
 <text x="862.0" y="808.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- auditTrail: AuditTrail</text>
 <text x="862.0" y="829.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- clock: Clock</text>
-<text x="862.0" y="868.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(...): UserAccount</text>
-<text x="862.0" y="889.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ page(...): DomainPage&lt;UserAccount&gt;</text>
+<text x="862.0" y="868.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(String, String, String, String, Long, String): UserAccount</text>
+<text x="862.0" y="889.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ page(int, int, Long, String): DomainPage&lt;UserAccount&gt;</text>
 <text x="862.0" y="910.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ changeStatus(Long, String, String, Long): UserAccount</text>
 <text x="862.0" y="931.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ transfer(Long, Long, String, Long): UserAccount</text>
 <text x="862.0" y="952.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ toView(UserAccount): UserVO</text>
@@ -41,7 +41,7 @@
 <text x="360.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«controller»</text>
 <text x="360.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">UserController</text>
 <text x="112.0" y="193.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- accountService: AccountUseCase</text>
-<text x="112.0" y="232.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(...): Result&lt;UserVO&gt;</text>
+<text x="112.0" y="232.0" font-size="12.8" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ create(String, String, String, String, Long, String): Result&lt;UserVO&gt;</text>
 <text x="112.0" y="253.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ changeStatus(Long, String, String): Result&lt;UserVO&gt;</text>
 <text x="112.0" y="274.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ transfer(Long, TransferUserDTO): Result&lt;UserVO&gt;</text>
 <rect x="890.0" y="110.0" width="520.0" height="310.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#a17a2c" stroke-width="2.0"/>
@@ -66,7 +66,7 @@
 <line x1="1680.0" y1="198.0" x2="2200.0" y2="198.0" stroke="#3d7a57" stroke-width="1.2"/>
 <text x="1940.0" y="132.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«interface»</text>
 <text x="1940.0" y="156.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">AuditTrail</text>
-<text x="1692.0" y="217.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordPermissionChange(...): void</text>
+<text x="1692.0" y="217.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ recordPermissionChange(Long, String, String, Object, Object): void</text>
 <rect x="100.0" y="640.0" width="520.0" height="190.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
 <path d="M107.0,640.0 H613.0 Q620.0,640.0 620.0,647.0 V704.0 H100.0 V647.0 Q100.0,640.0 107.0,640.0 Z" fill="#eef7f1" stroke="none"/>
 <line x1="100.0" y1="704.0" x2="620.0" y2="704.0" stroke="#3d7a57" stroke-width="1.5"/>
@@ -75,7 +75,7 @@
 <text x="360.0" y="686.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">UserAccountRepository</text>
 <text x="112.0" y="747.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findById(Long): Optional&lt;UserAccount&gt;</text>
 <text x="112.0" y="768.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findByUserNo(String): Optional&lt;UserAccount&gt;</text>
-<text x="112.0" y="789.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findPage(...): DomainPage&lt;UserAccount&gt;</text>
+<text x="112.0" y="789.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findPage(int, int, Long, String): DomainPage&lt;UserAccount&gt;</text>
 <text x="112.0" y="810.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ save(UserAccount): UserAccount</text>
 <rect x="1680.0" y="640.0" width="520.0" height="148.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#3d7a57" stroke-width="2.0"/>
 <path d="M1687.0,640.0 H2193.0 Q2200.0,640.0 2200.0,647.0 V704.0 H1680.0 V647.0 Q1680.0,640.0 1687.0,640.0 Z" fill="#eef7f1" stroke="none"/>

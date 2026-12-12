@@ -10,6 +10,7 @@ import com.polyauth.infrastructure.persistence.ddd.repository.AuditLogJpaReposit
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -25,6 +26,7 @@ import java.util.Optional;
  */
 @Repository
 @ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
+@ConditionalOnExpression("'${app.log-store:mongodb}' == 'jpa'")
 public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRepository {
 
     private static final String LOG_TYPE_ACTION = "ACTION";

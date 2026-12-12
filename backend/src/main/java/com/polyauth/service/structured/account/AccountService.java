@@ -13,6 +13,7 @@ import com.polyauth.service.common.enums.AccountStatus;
 import com.polyauth.service.common.enums.ErrorCode;
 import com.polyauth.service.common.exception.BusinessException;
 import com.polyauth.infrastructure.crypto.CryptoComponent;
+import com.polyauth.infrastructure.crypto.RelationSignatureService;
 import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
 import com.polyauth.infrastructure.persistence.structured.entity.IamOrg;
 import com.polyauth.infrastructure.persistence.structured.repository.IamOrgRepository;
@@ -46,6 +47,7 @@ public class AccountService implements AccountUseCase {
 
     private final IamUserRepository userRepository;
     private final CryptoComponent cryptoComponent;
+    private final RelationSignatureService signatureService;
     private final AuthService authService;
     private final RoleService roleService;
     private final IamOrgRepository orgRepository;
@@ -82,7 +84,10 @@ public class AccountService implements AccountUseCase {
         user.setIsDeleted(0);
         user.setCreatedAt(now);
         user.setUpdatedAt(now);
-        return userRepository.save(user);
+        IamUser saved = userRepository.save(user);
+        // 主键由数据库生成，签名必须在拿到 id 之后计算并落库。
+        resign(saved);
+        return userRepository.save(saved);
     }
 
     /**
@@ -140,9 +145,11 @@ public class AccountService implements AccountUseCase {
      * 查询用户详情，不存在或已删除时抛出 RESOURCE_NOT_FOUND。
      */
     public IamUser getUser(Long userId) {
-        return userRepository.findById(userId)
+        IamUser user = userRepository.findById(userId)
                 .filter(u -> u.getIsDeleted() == 0)
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "用户不存在: " + userId));
+        verifySignature(user);
+        return user;
     }
 
     /**
@@ -176,6 +183,7 @@ public class AccountService implements AccountUseCase {
             user.setLeaveTime(now);
             roleService.revokeAllRoles(userId, operatorId);
         }
+        resign(user);
         IamUser saved = userRepository.save(user);
         logService.recordPermissionChange(operatorId, AuthService.ADMIN_SYSTEM_CODE,
                 "CHANGE_USER_STATUS", "user:" + userId,
@@ -206,6 +214,7 @@ public class AccountService implements AccountUseCase {
         user.setPost(post);
         user.setUpdatedAt(LocalDateTime.now());
         user.setUpdatedBy(operatorId);
+        resign(user);
         IamUser saved = userRepository.save(user);
         logService.recordPermissionChange(operatorId, AuthService.ADMIN_SYSTEM_CODE,
                 "TRANSFER_USER", "user:" + userId,
@@ -217,6 +226,9 @@ public class AccountService implements AccountUseCase {
      * 实体转安全视图：解密姓名、电话脱敏。
      */
     public UserView toView(UserAccountData user) {
+        if (user instanceof IamUser managed) {
+            verifySignature(managed);
+        }
         UserView view = new UserView();
         view.setId(user.getId());
         view.setUserNo(user.getUserNo());
@@ -253,6 +265,31 @@ public class AccountService implements AccountUseCase {
     /**
      * 构造账号状态审计快照，不包含姓名、电话、密码或密文。
      */
+    /**
+     * 写入或刷新用户信息 HMAC 签名。
+     */
+    private void resign(IamUser user) {
+        user.setSignature(signatureService.signUser(
+                user.getId(), user.getUserNo(), user.getNameEnc(), user.getPhoneEnc(),
+                user.getOrgId(), user.getPost(), user.getAccountStatus(),
+                user.getIsDeleted() == null ? 0 : user.getIsDeleted()));
+    }
+
+    /**
+     * 校验用户信息签名，失败即拒绝继续读取敏感字段。
+     */
+    private void verifySignature(IamUser user) {
+        boolean trusted = signatureService.verifyUser(
+                user.getSignature(), user.getId(), user.getUserNo(), user.getNameEnc(),
+                user.getPhoneEnc(), user.getOrgId(), user.getPost(),
+                user.getAccountStatus(),
+                user.getIsDeleted() == null ? 0 : user.getIsDeleted());
+        if (!trusted) {
+            throw new BusinessException(ErrorCode.DATA_TAMPERED,
+                    "用户信息签名校验失败，数据可能被篡改: " + user.getId());
+        }
+    }
+
     private Map<String, Object> userSnapshot(IamUser user) {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("userId", user.getId());

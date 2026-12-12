@@ -44,6 +44,9 @@ class ApiParityContractTest {
             "GET /auth/permissions/{permission}",
             "GET /auth/users/{userId}",
             "GET /auth/validate",
+            "DELETE /constraints/{constraintId}",
+            "GET /constraints",
+            "POST /constraints",
             "GET /logs",
             "GET /logs/export",
             "GET /open/permissions",
@@ -99,7 +102,8 @@ class ApiParityContractTest {
             "POST /auth/audit-logs",
             "PUT /roles/{roleId}",
             "POST /roles/{roleId}/permissions",
-            "DELETE /roles/{roleId}/permissions"
+            "DELETE /roles/{roleId}/permissions",
+            "POST /constraints"
     );
 
     private final RequestMappingHandlerMapping handlerMapping;

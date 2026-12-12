@@ -57,6 +57,9 @@ public class UserAccountEntity {
     @Column(name = "is_deleted", nullable = false)
     private Integer isDeleted;
 
+    @Column(name = "signature", length = 64)
+    private String signature;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -175,6 +178,14 @@ public class UserAccountEntity {
 
     public void setIsDeleted(Integer isDeleted) {
         this.isDeleted = isDeleted;
+    }
+
+    public String getSignature() {
+        return signature;
+    }
+
+    public void setSignature(String signature) {
+        this.signature = signature;
     }
 
     public LocalDateTime getCreatedAt() {
