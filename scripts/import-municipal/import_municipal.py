@@ -10,7 +10,7 @@
 - 字段处理与后端 CryptoComponent 完全一致：
   姓名/电话 AES-256-GCM（v1:Base64(IV||密文||Tag)）加密，HMAC-SHA256 生成检索哈希，
   SignatureSpec.user 规范串 + HMAC-SHA256 生成完整性签名；
-- 姓名/电话均按 application.yml 默认密钥加密；默认初始密码 Iam@123456（BCrypt）。
+- 姓名/电话均按 application.yml 默认密钥加密；默认初始密码 Admin@123（BCrypt）。
 
 依赖：
     pip install openpyxl bcrypt cryptography
@@ -45,7 +45,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 AES_KEY = os.environ.get("AES_KEY", "iam-aes-256-key-please-change-in-production")
 HMAC_KEY = os.environ.get("HMAC_KEY", "iam-hmac-key-please-change-in-production")
-DEFAULT_PASSWORD = os.environ.get("IAM_DEFAULT_PASSWORD", "Iam@123456")
+DEFAULT_PASSWORD = os.environ.get("IAM_DEFAULT_PASSWORD", "Admin@123")
 
 MYSQL_BIN = os.environ.get("MYSQL_BIN", "mysql")
 DB_HOST = os.environ.get("DB_HOST", "127.0.0.1")

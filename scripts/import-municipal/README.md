@@ -62,7 +62,7 @@ python scripts/import-municipal/import_municipal.py --apply
   - 分公司机关人员（部门 = 分公司名）→ 分公司节点本身；
   - 其他分公司员工 → 「分公司-部门」节点（如 `道路工程分公司-第一项目经理部`）。
 - 部门负责人 `leader_user_id` 优先按“同组织内同名员工”匹配，找不到时退回全局唯一同名员工。
-- 初始密码为 `Iam@123456`（BCrypt）。
+- 初始密码为 `Admin@123`（BCrypt）。
 
 ## 环境变量覆盖
 
@@ -70,7 +70,7 @@ python scripts/import-municipal/import_municipal.py --apply
 
 - `AES_KEY`（默认 `iam-aes-256-key-please-change-in-production`）
 - `HMAC_KEY`（默认 `iam-hmac-key-please-change-in-production`）
-- `IAM_DEFAULT_PASSWORD`（默认 `Iam@123456`）
+- `IAM_DEFAULT_PASSWORD`（默认 `Admin@123`）
 
 ## 幂等与安全检查
 
