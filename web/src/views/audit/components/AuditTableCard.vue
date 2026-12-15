@@ -212,7 +212,8 @@ function asLog(row: unknown): LogEntry {
     <el-alert v-if="error" class="audit-card__error" type="error" :title="error" :closable="false" show-icon>
       <el-button size="small" type="primary" @click="refresh()">重试</el-button>
     </el-alert>
-    <el-table v-else v-loading="loading" :data="rows">
+    <div v-else class="audit-card__table-wrap">
+    <el-table v-loading="loading" :data="rows" height="100%">
       <el-table-column prop="operateTime" label="操作时间" min-width="165" :formatter="dateTimeColumnFormatter" />
       <el-table-column label="操作人" min-width="110">
         <template #default="{ row }">{{ asLog(row).username ?? `#${asLog(row).userId ?? '—'}` }}</template>
@@ -247,6 +248,7 @@ function asLog(row: unknown): LogEntry {
         </template>
       </el-table-column>
     </el-table>
+    </div>
 
     <div class="audit-card__pagination">
       <el-pagination
@@ -264,8 +266,31 @@ function asLog(row: unknown): LogEntry {
 
 <style scoped>
 .audit-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.audit-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.audit-card :deep(.el-card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.audit-card__table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .audit-card__header {
@@ -288,6 +313,7 @@ function asLog(row: unknown): LogEntry {
 }
 
 .audit-card__query {
+  flex: 0 0 auto;
   margin-bottom: var(--space-2);
 }
 
@@ -308,11 +334,13 @@ function asLog(row: unknown): LogEntry {
 }
 
 .audit-card__error {
+  flex: 0 0 auto;
   margin-bottom: var(--space-3);
 }
 
 .audit-card__pagination {
   display: flex;
+  flex: 0 0 auto;
   justify-content: flex-end;
   margin-top: var(--space-4);
 }

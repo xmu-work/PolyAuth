@@ -91,13 +91,17 @@ function handleRoleCreated(): void {
 <style scoped>
 .role-page {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-4);
   width: 100%;
   max-width: 1120px;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .role-page__header {
+  flex: 0 0 auto;
   padding: var(--space-2) var(--space-0);
 }
 
@@ -107,7 +111,25 @@ function handleRoleCreated(): void {
   font-weight: 600;
 }
 
+.role-page__tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .role-page__tabs :deep(.el-tabs__header) {
+  flex: 0 0 auto;
   margin-bottom: var(--space-3);
+}
+
+.role-page__tabs :deep(.el-tabs__content) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-border-base) transparent;
+  scrollbar-width: thin;
 }
 </style>

@@ -208,8 +208,25 @@ async function unbind(api: Api): Promise<void> {
 
 <style scoped>
 .api-mapping-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.api-mapping-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.api-mapping-card :deep(.el-card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .api-mapping-card__header {
@@ -259,8 +276,15 @@ async function unbind(api: Api): Promise<void> {
 
 .api-mapping-card__list {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-2);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--space-1);
+  scrollbar-color: var(--color-border-base) transparent;
+  scrollbar-width: thin;
 }
 
 .api-mapping-card__row {

@@ -270,8 +270,16 @@ function refreshAll(): void {
 <style scoped>
 .permission-page {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-5);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.permission-page__hero,
+.permission-page__stats {
+  flex: 0 0 auto;
 }
 
 .permission-page__hero {
@@ -406,23 +414,39 @@ function refreshAll(): void {
 
 .permission-page__grid {
   display: grid;
+  flex: 1;
   grid-template-columns:
     minmax(230px, 0.68fr)
     minmax(420px, 1.28fr)
     minmax(360px, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--space-4);
-  align-items: start;
+  min-height: 0;
+  align-items: stretch;
+  overflow: hidden;
 }
 
 .permission-page__sidebar,
 .permission-page__tree,
 .permission-page__mapping {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.permission-page__sidebar > *,
+.permission-page__tree > *,
+.permission-page__mapping > * {
+  flex: 1;
+  min-height: 0;
 }
 
 @media (width <= 1400px) {
   .permission-page__grid {
     grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   .permission-page__mapping {
@@ -439,6 +463,7 @@ function refreshAll(): void {
 @media (width <= 1080px) {
   .permission-page__grid {
     grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
   }
 
   .permission-page__mapping {

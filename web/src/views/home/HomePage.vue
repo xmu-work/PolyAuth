@@ -16,8 +16,11 @@ const authStore = useAuthStore()
 <style scoped>
 .home-page {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-4);
+  min-height: 0;
   padding: var(--space-6);
+  overflow-y: auto;
 }
 </style>

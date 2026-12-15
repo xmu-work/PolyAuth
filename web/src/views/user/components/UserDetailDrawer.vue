@@ -264,7 +264,7 @@ function grantPeriod(role: EffectiveRole): string {
                 <code class="user-detail-drawer__system-code">{{ group.systemCode }}</code>
                 <el-tag size="small" effect="plain">{{ group.permissions.length }} 项</el-tag>
               </template>
-              <el-table :data="group.permissions" size="small" border>
+              <el-table :data="group.permissions" size="small" max-height="280" border>
                 <el-table-column label="权限" min-width="180">
                   <template #default="{ row }">
                     <div class="user-detail-drawer__permission-name">{{ row.permissionName }}</div>

@@ -25,6 +25,7 @@ const items = computed(() =>
 
 <style scoped>
 .content-breadcrumb {
+  flex: 0 0 auto;
   margin-bottom: var(--space-4);
   padding: var(--space-0) var(--space-1);
   color: var(--color-text-secondary);

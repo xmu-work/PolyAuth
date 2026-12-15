@@ -120,8 +120,25 @@ watch(
 
 <style scoped>
 .org-filter-tree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.org-filter-tree :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.org-filter-tree :deep(.el-card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .org-filter-tree__header {
@@ -144,8 +161,12 @@ watch(
 }
 
 .org-filter-tree__body {
-  max-height: var(--layout-content-min-height);
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-border-base) transparent;
+  scrollbar-width: thin;
 }
 
 .org-filter-tree__node {

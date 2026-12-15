@@ -134,6 +134,11 @@ function statusType(status: GrantStatusCode): 'success' | 'warning' | 'info' {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  max-height: var(--layout-content-min-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-border-base) transparent;
+  scrollbar-width: thin;
 }
 
 .role-members-card__member {

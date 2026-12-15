@@ -52,14 +52,25 @@ function handleCreated(): void {
 <style scoped>
 .organization-page {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(320px, 5fr) 7fr;
+  grid-template-rows: minmax(0, 1fr);
   gap: var(--space-4);
-  align-items: start;
+  min-width: 0;
+  min-height: 0;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.organization-page > * {
+  min-width: 0;
+  min-height: 0;
 }
 
 @media (width <= 1080px) {
   .organization-page {
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 </style>

@@ -276,7 +276,8 @@ function rowChanging(row: unknown): boolean {
       <el-button size="small" type="primary" @click="refresh()">重试</el-button>
     </el-alert>
 
-    <el-table v-else v-loading="loading" :data="rows" class="user-table-card__table">
+    <div v-else class="user-table-card__table-wrap">
+    <el-table v-loading="loading" :data="rows" height="100%" class="user-table-card__table">
       <el-table-column prop="userNo" label="账号" min-width="95" />
       <el-table-column prop="realName" label="姓名" min-width="100" />
       <el-table-column label="角色" min-width="170">
@@ -388,6 +389,7 @@ function rowChanging(row: unknown): boolean {
         </template>
       </el-table-column>
     </el-table>
+    </div>
 
     <div class="user-table-card__pagination">
       <el-pagination
@@ -405,8 +407,31 @@ function rowChanging(row: unknown): boolean {
 
 <style scoped>
 .user-table-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.user-table-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.user-table-card :deep(.el-card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.user-table-card__table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .user-table-card__header {
@@ -429,6 +454,7 @@ function rowChanging(row: unknown): boolean {
 }
 
 .user-table-card__query {
+  flex: 0 0 auto;
   margin-bottom: var(--space-2);
 }
 
@@ -452,11 +478,13 @@ function rowChanging(row: unknown): boolean {
 }
 
 .user-table-card__error {
+  flex: 0 0 auto;
   margin-bottom: var(--space-3);
 }
 
 .user-table-card__pagination {
   display: flex;
+  flex: 0 0 auto;
   justify-content: flex-end;
   margin-top: var(--space-4);
 }

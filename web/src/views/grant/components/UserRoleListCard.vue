@@ -112,7 +112,8 @@ function asGrant(row: unknown): UserRole {
       </template>
     </el-result>
     <el-empty v-else-if="userId === null" description="选择用户后展示其角色授权" :image-size="90" />
-    <el-table v-else v-loading="loading" :data="rows">
+    <div v-else class="user-role-card__table-wrap">
+    <el-table v-loading="loading" :data="rows" height="100%">
       <el-table-column label="角色" min-width="170">
         <template #default="{ row }">
           <span class="user-role-card__name">{{ row.roleName }}</span>
@@ -156,13 +157,37 @@ function asGrant(row: unknown): UserRole {
         </template>
       </el-table-column>
     </el-table>
+    </div>
   </el-card>
 </template>
 
 <style scoped>
 .user-role-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.user-role-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.user-role-card :deep(.el-card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.user-role-card__table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .user-role-card__header {

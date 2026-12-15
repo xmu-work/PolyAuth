@@ -175,8 +175,24 @@ function handleUpdated(org: Org): void {
 
 <style scoped>
 .org-detail-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.org-detail-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.org-detail-card :deep(.el-card__body) {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .org-detail-card__header {

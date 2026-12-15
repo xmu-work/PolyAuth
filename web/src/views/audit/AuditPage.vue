@@ -26,7 +26,15 @@ function handleDetail(log: LogEntry): void {
 <style scoped>
 .audit-page {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-4);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.audit-page > :first-child {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 </style>

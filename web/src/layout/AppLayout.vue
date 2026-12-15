@@ -80,28 +80,14 @@ usePermissionSync()
 }
 
 .app-layout__main {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
   min-height: 0;
   padding: var(--space-4) var(--space-6) var(--space-6);
-  overflow-x: hidden;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  scrollbar-color: var(--color-border-base) transparent;
-  scrollbar-width: thin;
-}
-
-.app-layout__main::-webkit-scrollbar {
-  width: 8px;
-}
-
-.app-layout__main::-webkit-scrollbar-thumb {
-  border-radius: var(--radius-round);
-  background: var(--color-border-base);
-}
-
-.app-layout__main::-webkit-scrollbar-track {
-  background: transparent;
+  /* 页面固定在视口内，滚动只发生在页面内部的列表/树容器中 */
+  overflow: hidden;
 }
 
 .page-fade-enter-active,

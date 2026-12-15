@@ -179,7 +179,7 @@ function resetForm(): void {
       </div>
     </template>
 
-    <el-table :data="views" size="small" class="constraint-card__table">
+    <el-table :data="views" size="small" max-height="320" class="constraint-card__table">
       <el-table-column label="类型" width="90">
         <template #default="{ row }">
           <el-tag size="small">{{ row.typeLabel }}</el-tag>

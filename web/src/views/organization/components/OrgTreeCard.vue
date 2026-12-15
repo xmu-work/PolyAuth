@@ -282,8 +282,25 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .org-tree-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.org-tree-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.org-tree-card :deep(.el-card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .org-tree-card__header {
@@ -306,9 +323,12 @@ onBeforeUnmount(() => {
 }
 
 .org-tree-card__body {
-  max-height: var(--layout-content-min-height);
-  min-height: calc(var(--font-size-title) * 4);
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-border-base) transparent;
+  scrollbar-width: thin;
 }
 
 .org-tree-node {

@@ -102,7 +102,14 @@ async function handleRevokeConfirm(): Promise<void> {
 <style scoped>
 .grant-page {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-4);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.grant-page > :first-child {
+  flex: 0 0 auto;
 }
 </style>

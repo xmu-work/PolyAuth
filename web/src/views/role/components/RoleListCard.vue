@@ -73,7 +73,8 @@ defineExpose({ reload: loadRoles })
     >
       <el-button size="small" type="primary" @click="loadRoles">重试</el-button>
     </el-alert>
-    <el-table v-else v-loading="loading" :data="roles" class="role-list-card__table">
+    <div v-else class="role-list-card__table-wrap">
+    <el-table v-loading="loading" :data="roles" height="100%" class="role-list-card__table">
       <el-table-column prop="roleName" label="角色名称" min-width="150" />
       <el-table-column label="类型" min-width="120">
         <template #default="{ row }">
@@ -94,13 +95,38 @@ defineExpose({ reload: loadRoles })
         </template>
       </el-table-column>
     </el-table>
+    </div>
   </el-card>
 </template>
 
 <style scoped>
 .role-list-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.role-list-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.role-list-card :deep(.el-card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.role-list-card__table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .role-list-card__header {

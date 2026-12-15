@@ -58,15 +58,7 @@ const filteredPermissions = computed(() => {
 
 const tree = computed(() => buildPermissionTree(filteredPermissions.value))
 
-/**
- * 树视口固定为“全部收起”时的高度；展开后内容在视口内滚动。
- * 根节点数量不随搜索变化，避免搜索时卡片高度跳动。
- */
-const collapsedHeight = computed(() => {
-  const rootCount = buildPermissionTree(props.permissions).length
-  return Math.max(200, rootCount * 36 + 16)
-})
-
+/** 树视口由卡片高度自适应铺满，展开后内容在视口内用滚轮滚动。 */
 watch(
   () => props.systemId,
   () => {
@@ -151,7 +143,6 @@ function resetFilters(): void {
       <div
         v-else
         class="permission-tree-card__viewport"
-        :style="{ height: `${collapsedHeight}px` }"
       >
         <el-tree
           :key="treeKey"
@@ -196,8 +187,29 @@ function resetFilters(): void {
 
 <style scoped>
 .permission-tree-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.permission-tree-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.permission-tree-card :deep(.el-card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.permission-tree-card__toolbar {
+  flex: 0 0 auto;
 }
 
 .permission-tree-card__header {
@@ -236,6 +248,8 @@ function resetFilters(): void {
 }
 
 .permission-tree-card__viewport {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-right: var(--space-1);

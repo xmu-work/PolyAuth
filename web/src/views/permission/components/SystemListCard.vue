@@ -117,8 +117,25 @@ watch(
 
 <style scoped>
 .system-list-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.system-list-card :deep(.el-card__header) {
+  flex: 0 0 auto;
+}
+
+.system-list-card :deep(.el-card__body) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .system-list-card__header {
@@ -146,8 +163,15 @@ watch(
 
 .system-list-card__items {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-2);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: var(--space-1);
+  scrollbar-color: var(--color-border-base) transparent;
+  scrollbar-width: thin;
 }
 
 .system-item {
