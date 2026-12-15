@@ -189,6 +189,9 @@ GET/查询类按钮可用；新建、修改、删除、授权、撤销等 `actio
 
 MySQL 建议设置 `default-time-zone = '+08:00'`；`seed.sql` 已在会话级设置北京时间。
 
+如需导入市政公司示例数据（111 个组织节点、10000 名虚构员工），使用 `scripts/import-municipal/` 下的
+xlsx 数据源与导入脚本，详见 [scripts/import-municipal/README.md](scripts/import-municipal/README.md)。
+
 ### 关键环境变量
 
 | 变量 | 默认值或用途 |
