@@ -6,7 +6,8 @@
 
 - 组织：111 个节点（总公司 1 + 总公司职能部门 11 + 分公司 9 + 分公司下属部门/项目经理部 90），
   复用已有根节点“总公司”（iam_org.id=1），其余 110 个节点以显式 id 写入 iam_org；
-- 员工：10000 名员工（user_no=SG000001~SG010000）写入 iam_user；
+- 员工：10000 名员工（user_no=SG000001~SG010000）写入 iam_user，并绑定到内置「普通员工」角色（EMPLOYEE，id=5）；
+- 为「普通员工」角色补授管理后台登录权限（ADMIN_LOGIN）与全部只读菜单权限，使员工账号可直接登录管理后台查看数据（写操作按钮不授予）；
 - 字段处理与后端 CryptoComponent 完全一致：
   姓名/电话 AES-256-GCM（v1:Base64(IV||密文||Tag)）加密，HMAC-SHA256 生成检索哈希，
   SignatureSpec.user 规范串 + HMAC-SHA256 生成完整性签名；
@@ -62,6 +63,19 @@ FIRST_NEW_ORG_ID = 3   # id=2 已被“信息中心”占用
 FIRST_NEW_USER_ID = 3
 BATCH = 250
 
+EMPLOYEE_ROLE_ID = 5
+# 普通员工角色：登录权限 + 管理后台全部只读菜单（写操作按钮权限不授予）
+EMPLOYEE_ROLE_PERMISSIONS = [
+    (10000, "ALL"),   # ADMIN_LOGIN
+    (10001, "VIEW"),  # MENU_HOME
+    (10002, "VIEW"),  # MENU_ORGANIZATION
+    (10003, "VIEW"),  # MENU_USER
+    (10004, "VIEW"),  # MENU_ROLE
+    (10005, "VIEW"),  # MENU_GRANT
+    (10006, "VIEW"),  # MENU_PERMISSION
+    (10008, "VIEW"),  # MENU_LOG
+]
+
 
 def esc(value):
     if value is None:
@@ -79,6 +93,11 @@ def aes_encrypt(plain):
 
 def hmac_hex(value):
     return hmac.new(HMAC_KEY.encode("utf-8"), value.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def canon(*parts):
+    """后端 SignatureSpec 规范串：每段后追加 \\x1f 分隔符。"""
+    return "".join(("" if p is None else str(p)) + "\x1f" for p in parts)
 
 
 def sign_user(uid, user_no, name_enc, phone_enc, org_id, post, status, deleted):
@@ -168,6 +187,9 @@ def main():
     existing_root = db_query("SELECT org_name FROM iam_org WHERE id=1")
     if not existing_root or existing_root[0][0] != "总公司":
         sys.exit("ABORT: iam_org id=1 不是预期中的“总公司”，请先执行 schema.sql + seed.sql")
+    role_row = db_query("SELECT role_code FROM iam_role WHERE id=5")
+    if not role_row or role_row[0][0] != "EMPLOYEE":
+        sys.exit("ABORT: iam_role id=5 不是预期中的“EMPLOYEE”角色，请先执行 seed.sql")
     existing_codes = {r[0] for r in db_query("SELECT org_code FROM iam_org")}
 
     # ---- 组织：建树 + 显式 ID ----
@@ -269,6 +291,7 @@ def main():
 
     # ---- 生成 SQL ----
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    now_iso = now.replace(" ", "T")
     lines = ["SET NAMES utf8mb4;", "START TRANSACTION;"]
     col_org = ("(id, parent_id, ancestors, org_code, org_name, org_type, org_level, "
                "leader_user_id, sort_no, status, is_deleted, created_at, updated_at, version)")
@@ -295,6 +318,33 @@ def main():
     for i in range(0, len(user_rows), BATCH):
         chunk = user_rows[i:i + BATCH]
         lines.append(f"INSERT INTO iam_user {col_user} VALUES\n" + ",\n".join(user_tuple(u) for u in chunk) + ";")
+
+    # ---- 普通员工角色：补授登录与只读菜单权限 ----
+    existing_rp = {(int(r[0]), int(r[1])) for r in db_query(
+        "SELECT role_id, permission_id FROM iam_role_permission")}
+    rp_vals = []
+    for pid, action in EMPLOYEE_ROLE_PERMISSIONS:
+        if (EMPLOYEE_ROLE_ID, pid) in existing_rp:
+            continue
+        sig = hmac_hex(canon("ROLE_PERMISSION", EMPLOYEE_ROLE_ID, pid, action))
+        rp_vals.append(f"({EMPLOYEE_ROLE_ID},{pid},{esc(action)},{esc(sig)},1,{esc(now)})")
+    if rp_vals:
+        lines.append(
+            "INSERT INTO iam_role_permission (role_id, permission_id, allowed_action, signature, created_by, created_at) VALUES\n"
+            + ",\n".join(rp_vals) + ";")
+
+    # ---- 将全部员工绑定到普通员工角色 ----
+    ur_vals = []
+    for idx in range(len(user_rows)):
+        uid = FIRST_NEW_USER_ID + idx
+        sig = hmac_hex(canon("USER_ROLE", uid, EMPLOYEE_ROLE_ID, "ACTIVE", now_iso, None))
+        ur_vals.append(
+            f"({uid},{EMPLOYEE_ROLE_ID},{esc(now)},NULL,1,{esc('示例数据登录授权')},'ACTIVE',{esc(sig)},{esc(now)},{esc(now)},0)")
+    for i in range(0, len(ur_vals), BATCH):
+        chunk = ur_vals[i:i + BATCH]
+        lines.append(
+            "INSERT INTO iam_user_role (user_id, role_id, effective_time, expire_time, grant_by, grant_reason, status, signature, created_at, updated_at, version) VALUES\n"
+            + ",\n".join(chunk) + ";")
     lines.append("COMMIT;")
 
     out_path = Path(args.out)
@@ -305,6 +355,7 @@ def main():
     print(f"已生成 SQL: {out_path}（{out_path.stat().st_size} 字节）")
     print(f"组织 {len(orgs)} 个（+ 复用根节点 1 个，原有“信息中心”保留）；员工 {len(user_rows)} 名")
     print(f"初始密码: {DEFAULT_PASSWORD}；负责人已关联 {len(leader_updates)} 个组织")
+    print(f"员工角色: EMPLOYEE(id={EMPLOYEE_ROLE_ID}) 已授予登录与只读菜单权限，并绑定全部员工")
 
     if args.apply:
         apply_sql(out_path)
