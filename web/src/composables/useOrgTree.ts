@@ -46,11 +46,13 @@ export async function loadFullOrgTree(): Promise<OrgTreeNodeWithChildren[]> {
       }
     }
     const sortNodes = (nodes: OrgTreeNodeWithChildren[]): void => {
-      // 无级联菜单（叶子节点）的同级节点置顶，其次按 sortNo、id 排序
+      // 部门类节点置顶；同级中无子节点的叶子节点优先；再按 sortNo、id 排序
+      const typeRank = (node: OrgTreeNodeWithChildren): number =>
+        node.orgType === 'DEPT' ? 0 : 1
       nodes.sort((a, b) => {
         const aLeaf = a.children.length === 0 ? 0 : 1
         const bLeaf = b.children.length === 0 ? 0 : 1
-        return aLeaf - bLeaf || a.sortNo - b.sortNo || a.id - b.id
+        return typeRank(a) - typeRank(b) || aLeaf - bLeaf || a.sortNo - b.sortNo || a.id - b.id
       })
       nodes.forEach((node) => sortNodes(node.children))
     }
