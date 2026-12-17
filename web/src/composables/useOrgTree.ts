@@ -14,6 +14,48 @@ export interface TreeNodeLike {
 
 export type OrgTreeNode = Omit<Org, 'children'>
 
+export type OrgTreeNodeWithChildren = OrgTreeNode & {
+  children: OrgTreeNodeWithChildren[]
+}
+
+/**
+ * 一次性加载完整组织树：先取顶层，再按 rootId 取各子树并本地组装。
+ * 非懒加载模式下叶子节点可正确判定，不显示空的展开箭头。
+ */
+export async function loadFullOrgTree(): Promise<OrgTreeNodeWithChildren[]> {
+  const roots = await getOrgTree()
+  if (roots.length === 0) {
+    return []
+  }
+  const subtrees = await Promise.all(roots.map((root) => getOrgTree(root.id)))
+
+  const buildTree = (flat: Org[]): OrgTreeNodeWithChildren[] => {
+    const nodeById = new Map<number, OrgTreeNodeWithChildren>()
+    for (const org of flat) {
+      nodeById.set(org.id, { ...stripChildren(org), children: [] })
+    }
+    const treeRoots: OrgTreeNodeWithChildren[] = []
+    for (const node of nodeById.values()) {
+      const parent = node.parentId === null || node.parentId === undefined
+        ? undefined
+        : nodeById.get(node.parentId)
+      if (parent) {
+        parent.children.push(node)
+      } else {
+        treeRoots.push(node)
+      }
+    }
+    const sortNodes = (nodes: OrgTreeNodeWithChildren[]): void => {
+      nodes.sort((a, b) => a.sortNo - b.sortNo || a.id - b.id)
+      nodes.forEach((node) => sortNodes(node.children))
+    }
+    sortNodes(treeRoots)
+    return treeRoots
+  }
+
+  return subtrees.flatMap(buildTree)
+}
+
 export function stripChildren(org: Org): OrgTreeNode {
   return {
     id: org.id,

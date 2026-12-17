@@ -77,7 +77,12 @@ describe('组织结构树展开与收起', () => {
     vi.mocked(getOrgChildren).mockReset()
     vi.mocked(moveOrg).mockReset()
 
-    vi.mocked(getOrgTree).mockResolvedValue([hqOrg])
+    vi.mocked(getOrgTree).mockImplementation(async (rootId?: number) => {
+      if (rootId === 1) {
+        return [hqOrg, branchOrg, deptOrg]
+      }
+      return [hqOrg]
+    })
     vi.mocked(getOrgChildren).mockImplementation(async (parentId: number) => {
       if (parentId === 1) {
         return [branchOrg]
@@ -116,6 +121,8 @@ describe('组织结构树展开与收起', () => {
     await wrapper.get('[data-key="100"] > .el-tree-node__content .el-tree-node__expand-icon').trigger('click')
     await flushPromises()
 
+    const leafIcon = wrapper.get('[data-key="300"] > .el-tree-node__content .el-tree-node__expand-icon')
+    expect(leafIcon.classes()).toContain('is-leaf')
     await wrapper.get('[data-key="300"] > .el-tree-node__content').trigger('click')
     await flushPromises()
 

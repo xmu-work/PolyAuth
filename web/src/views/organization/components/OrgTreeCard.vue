@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
 import { moveOrg } from '@/api/org.api'
 import type { BusinessError } from '@/utils/request'
 import { useDict } from '@/composables/useDict'
-import { useOrgLazyLoad, type OrgTreeNode, type TreeNodeLike } from '@/composables/useOrgTree'
+import {
+  loadFullOrgTree,
+  type OrgTreeNode,
+  type OrgTreeNodeWithChildren,
+  type TreeNodeLike,
+} from '@/composables/useOrgTree'
 import { OrgType, type OrgTypeCode } from '@/constants/enums'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
 import { usePermissionStore } from '@/stores/permission.store'
@@ -35,6 +40,7 @@ const treeRef = ref<{ setCurrentKey: (key: number | null) => void }>()
 const treeKey = ref(0)
 const liveExpandedIds = new Set<number>()
 const initialExpandedKeys = ref<number[]>([])
+const treeData = ref<OrgTreeNodeWithChildren[]>([])
 const rootCount = ref(-1)
 const initializing = ref(true)
 const rootError = ref<string | null>(null)
@@ -47,17 +53,19 @@ const moveSubmitting = ref(false)
 const moveSource = ref<OrgTreeNode | null>(null)
 const moveTarget = ref<OrgTreeNode | null>(null)
 
-/** 懒加载：根层走 GET /organizations，其余走 children 端点。 */
-const { loadChildren } = useOrgLazyLoad({
-  onRootLoaded: (count) => {
-    rootCount.value = count
-    initializing.value = false
-  },
-  onRootError: (message) => {
-    rootError.value = message
-    initializing.value = false
-  },
-})
+/** 一次性加载完整组织树，叶子节点无子节点时 el-tree 不显示展开箭头 */
+async function loadTreeData(): Promise<void> {
+  rootError.value = null
+  try {
+    const tree = await loadFullOrgTree()
+    treeData.value = tree
+    rootCount.value = tree.length
+  } catch (caught) {
+    treeData.value = []
+    rootCount.value = -1
+    rootError.value = caught instanceof Error ? caught.message : '组织树加载失败'
+  }
+}
 
 function handleNodeClick(data: OrgTreeNode): void {
   emit('select', data.id)
@@ -93,14 +101,21 @@ function handleNodeCollapse(data: unknown, node: TreeNodeLike): void {
 /** 重建树（保留展开与选中），用于新增/移动后的刷新 */
 async function reloadTree(): Promise<void> {
   initializing.value = true
-  rootError.value = null
   initialExpandedKeys.value = Array.from(liveExpandedIds)
+  await loadTreeData()
   treeKey.value += 1
+  initializing.value = false
   await nextTick()
   if (props.selectedOrgId !== null) {
     treeRef.value?.setCurrentKey(props.selectedOrgId)
   }
 }
+
+onMounted(() => {
+  void loadTreeData().finally(() => {
+    initializing.value = false
+  })
+})
 
 watch(
   () => props.reloadSignal,
@@ -227,7 +242,7 @@ onBeforeUnmount(() => {
         <el-button type="primary" @click="reloadTree">重试</el-button>
       </template>
     </el-result>
-    <!-- 树必须常驻挂载：懒加载回调只挂在 el-tree 上，骨架/空态不能阻断其挂载（loading 用遮罩承载） -->
+    <!-- 树常驻挂载：加载与错误态用遮罩/结果页承接，避免节点展开状态丢失 -->
     <el-empty
       v-else-if="!initializing && rootCount === 0"
       description="暂无组织数据"
@@ -236,12 +251,11 @@ onBeforeUnmount(() => {
       <el-tree
         :key="treeKey"
         ref="treeRef"
-        lazy
         node-key="id"
         highlight-current
         :draggable="canMoveOrg"
-        :load="loadChildren"
-        :props="{ label: 'orgName' }"
+        :data="treeData"
+        :props="{ label: 'orgName', children: 'children' }"
         :default-expanded-keys="initialExpandedKeys"
         :current-node-key="selectedOrgId ?? undefined"
         :allow-drag="handleAllowDrag"
