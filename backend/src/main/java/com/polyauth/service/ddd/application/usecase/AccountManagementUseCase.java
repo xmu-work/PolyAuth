@@ -43,7 +43,7 @@ public class AccountManagementUseCase {
     private final AuditTrail auditTrail;
     private final Clock clock;
 
-    @Value("${iam.default-password:Admin123}")
+    @Value("${iam.default-password:Admin@123}")
     private String defaultPassword;
 
     /**

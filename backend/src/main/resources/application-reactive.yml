@@ -38,4 +38,4 @@ app:
 
 # 新建用户未指定密码时使用的初始密码（远程可用 IAM_DEFAULT_PASSWORD 覆盖）
 iam:
-  default-password: ${IAM_DEFAULT_PASSWORD:Admin123}
+  default-password: ${IAM_DEFAULT_PASSWORD:Admin@123}

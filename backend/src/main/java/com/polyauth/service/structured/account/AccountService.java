@@ -53,7 +53,7 @@ public class AccountService implements AccountUseCase {
     private final IamOrgRepository orgRepository;
     private final LogService logService;
 
-    @Value("${iam.default-password:Admin123}")
+    @Value("${iam.default-password:Admin@123}")
     private String defaultPassword;
 
     /**

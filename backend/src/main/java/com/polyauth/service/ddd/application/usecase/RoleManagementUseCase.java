@@ -54,6 +54,7 @@ public class RoleManagementUseCase {
     private static final String ADMIN_SYSTEM_CODE = "ADMIN";
     /** 所有角色内置的数据查看权限。 */
     public static final long DATA_VIEW_PERMISSION_ID = 10009L;
+    public static final long ADMIN_LOGIN_PERMISSION_ID = 10000L;
     private static final Function<Role, Map<String, Object>> ROLE_SNAPSHOT = role -> {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("roleId", role.id());
@@ -129,7 +130,7 @@ public class RoleManagementUseCase {
                 command.parentIds(), command.operatorId(), now());
         Role saved = roleRepository.save(role);
         ensureDataViewPermission(saved.id());
-        ensureEmployeeBaselinePermissions(saved.id(), command.operatorId());
+        ensureLoginPermission(saved.id(), command.operatorId());
         auditTrail.recordPermissionChange(command.operatorId(), ADMIN_SYSTEM_CODE,
                 "CREATE_ROLE", "role:" + saved.id(), null, ROLE_SNAPSHOT.apply(saved));
         return saved;
@@ -165,26 +166,22 @@ public class RoleManagementUseCase {
     }
 
     /**
-     * 新建角色自动复制普通员工角色的登录与只读权限，保证新角色可直接进入管理后台。
+     * 所有角色内置登录管理后台权限（ADMIN_LOGIN）；权限节点尚未迁移时静默跳过。
      */
-    private void ensureEmployeeBaselinePermissions(Long roleId, Long operatorId) {
+    private void ensureLoginPermission(Long roleId, Long operatorId) {
         if (roleId == null) {
             return;
         }
-        Role employeeRole = roleRepository.findByCode("EMPLOYEE").orElse(null);
-        if (employeeRole == null || employeeRole.id() == null
-                || employeeRole.id().equals(roleId)) {
+        boolean exists = permissionCatalogRepository
+                .findFact(ADMIN_LOGIN_PERMISSION_ID).isPresent();
+        if (!exists) {
             return;
         }
-        Set<Long> bound = rolePermissionRepository.findByRoleId(roleId).stream()
-                .map(RolePermissionGrant::permissionId)
-                .collect(java.util.stream.Collectors.toSet());
-        for (RolePermissionGrant grant : rolePermissionRepository.findByRoleId(employeeRole.id())) {
-            if (bound.contains(grant.permissionId())) {
-                continue;
-            }
-            rolePermissionRepository.bind(
-                    roleId, grant.permissionId(), grant.allowedAction(), operatorId);
+        boolean bound = rolePermissionRepository.findByRoleId(roleId).stream()
+                .anyMatch(item -> item.permissionId().equals(ADMIN_LOGIN_PERMISSION_ID));
+        if (!bound) {
+            rolePermissionRepository.bind(roleId, ADMIN_LOGIN_PERMISSION_ID,
+                    OperationAction.ALL, operatorId);
         }
     }
 

@@ -96,7 +96,7 @@ async function submit(): Promise<void> {
       type="info"
       :closable="false"
       show-icon
-      title="新角色创建后自动赋予普通员工的登录与只读菜单权限，可继续选择父角色扩展权限。"
+      title="新角色默认拥有登录权限与数据查看权限，可选择多个父角色实现多继承扩展权限。"
     />
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
       <el-form-item label="角色名称" prop="roleName" :error="serverErrors.roleName">

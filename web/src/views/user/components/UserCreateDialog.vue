@@ -3,8 +3,10 @@ import { reactive, ref, watch } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { createUser } from '@/api/user.api'
+import { grantRole, listRoles } from '@/api/role.api'
 import { toFieldErrors } from '@/utils/formErrors'
 import OrgTreeSelect from '@/views/organization/components/OrgTreeSelect.vue'
+import type { Role } from '@/types/role.types'
 import type { User } from '@/types/user.types'
 
 /** 新建用户（契约 8.4）：phone、password 选填（填写时前端预校验）；成功即由父级刷新列表 */
@@ -23,6 +25,7 @@ interface UserCreateForm {
   phone: string
   orgId: number | undefined
   post: string
+  roleIds: number[]
 }
 
 const form = reactive<UserCreateForm>({
@@ -32,7 +35,10 @@ const form = reactive<UserCreateForm>({
   phone: '',
   orgId: undefined,
   post: '',
+  roleIds: [],
 })
+
+const roles = ref<Role[]>([])
 
 watch(visible, (open) => {
   if (!open) {
@@ -44,8 +50,14 @@ watch(visible, (open) => {
   form.phone = ''
   form.orgId = undefined
   form.post = ''
+  form.roleIds = []
   serverErrors.value = {}
   formRef.value?.clearValidate()
+  void listRoles().then((items) => {
+    roles.value = items.filter((role) => role.status === 'ACTIVE' && role.isDeleted === 0)
+  }).catch(() => {
+    roles.value = []
+  })
 })
 
 watch(form, () => {
@@ -88,7 +100,22 @@ async function submit(): Promise<void> {
       orgId: form.orgId as number,
       post: form.post.trim() || undefined,
     })
-    ElMessage.success(`用户「${user.realName}」创建成功，初始状态为正常`)
+    const grantedNames: string[] = []
+    try {
+      for (const roleId of form.roleIds) {
+        await grantRole({ userId: user.id, roleId, grantReason: '创建用户时分配角色' })
+        grantedNames.push(roles.value.find((role) => role.id === roleId)?.roleName ?? `#${roleId}`)
+      }
+    } catch {
+      ElMessage.warning('用户已创建，但部分角色授予失败，请在用户管理中补充授予')
+      visible.value = false
+      emit('success', user)
+      return
+    }
+    const roleSuffix = grantedNames.length > 0
+      ? `，并已授予角色「${grantedNames.join('」「')}」`
+      : ''
+    ElMessage.success(`用户「${user.realName}」创建成功，初始状态为正常${roleSuffix}`)
     visible.value = false
     emit('success', user)
   } catch (error) {
@@ -109,13 +136,32 @@ async function submit(): Promise<void> {
         <el-input v-model="form.realName" maxlength="30" placeholder="加密存储" />
       </el-form-item>
       <el-form-item label="初始密码（选填）" prop="password" :error="serverErrors.password">
-        <el-input v-model="form.password" type="password" show-password maxlength="64" placeholder="不填则使用初始密码 Admin123" />
+        <el-input v-model="form.password" type="password" show-password maxlength="64" placeholder="不填则使用初始密码 Admin@123" />
       </el-form-item>
       <el-form-item label="手机号（选填）" prop="phone" :error="serverErrors.phone">
         <el-input v-model="form.phone" maxlength="11" placeholder="11 位手机号，展示时脱敏" />
       </el-form-item>
       <el-form-item label="所属组织" prop="orgId">
         <OrgTreeSelect v-model="form.orgId" />
+      </el-form-item>
+      <el-form-item label="角色（可多选，选填）" prop="roleIds">
+        <el-select
+          v-model="form.roleIds"
+          data-testid="create-user-roles"
+          multiple
+          collapse-tags
+          collapse-tags-tooltip
+          filterable
+          placeholder="选择要授予的角色，可多选"
+          style="width: 100%"
+        >
+          <el-option
+            v-for="role in roles"
+            :key="role.id"
+            :label="role.roleName"
+            :value="role.id"
+          />
+        </el-select>
       </el-form-item>
       <el-form-item label="岗位（选填）" prop="post" :error="serverErrors.post">
         <el-input v-model="form.post" maxlength="30" placeholder="如 财务主管" />
