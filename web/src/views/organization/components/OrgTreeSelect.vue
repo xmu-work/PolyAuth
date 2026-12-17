@@ -14,7 +14,9 @@ const loading = ref(false)
 onMounted(async () => {
   loading.value = true
   try {
-    treeData.value = await loadFullOrgTree()
+    const tree = await loadFullOrgTree()
+    // 下拉直接展示总公司下的各组织，不把总公司自身作为可选项
+    treeData.value = tree.flatMap((root) => root.children)
   } catch {
     treeData.value = []
   } finally {

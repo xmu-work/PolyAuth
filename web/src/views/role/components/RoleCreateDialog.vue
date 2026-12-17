@@ -91,6 +91,13 @@ async function submit(): Promise<void> {
 
 <template>
   <el-dialog v-model="visible" title="新建角色" width="520px">
+    <el-alert
+      class="role-create-dialog__alert"
+      type="info"
+      :closable="false"
+      show-icon
+      title="新角色创建后自动赋予普通员工的登录与只读菜单权限，可继续选择父角色扩展权限。"
+    />
     <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
       <el-form-item label="角色名称" prop="roleName" :error="serverErrors.roleName">
         <el-input v-model="form.roleName" maxlength="50" placeholder="如 合同审计员" />
@@ -132,3 +139,9 @@ async function submit(): Promise<void> {
     </template>
   </el-dialog>
 </template>
+
+<style scoped>
+.role-create-dialog__alert {
+  margin-bottom: var(--space-3);
+}
+</style>

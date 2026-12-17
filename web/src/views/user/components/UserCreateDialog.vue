@@ -109,7 +109,7 @@ async function submit(): Promise<void> {
         <el-input v-model="form.realName" maxlength="30" placeholder="加密存储" />
       </el-form-item>
       <el-form-item label="初始密码（选填）" prop="password" :error="serverErrors.password">
-        <el-input v-model="form.password" type="password" show-password maxlength="64" placeholder="不填则使用系统初始密码" />
+        <el-input v-model="form.password" type="password" show-password maxlength="64" placeholder="不填则使用初始密码 Admin123" />
       </el-form-item>
       <el-form-item label="手机号（选填）" prop="phone" :error="serverErrors.phone">
         <el-input v-model="form.phone" maxlength="11" placeholder="11 位手机号，展示时脱敏" />

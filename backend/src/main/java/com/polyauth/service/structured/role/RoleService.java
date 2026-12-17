@@ -118,6 +118,7 @@ public class RoleService implements RoleUseCase {
         IamRole saved = roleRepository.save(role);
         replaceRoleParents(saved.getId(), normalizedParents, now);
         ensureBuiltinDataViewPermission(saved.getId(), now);
+        ensureEmployeeBaselinePermissions(saved.getId(), now);
         return saved;
     }
 
@@ -230,6 +231,34 @@ public class RoleService implements RoleUseCase {
                 roleId, DATA_VIEW_PERMISSION_ID, OperationAction.VIEW.getCode()));
         binding.setCreatedAt(now);
         rolePermissionRepository.save(binding);
+    }
+
+    /**
+     * 新建角色自动复制普通员工角色的登录与只读权限，保证新角色可直接进入管理后台。
+     */
+    private void ensureEmployeeBaselinePermissions(Long roleId, LocalDateTime now) {
+        if (roleId == null) {
+            return;
+        }
+        IamRole employeeRole = roleRepository.findByRoleCode("EMPLOYEE").orElse(null);
+        if (employeeRole == null || employeeRole.getId() == null
+                || employeeRole.getId().equals(roleId)) {
+            return;
+        }
+        for (IamRolePermission source : rolePermissionRepository.findByRoleId(employeeRole.getId())) {
+            if (rolePermissionRepository
+                    .findByRoleIdAndPermissionId(roleId, source.getPermissionId()).isPresent()) {
+                continue;
+            }
+            IamRolePermission binding = new IamRolePermission();
+            binding.setRoleId(roleId);
+            binding.setPermissionId(source.getPermissionId());
+            binding.setAllowedAction(source.getAllowedAction());
+            binding.setSignature(signatureService.signRolePermission(
+                    roleId, source.getPermissionId(), source.getAllowedAction()));
+            binding.setCreatedAt(now);
+            rolePermissionRepository.save(binding);
+        }
     }
 
     private LocalDateTime svSavedAt(IamRole role) {

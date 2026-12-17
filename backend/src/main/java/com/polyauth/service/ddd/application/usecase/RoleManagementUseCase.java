@@ -129,6 +129,7 @@ public class RoleManagementUseCase {
                 command.parentIds(), command.operatorId(), now());
         Role saved = roleRepository.save(role);
         ensureDataViewPermission(saved.id());
+        ensureEmployeeBaselinePermissions(saved.id(), command.operatorId());
         auditTrail.recordPermissionChange(command.operatorId(), ADMIN_SYSTEM_CODE,
                 "CREATE_ROLE", "role:" + saved.id(), null, ROLE_SNAPSHOT.apply(saved));
         return saved;
@@ -160,6 +161,30 @@ public class RoleManagementUseCase {
         if (!bound) {
             rolePermissionRepository.bind(roleId, DATA_VIEW_PERMISSION_ID,
                     OperationAction.VIEW, null);
+        }
+    }
+
+    /**
+     * 新建角色自动复制普通员工角色的登录与只读权限，保证新角色可直接进入管理后台。
+     */
+    private void ensureEmployeeBaselinePermissions(Long roleId, Long operatorId) {
+        if (roleId == null) {
+            return;
+        }
+        Role employeeRole = roleRepository.findByCode("EMPLOYEE").orElse(null);
+        if (employeeRole == null || employeeRole.id() == null
+                || employeeRole.id().equals(roleId)) {
+            return;
+        }
+        Set<Long> bound = rolePermissionRepository.findByRoleId(roleId).stream()
+                .map(RolePermissionGrant::permissionId)
+                .collect(java.util.stream.Collectors.toSet());
+        for (RolePermissionGrant grant : rolePermissionRepository.findByRoleId(employeeRole.id())) {
+            if (bound.contains(grant.permissionId())) {
+                continue;
+            }
+            rolePermissionRepository.bind(
+                    roleId, grant.permissionId(), grant.allowedAction(), operatorId);
         }
     }
 

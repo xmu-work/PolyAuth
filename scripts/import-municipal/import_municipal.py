@@ -46,7 +46,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 AES_KEY = os.environ.get("AES_KEY", "iam-aes-256-key-please-change-in-production")
 HMAC_KEY = os.environ.get("HMAC_KEY", "iam-hmac-key-please-change-in-production")
-DEFAULT_PASSWORD = os.environ.get("IAM_DEFAULT_PASSWORD", "Admin@123")
+DEFAULT_PASSWORD = os.environ.get("IAM_DEFAULT_PASSWORD", "Admin123")
 
 MYSQL_BIN = os.environ.get("MYSQL_BIN", "mysql")
 DB_HOST = os.environ.get("DB_HOST", "127.0.0.1")

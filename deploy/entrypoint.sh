@@ -10,7 +10,7 @@ export CRYPTO_AES_KEY="$(cat /run/secrets/crypto_aes_key)"
 export HMAC_KEY="$(cat /run/secrets/hmac_key)"
 export SPRING_DATASOURCE_PASSWORD="$(cat /run/secrets/db_app_password)"
 export SPRING_DATA_REDIS_PASSWORD="$(cat /run/secrets/redis_password)"
-export IAM_DEFAULT_PASSWORD="$(cat /run/secrets/iam_default_password)"
+export IAM_DEFAULT_PASSWORD="${IAM_DEFAULT_PASSWORD:-$(cat /run/secrets/iam_default_password)}"
 
 exec java -Xms512m -Xmx768m -XX:MaxMetaspaceSize=192m -XX:+UseG1GC \
   -XX:+ExitOnOutOfMemoryError -jar /app/app.jar
