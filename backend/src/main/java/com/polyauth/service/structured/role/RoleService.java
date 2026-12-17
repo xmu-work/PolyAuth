@@ -37,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -351,7 +352,11 @@ public class RoleService implements RoleUseCase {
             throw new BusinessException(ErrorCode.PARAM_INVALID, "角色已停用: " + roleId);
         }
 
-        LocalDateTime now = LocalDateTime.now();
+        // 统一截断到秒：iam_user_role 的时间列为 DATETIME，签名需与落库精度一致
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
+        if (expireTime != null) {
+            expireTime = expireTime.truncatedTo(ChronoUnit.SECONDS);
+        }
         if (expireTime != null && !expireTime.isAfter(now)) {
             throw new BusinessException(ErrorCode.PARAM_INVALID, "失效时间必须晚于当前时间");
         }

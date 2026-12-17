@@ -1,6 +1,7 @@
 package com.polyauth.service.functional.signature;
 
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 /**
@@ -38,13 +39,18 @@ public final class SignatureSpec {
      */
     public static String userRole(Long userId, Long roleId, String status,
                                   LocalDateTime effectiveTime, LocalDateTime expireTime) {
+        // 数据库 DATETIME 只保存到秒，签名前统一截断纳秒，避免写入后再读取校验失败
         return canonical(
                 "USER_ROLE",
                 userId,
                 roleId,
                 status,
-                effectiveTime,
-                expireTime);
+                truncateToSeconds(effectiveTime),
+                truncateToSeconds(expireTime));
+    }
+
+    private static LocalDateTime truncateToSeconds(LocalDateTime value) {
+        return value == null ? null : value.truncatedTo(ChronoUnit.SECONDS);
     }
 
     /**

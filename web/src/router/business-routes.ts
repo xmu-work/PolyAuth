@@ -57,17 +57,6 @@ export const businessRouteChildren: RouteRecordRaw[] = [
     },
   },
   {
-    path: 'grant',
-    name: 'GrantPage',
-    component: () => import('@/views/grant/GrantPage.vue'),
-    meta: {
-      title: '授权管理',
-      icon: 'Key',
-      permissionId: ADMIN_MENU_PERMISSIONS.GRANT,
-      permissionCode: ADMIN_MENU_PERMISSION_CODES.GRANT,
-    },
-  },
-  {
     path: 'permission',
     name: 'PermissionPage',
     component: () => import('@/views/permission/PermissionPage.vue'),

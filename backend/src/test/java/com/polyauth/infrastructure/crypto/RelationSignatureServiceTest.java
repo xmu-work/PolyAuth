@@ -48,6 +48,17 @@ class RelationSignatureServiceTest {
     }
 
     @Test
+    @DisplayName("用户-角色关系签名忽略纳秒，与 DATETIME 秒级精度一致")
+    void userRoleSignatureIgnoresNanoseconds() {
+        String signature = signatureService.signUserRole(
+                1L, 2L, "ACTIVE",
+                effective.plusNanos(123_456_789), expire.plusNanos(987_654_321));
+
+        assertThat(signatureService.verifyUserRole(signature,
+                1L, 2L, "ACTIVE", effective, expire)).isTrue();
+    }
+
+    @Test
     @DisplayName("角色-权限关系签名可验证，操作被篡改即失败")
     void rolePermissionSignatureDetectsTampering() {
         String signature = signatureService.signRolePermission(2L, 10L, "VIEW");
