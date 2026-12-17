@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
+import { getOrgTree } from '@/api/org.api'
 import { useDict } from '@/composables/useDict'
-import { useOrgLazyLoad } from '@/composables/useOrgTree'
 import { OrgType, type OrgTypeCode } from '@/constants/enums'
+import type { Org } from '@/types/org.types'
 
 /** 用户列表左侧的组织筛选树（契约 8.4：组织树侧栏联动过滤）：只选不拖 */
 const props = defineProps<{
@@ -23,22 +24,58 @@ const ORG_TYPE_TAG: Record<OrgTypeCode, TagType> = {
   [OrgType.PROJECT]: 'info',
 }
 
+type OrgTreeNode = Org & { children: OrgTreeNode[] }
+
 const treeRef = ref<{ setCurrentKey: (key: number | null) => void }>()
 const treeKey = ref(0)
 const initializing = ref(true)
 const rootError = ref<string | null>(null)
 const rootCount = ref(-1)
+const treeData = ref<OrgTreeNode[]>([])
 
-const { loadChildren } = useOrgLazyLoad({
-  onRootLoaded: (count) => {
-    rootCount.value = count
+/** 把 rootId 子树扁平结果按 parentId 组装为树，子节点按 sortNo、id 排序 */
+function buildTree(flat: Org[]): OrgTreeNode[] {
+  const nodeById = new Map<number, OrgTreeNode>()
+  for (const org of flat) {
+    nodeById.set(org.id, { ...org, children: [] })
+  }
+  const roots: OrgTreeNode[] = []
+  for (const node of nodeById.values()) {
+    const parent = node.parentId === null || node.parentId === undefined
+      ? undefined
+      : nodeById.get(node.parentId)
+    if (parent) {
+      parent.children.push(node)
+    } else {
+      roots.push(node)
+    }
+  }
+  const sortNodes = (nodes: OrgTreeNode[]): void => {
+    nodes.sort((a, b) => a.sortNo - b.sortNo || a.id - b.id)
+    nodes.forEach((node) => sortNodes(node.children))
+  }
+  sortNodes(roots)
+  return roots
+}
+
+async function loadTree(): Promise<void> {
+  initializing.value = true
+  rootError.value = null
+  try {
+    const roots = await getOrgTree()
+    const subtrees = await Promise.all(
+      roots.map((root) => getOrgTree(root.id)),
+    )
+    treeData.value = subtrees.flatMap(buildTree)
+    rootCount.value = roots.length
+  } catch (caught) {
+    treeData.value = []
+    rootCount.value = -1
+    rootError.value = caught instanceof Error ? caught.message : '组织树加载失败'
+  } finally {
     initializing.value = false
-  },
-  onRootError: (message) => {
-    rootError.value = message
-    initializing.value = false
-  },
-})
+  }
+}
 
 function handleNodeClick(data: { id?: number }): void {
   const id = data.id
@@ -55,14 +92,17 @@ function handleNodeClick(data: { id?: number }): void {
 }
 
 async function reloadTree(): Promise<void> {
-  initializing.value = true
-  rootError.value = null
   treeKey.value += 1
+  await loadTree()
   await nextTick()
   if (props.selectedOrgId !== null) {
     treeRef.value?.setCurrentKey(props.selectedOrgId)
   }
 }
+
+onMounted(() => {
+  void loadTree()
+})
 
 watch(
   () => props.reloadSignal,
@@ -93,11 +133,10 @@ watch(
       <el-tree
         :key="treeKey"
         ref="treeRef"
-        lazy
         node-key="id"
         highlight-current
-        :load="loadChildren"
-        :props="{ label: 'orgName' }"
+        :data="treeData"
+        :props="{ label: 'orgName', children: 'children' }"
         :current-node-key="selectedOrgId ?? undefined"
         @node-click="handleNodeClick"
       >

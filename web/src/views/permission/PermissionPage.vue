@@ -1,13 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import {
-  Connection,
-  Grid,
-  Monitor,
-  Plus,
-  Refresh,
-  WarningFilled,
-} from '@element-plus/icons-vue'
+import { computed, ref } from 'vue'
+import { Plus, Refresh } from '@element-plus/icons-vue'
 import SystemListCard from './components/SystemListCard.vue'
 import SystemCreateDialog from './components/SystemCreateDialog.vue'
 import PermissionTreeCard from './components/PermissionTreeCard.vue'
@@ -15,7 +8,6 @@ import PermissionRegisterCard from './components/PermissionRegisterCard.vue'
 import ApiRegisterCard from './components/ApiRegisterCard.vue'
 import ApiMappingCard from './components/ApiMappingCard.vue'
 import { usePermissionCatalog } from '@/composables/usePermissionCatalog'
-import { listApis } from '@/api/system.api'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
 import type { System } from '@/types/system.types'
 
@@ -27,8 +19,6 @@ const selectedPermissionId = ref<number | null>(null)
 const createDialogVisible = ref(false)
 const permissionDialogVisible = ref(false)
 const apiDialogVisible = ref(false)
-const apiCount = ref(0)
-const unmappedApiCount = ref(0)
 const {
   selectedSystemId,
   permissions,
@@ -40,58 +30,6 @@ const {
 const selectedPermission = computed(
   () => permissions.value.find((permission) => permission.id === selectedPermissionId.value) ?? null,
 )
-
-const menuCount = computed(
-  () => permissions.value.filter((permission) => permission.permissionType === 'MENU').length,
-)
-const buttonCount = computed(
-  () => permissions.value.filter((permission) => permission.permissionType === 'BUTTON').length,
-)
-const mappedApiCount = computed(() => Math.max(apiCount.value - unmappedApiCount.value, 0))
-
-interface StatTile {
-  key: string
-  label: string
-  value: number | string
-  hint: string
-  icon: typeof Monitor
-  tone: string
-}
-
-const statTiles = computed<StatTile[]>(() => [
-  {
-    key: 'systems',
-    label: '接入系统',
-    value: systems.value.length,
-    hint: '统一纳管',
-    icon: Monitor,
-    tone: 'primary',
-  },
-  {
-    key: 'permissions',
-    label: '权限节点',
-    value: permissions.value.length,
-    hint: `${menuCount.value} 菜单 · ${buttonCount.value} 按钮`,
-    icon: Grid,
-    tone: 'violet',
-  },
-  {
-    key: 'apis',
-    label: '后端 API',
-    value: apiCount.value,
-    hint: `${mappedApiCount.value} 个已映射`,
-    icon: Connection,
-    tone: 'teal',
-  },
-  {
-    key: 'unmapped',
-    label: '未映射 API',
-    value: unmappedApiCount.value,
-    hint: unmappedApiCount.value > 0 ? '需要补充映射' : '全部已映射',
-    icon: WarningFilled,
-    tone: unmappedApiCount.value > 0 ? 'amber' : 'success',
-  },
-])
 
 async function handleSystemsLoaded(list: System[]): Promise<void> {
   systems.value = list
@@ -112,33 +50,11 @@ async function handleSystemSelect(systemId: number): Promise<void> {
   await selectSystem(systemId)
 }
 
-async function reloadPermissions(): Promise<void> {
+function reloadPermissions(): void {
   if (selectedSystemId.value !== null) {
-    await selectSystem(selectedSystemId.value)
+    void selectSystem(selectedSystemId.value)
   }
 }
-
-async function loadApiStats(systemId: number | null): Promise<void> {
-  if (systemId === null) {
-    apiCount.value = 0
-    unmappedApiCount.value = 0
-    return
-  }
-  try {
-    const apis = await listApis(systemId)
-    apiCount.value = apis.length
-    unmappedApiCount.value = apis.filter((api) => api.permissionId == null).length
-  } catch {
-    apiCount.value = 0
-    unmappedApiCount.value = 0
-  }
-}
-
-watch(
-  () => [selectedSystemId.value, apiReloadSignal.value] as const,
-  ([systemId]) => void loadApiStats(systemId),
-  { immediate: true },
-)
 
 function handleApiCreated(): void {
   apiReloadSignal.value += 1
@@ -146,7 +62,7 @@ function handleApiCreated(): void {
 
 function handlePermissionCreated(): void {
   permissionDialogVisible.value = false
-  void reloadPermissions()
+  reloadPermissions()
   apiReloadSignal.value += 1
 }
 
@@ -158,7 +74,7 @@ function handleApiRegistered(): void {
 function refreshAll(): void {
   listReloadSignal.value += 1
   apiReloadSignal.value += 1
-  void reloadPermissions()
+  reloadPermissions()
 }
 </script>
 
@@ -193,24 +109,6 @@ function refreshAll(): void {
         </el-button>
       </div>
     </header>
-
-    <section class="permission-page__stats">
-      <article
-        v-for="tile in statTiles"
-        :key="tile.key"
-        class="permission-stat"
-        :class="`permission-stat--${tile.tone}`"
-      >
-        <span class="permission-stat__icon">
-          <component :is="tile.icon" />
-        </span>
-        <div class="permission-stat__body">
-          <span class="permission-stat__label">{{ tile.label }}</span>
-          <strong class="permission-stat__value">{{ tile.value }}</strong>
-          <span class="permission-stat__hint">{{ tile.hint }}</span>
-        </div>
-      </article>
-    </section>
 
     <div class="permission-page__grid">
       <aside class="permission-page__sidebar">
@@ -277,8 +175,7 @@ function refreshAll(): void {
   overflow: hidden;
 }
 
-.permission-page__hero,
-.permission-page__stats {
+.permission-page__hero {
   flex: 0 0 auto;
 }
 
@@ -331,87 +228,6 @@ function refreshAll(): void {
   gap: var(--space-2);
 }
 
-.permission-page__stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.permission-stat {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border: var(--border-width-base) solid var(--color-border-light);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg-card);
-  box-shadow: var(--shadow-card);
-}
-
-.permission-stat__icon {
-  display: grid;
-  flex: 0 0 var(--space-10);
-  width: var(--space-10);
-  height: var(--space-10);
-  place-items: center;
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-lg);
-}
-
-.permission-stat__icon :deep(svg) {
-  width: 1em;
-  height: 1em;
-}
-
-.permission-stat--primary .permission-stat__icon {
-  color: var(--color-primary);
-  background: var(--color-primary-light-9);
-}
-
-.permission-stat--violet .permission-stat__icon {
-  color: var(--color-accent-violet);
-  background: var(--color-accent-violet-light);
-}
-
-.permission-stat--teal .permission-stat__icon {
-  color: var(--color-accent-teal);
-  background: var(--color-accent-teal-light);
-}
-
-.permission-stat--amber .permission-stat__icon {
-  color: var(--color-warning);
-  background: var(--color-warning-light-9);
-}
-
-.permission-stat--success .permission-stat__icon {
-  color: var(--color-success);
-  background: var(--color-success-light-9);
-}
-
-.permission-stat__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.permission-stat__label {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.permission-stat__value {
-  color: var(--color-text-primary);
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.permission-stat__hint {
-  color: var(--color-text-placeholder);
-  font-size: var(--font-size-xs);
-}
-
 .permission-page__grid {
   display: grid;
   flex: 1;
@@ -454,12 +270,6 @@ function refreshAll(): void {
   }
 }
 
-@media (width <= 1200px) {
-  .permission-page__stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (width <= 1080px) {
   .permission-page__grid {
     grid-template-columns: 1fr;
@@ -478,10 +288,6 @@ function refreshAll(): void {
 
   .permission-page__hero-actions {
     justify-content: flex-start;
-  }
-
-  .permission-page__stats {
-    grid-template-columns: 1fr;
   }
 }
 </style>
