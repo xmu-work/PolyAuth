@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { getOrgTree } from '@/api/org.api'
 import { transferUser } from '@/api/user.api'
-import type { Org } from '@/types/org.types'
+import {
+  loadFullOrgTree,
+  type OrgTreeNodeWithChildren,
+} from '@/composables/useOrgTree'
 import type { User } from '@/types/user.types'
 
 /** 员工调岗对话框：更新组织与岗位，保留现有授权供管理员复核。 */
@@ -11,12 +13,26 @@ const props = defineProps<{ user: User | null; loading?: boolean }>()
 const emit = defineEmits<{ success: [user: User] }>()
 const visible = defineModel<boolean>({ default: false })
 
-const organizations = ref<Org[]>([])
+const organizations = ref<OrgTreeNodeWithChildren[]>([])
 const submitting = ref(false)
 const form = reactive({
   orgId: undefined as number | undefined,
   post: '',
 })
+
+/** 按树形排序后的深度优先顺序展开选项，保证部门置顶、叶子优先 */
+function flattenTree(nodes: OrgTreeNodeWithChildren[]): OrgTreeNodeWithChildren[] {
+  return nodes.flatMap((node) => [node, ...flattenTree(node.children)])
+}
+
+async function loadOrganizations(): Promise<void> {
+  try {
+    const tree = await loadFullOrgTree()
+    organizations.value = flattenTree(tree).filter((org) => org.status === 'ACTIVE')
+  } catch {
+    organizations.value = []
+  }
+}
 
 watch(visible, (open) => {
   if (!open || !props.user) {
@@ -24,9 +40,7 @@ watch(visible, (open) => {
   }
   form.orgId = props.user.orgId
   form.post = props.user.post ?? ''
-  void getOrgTree(1).then((items) => {
-    organizations.value = items.filter((org) => org.status === 'ACTIVE')
-  })
+  void loadOrganizations()
 })
 
 async function submit(): Promise<void> {

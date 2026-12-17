@@ -37,7 +37,7 @@ const roles = ref<Role[]>([])
 const grants = ref<UserRole[]>([])
 
 const form = reactive({
-  roleId: undefined as number | undefined,
+  roleIds: [] as number[],
   expireTime: '',
   grantReason: '',
 })
@@ -77,7 +77,7 @@ watch(
     if (!open) {
       return
     }
-    form.roleId = undefined
+    form.roleIds = []
     form.expireTime = ''
     form.grantReason = ''
     void load()
@@ -113,30 +113,38 @@ async function load(): Promise<void> {
 }
 
 async function handleGrant(): Promise<void> {
-  if (!props.user || form.roleId === undefined) {
+  if (!props.user || form.roleIds.length === 0) {
     ElMessage.warning('请选择要授予的角色')
     return
   }
+  const user = props.user
+  const targetRoleIds = [...form.roleIds]
+  const grantedNames: string[] = []
   submitting.value = true
   try {
-    const targetRoleId = form.roleId
-    await grantRole({
-      userId: props.user.id,
-      roleId: targetRoleId,
-      expireTime: form.expireTime || undefined,
-      grantBy: authStore.userId ?? undefined,
-      grantReason: form.grantReason.trim() || '管理员分配角色',
-    })
-    const roleName = roleMap.value.get(targetRoleId)?.roleName ?? `#${targetRoleId}`
-    ElMessage.success(`已将「${roleName}」授予「${props.user.realName}」`)
-    form.roleId = undefined
+    for (const roleId of targetRoleIds) {
+      await grantRole({
+        userId: user.id,
+        roleId,
+        expireTime: form.expireTime || undefined,
+        grantBy: authStore.userId ?? undefined,
+        grantReason: form.grantReason.trim() || '管理员分配角色',
+      })
+      grantedNames.push(roleMap.value.get(roleId)?.roleName ?? `#${roleId}`)
+    }
+    ElMessage.success(
+      `已将「${grantedNames.join('」「')}」授予「${user.realName}」`,
+    )
+    form.roleIds = []
     form.expireTime = ''
     form.grantReason = ''
-    await load()
-    emit('changed')
-    void refreshAccessRoutes(true)
   } finally {
     submitting.value = false
+    if (grantedNames.length > 0) {
+      await load()
+      emit('changed')
+      void refreshAccessRoutes(true)
+    }
   }
 }
 
@@ -194,12 +202,15 @@ function asGrant(row: unknown): UserRole {
     <section v-if="canGrantToUser" class="user-role-dialog__grant">
       <h3 class="user-role-dialog__section-title">授予新角色</h3>
       <el-form inline label-position="top">
-        <el-form-item label="角色">
+        <el-form-item label="角色（可多选）">
           <el-select
-            v-model="form.roleId"
+            v-model="form.roleIds"
             data-testid="grant-role-select"
+            multiple
+            collapse-tags
+            collapse-tags-tooltip
             filterable
-            placeholder="请选择角色"
+            placeholder="请选择角色，可多选"
             class="user-role-dialog__select"
           >
             <el-option
@@ -309,7 +320,7 @@ function asGrant(row: unknown): UserRole {
 }
 
 .user-role-dialog__select {
-  width: 190px;
+  width: 240px;
 }
 
 .user-role-dialog__expire {

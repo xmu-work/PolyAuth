@@ -51,6 +51,15 @@ const roles: Role[] = [
     createdAt: '2026-11-22T10:00:00',
     updatedAt: '2026-11-22T10:00:00',
   },
+  {
+    id: 12,
+    roleName: '项目经理',
+    roleType: 'FUNC',
+    status: 'ACTIVE',
+    isDeleted: 0,
+    createdAt: '2026-11-22T10:00:00',
+    updatedAt: '2026-11-22T10:00:00',
+  },
 ]
 
 const activeGrant: UserRole = {
@@ -91,9 +100,9 @@ describe('FR-14 用户管理内直接授予与回收角色对话框', () => {
     expect(wrapper.text()).toContain('004')
     expect(wrapper.text()).toContain('教师')
 
-    // 授予「测试角色」(11)
+    // 多选授予「测试角色」(11) 与「项目经理」(12)
     const roleSelect = wrapper.findComponent('[data-testid="grant-role-select"]') as VueWrapper
-    roleSelect.vm.$emit('update:modelValue', 11)
+    roleSelect.vm.$emit('update:modelValue', [11, 12])
     await wrapper.get('[data-testid="grant-reason-input"]').setValue('项目联调授权')
     await wrapper.get('[data-testid="confirm-grant-role"]').trigger('click')
     await flushPromises()
@@ -102,6 +111,13 @@ describe('FR-14 用户管理内直接授予与回收角色对话框', () => {
       expect.objectContaining({
         userId: 4,
         roleId: 11,
+        grantReason: '项目联调授权',
+      }),
+    )
+    expect(grantRole).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 4,
+        roleId: 12,
         grantReason: '项目联调授权',
       }),
     )

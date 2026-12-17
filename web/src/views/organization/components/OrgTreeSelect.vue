@@ -1,20 +1,37 @@
 <script setup lang="ts">
-import { useOrgLazyLoad } from '@/composables/useOrgTree'
+import { onMounted, ref } from 'vue'
+import {
+  loadFullOrgTree,
+  type OrgTreeNodeWithChildren,
+} from '@/composables/useOrgTree'
 
-/** 组织树选择器（懒加载）：用于新建用户和组织管理场景 */
+/** 组织树选择器：与组织树使用同一套完整加载与排序规则（部门置顶、叶子优先） */
 const model = defineModel<number | undefined>()
 
-const { loadChildren } = useOrgLazyLoad()
+const treeData = ref<OrgTreeNodeWithChildren[]>([])
+const loading = ref(false)
+
+onMounted(async () => {
+  loading.value = true
+  try {
+    treeData.value = await loadFullOrgTree()
+  } catch {
+    treeData.value = []
+  } finally {
+    loading.value = false
+  }
+})
 </script>
 
 <template>
   <el-tree-select
     v-model="model"
-    lazy
     node-key="id"
     check-strictly
-    :load="loadChildren"
-    :props="{ label: 'orgName' }"
+    filterable
+    :loading="loading"
+    :data="treeData"
+    :props="{ label: 'orgName', children: 'children' }"
     placeholder="请选择组织"
     clearable
     style="width: 100%"
