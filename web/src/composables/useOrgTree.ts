@@ -46,7 +46,12 @@ export async function loadFullOrgTree(): Promise<OrgTreeNodeWithChildren[]> {
       }
     }
     const sortNodes = (nodes: OrgTreeNodeWithChildren[]): void => {
-      nodes.sort((a, b) => a.sortNo - b.sortNo || a.id - b.id)
+      // 无级联菜单（叶子节点）的同级节点置顶，其次按 sortNo、id 排序
+      nodes.sort((a, b) => {
+        const aLeaf = a.children.length === 0 ? 0 : 1
+        const bLeaf = b.children.length === 0 ? 0 : 1
+        return aLeaf - bLeaf || a.sortNo - b.sortNo || a.id - b.id
+      })
       nodes.forEach((node) => sortNodes(node.children))
     }
     sortNodes(treeRoots)
