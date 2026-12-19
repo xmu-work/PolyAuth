@@ -15,6 +15,6 @@ describe('NFR-12 审计日志工作区', () => {
     })
 
     expect(wrapper.get('[data-workspace-region="audit-table"]').text()).toContain('日志表格')
-    expect(wrapper.get('[aria-label="所选区域显示控制"]').text()).toContain('当前区域')
+    expect(wrapper.find('[aria-label="所选区域显示控制"]').exists()).toBe(false)
   })
 })

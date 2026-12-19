@@ -202,6 +202,8 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <!-- 仓库同时包含主 MVC 入口与响应式入口，打包时显式指定主入口避免歧义 -->
+                    <mainClass>com.polyauth.PolyAuthApplication</mainClass>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>

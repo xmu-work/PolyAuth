@@ -19,5 +19,7 @@ public interface IamRoleParentRepository extends JpaRepository<IamRoleParent, Lo
 
     void deleteByRoleId(Long roleId);
 
+    void deleteByParentId(Long parentId);
+
     void deleteByRoleIdIn(Collection<Long> roleIds);
 }

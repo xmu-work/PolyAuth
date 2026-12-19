@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
-import { listRoles } from '@/api/role.api'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { deleteRole, listRoles } from '@/api/role.api'
 import { useDict } from '@/composables/useDict'
 import type { Role } from '@/types/role.types'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
@@ -47,6 +48,29 @@ function openDetail(row: unknown): void {
   emit('detail', (row as Role).id)
 }
 
+/**
+ * 删除角色前进行二次确认，删除成功后刷新列表。
+ */
+async function removeRole(row: unknown): Promise<void> {
+  const role = row as Role
+  try {
+    await ElMessageBox.confirm(
+      `确认删除角色“${role.roleName}”吗？删除后不可恢复。`,
+      '删除角色',
+      { type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消' },
+    )
+  } catch {
+    return
+  }
+  try {
+    await deleteRole(role.id)
+    ElMessage.success('角色已删除')
+    await loadRoles()
+  } catch (caught) {
+    ElMessage.error(caught instanceof Error ? caught.message : '角色删除失败')
+  }
+}
+
 defineExpose({ reload: loadRoles })
 </script>
 
@@ -87,10 +111,13 @@ defineExpose({ reload: loadRoles })
         <template #default="{ row }">{{ row.description ?? '—' }}</template>
       </el-table-column>
       <el-table-column prop="createdAt" label="创建时间" min-width="160" :formatter="dateTimeColumnFormatter" />
-      <el-table-column label="操作" width="90" fixed="right">
+      <el-table-column label="操作" width="150" fixed="right">
         <template #default="{ row }">
           <el-button link type="primary" @click="openDetail(row)">
             详情
+          </el-button>
+          <el-button v-perm="FP.ROLE_UPDATE" link type="danger" @click="removeRole(row)">
+            删除
           </el-button>
         </template>
       </el-table-column>

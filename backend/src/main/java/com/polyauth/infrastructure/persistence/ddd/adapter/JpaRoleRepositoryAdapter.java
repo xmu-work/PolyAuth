@@ -80,6 +80,37 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
         return RoleMapper.toDomain(saved, role.parentIds());
     }
 
+    @Override
+    @Transactional
+    public void delete(Long roleId, Long operatorId, LocalDateTime now) {
+        RoleEntity entity = repository.findById(roleId).orElse(null);
+        if (entity == null) {
+            return;
+        }
+        entity.setIsDeleted(1);
+        entity.setStatus("DISABLED");
+        entity.setRoleCode(archivedRoleCode(entity.getRoleCode(), roleId));
+        entity.setParentId(null);
+        entity.setUpdatedAt(now);
+        entity.setUpdatedBy(operatorId);
+        repository.save(entity);
+        parentRepository.deleteByRoleId(roleId);
+        parentRepository.deleteByParentId(roleId);
+    }
+
+    /**
+     * 生成删除后归档的角色编码，保留原始编码可读前缀并追加唯一后缀。
+     */
+    private String archivedRoleCode(String roleCode, Long roleId) {
+        String suffix = "__DEL_" + roleId;
+        String base = roleCode == null ? "" : roleCode;
+        int maxBaseLength = Math.max(0, 64 - suffix.length());
+        if (base.length() > maxBaseLength) {
+            base = base.substring(0, maxBaseLength);
+        }
+        return base + suffix;
+    }
+
     private List<Long> parentIdsOf(RoleEntity entity) {
         List<Long> edges = parentRepository.findByRoleId(entity.getId()).stream()
                 .map(RoleParentEntity::getParentId)

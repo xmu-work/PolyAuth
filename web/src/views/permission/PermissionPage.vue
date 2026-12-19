@@ -9,9 +9,7 @@ import ApiRegisterCard from './components/ApiRegisterCard.vue'
 import ApiMappingCard from './components/ApiMappingCard.vue'
 import ResizableSplit from '@/components/workspace/ResizableSplit.vue'
 import WorkspaceRegion from '@/components/workspace/WorkspaceRegion.vue'
-import WorkspaceToolbar from '@/components/workspace/WorkspaceToolbar.vue'
 import { usePermissionCatalog } from '@/composables/usePermissionCatalog'
-import { useWorkspaceViewer } from '@/composables/useWorkspaceViewer'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
 import type { System } from '@/types/system.types'
 
@@ -23,13 +21,6 @@ const selectedPermissionId = ref<number | null>(null)
 const createDialogVisible = ref(false)
 const permissionDialogVisible = ref(false)
 const apiDialogVisible = ref(false)
-const primarySplit = ref<{ resetSize: () => void } | null>(null)
-const secondarySplit = ref<{ resetSize: () => void } | null>(null)
-const workspace = useWorkspaceViewer('permission.view', [
-  { id: 'permission-systems', label: '接入系统' },
-  { id: 'permission-tree', label: '权限树' },
-  { id: 'permission-mapping', label: 'API 映射' },
-])
 const {
   selectedSystemId,
   permissions,
@@ -87,12 +78,6 @@ function refreshAll(): void {
   apiReloadSignal.value += 1
   reloadPermissions()
 }
-
-function resetWorkspace(): void {
-  workspace.resetAll()
-  primarySplit.value?.resetSize()
-  secondarySplit.value?.resetSize()
-}
 </script>
 
 <template>
@@ -127,20 +112,8 @@ function resetWorkspace(): void {
       </div>
     </header>
 
-    <WorkspaceToolbar
-      :selected-label="workspace.selectedPanel.value.label"
-      :zoom="workspace.selectedZoom.value"
-      :maximized="workspace.isSelectedMaximized.value"
-      @zoom-in="workspace.zoomIn"
-      @zoom-out="workspace.zoomOut"
-      @reset-selected="workspace.resetSelected"
-      @toggle-maximize="workspace.toggleMaximize"
-      @reset-all="resetWorkspace"
-    />
-
     <div class="permission-page__stage workspace-stage">
       <ResizableSplit
-        ref="primarySplit"
         direction="horizontal"
         divider-label="调整系统列表宽度"
         :initial-size="280"
@@ -150,14 +123,7 @@ function resetWorkspace(): void {
         storage-key="permission.systems"
       >
         <template #first>
-          <WorkspaceRegion
-            panel-id="permission-systems"
-            label="接入系统"
-            :selected="workspace.selectedPanelId.value === 'permission-systems'"
-            :maximized="workspace.maximizedPanelId.value === 'permission-systems'"
-            :zoom="workspace.zoomByPanel.value['permission-systems']"
-            @select="workspace.selectPanel"
-          >
+          <WorkspaceRegion panel-id="permission-systems" label="接入系统">
             <SystemListCard
               :reload-signal="listReloadSignal"
               :selected-system-id="selectedSystemId"
@@ -169,7 +135,6 @@ function resetWorkspace(): void {
         </template>
         <template #second>
           <ResizableSplit
-            ref="secondarySplit"
             direction="horizontal"
             divider-label="调整权限树与接口映射宽度"
             :initial-size="420"
@@ -179,14 +144,7 @@ function resetWorkspace(): void {
             storage-key="permission.catalog"
           >
             <template #first>
-              <WorkspaceRegion
-                panel-id="permission-tree"
-                label="权限树"
-                :selected="workspace.selectedPanelId.value === 'permission-tree'"
-                :maximized="workspace.maximizedPanelId.value === 'permission-tree'"
-                :zoom="workspace.zoomByPanel.value['permission-tree']"
-                @select="workspace.selectPanel"
-              >
+              <WorkspaceRegion panel-id="permission-tree" label="权限树">
                 <PermissionTreeCard
                   :system-id="selectedSystemId"
                   :permissions="permissions"
@@ -198,14 +156,7 @@ function resetWorkspace(): void {
               </WorkspaceRegion>
             </template>
             <template #second>
-              <WorkspaceRegion
-                panel-id="permission-mapping"
-                label="API 映射"
-                :selected="workspace.selectedPanelId.value === 'permission-mapping'"
-                :maximized="workspace.maximizedPanelId.value === 'permission-mapping'"
-                :zoom="workspace.zoomByPanel.value['permission-mapping']"
-                @select="workspace.selectPanel"
-              >
+              <WorkspaceRegion panel-id="permission-mapping" label="API 映射">
                 <ApiMappingCard
                   :system-id="selectedSystemId"
                   :permission="selectedPermission"

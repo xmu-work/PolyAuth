@@ -18,4 +18,6 @@ public interface RoleParentJpaRepository extends JpaRepository<RoleParentEntity,
     List<RoleParentEntity> findByRoleIdIn(Collection<Long> roleIds);
 
     void deleteByRoleId(Long roleId);
+
+    void deleteByParentId(Long parentId);
 }

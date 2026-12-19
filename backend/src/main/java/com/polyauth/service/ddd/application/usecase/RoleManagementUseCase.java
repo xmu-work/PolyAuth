@@ -210,6 +210,34 @@ public class RoleManagementUseCase {
     }
 
     /**
+     * 删除角色（软删除）。
+     *
+     * <p>仍被有效授予给用户或属于内置超级管理员时拒绝删除；删除前清理权限绑定与互斥关系。
+     */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
+    public void deleteRole(Long roleId, Long operatorId) {
+        Role role = requireRole(roleId);
+        if ("SUPER_ADMIN".equals(role.roleCode())) {
+            throw new UseCaseException(
+                    ApplicationErrorCode.PARAM_INVALID, "内置超级管理员角色不能删除");
+        }
+        boolean hasActiveGrant = roleGrantRepository.findByRoleId(roleId).stream()
+                .anyMatch(grant -> grant.status().name().equals("ACTIVE"));
+        if (hasActiveGrant) {
+            throw new UseCaseException(ApplicationErrorCode.PARAM_INVALID,
+                    "角色仍分配给用户，请先回收全部授权后再删除");
+        }
+        Map<String, Object> before = ROLE_SNAPSHOT.apply(role);
+        rolePermissionRepository.findByRoleId(roleId)
+                .forEach(item -> rolePermissionRepository.unbind(roleId, item.permissionId()));
+        roleExclusionRepository.findByRole(roleId)
+                .forEach(item -> roleExclusionRepository.delete(item.id()));
+        roleRepository.delete(roleId, operatorId, now());
+        auditTrail.recordPermissionChange(operatorId, ADMIN_SYSTEM_CODE,
+                "DELETE_ROLE", "role:" + roleId, before, null);
+    }
+
+    /**
      * 授予用户角色。
      */
     @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)

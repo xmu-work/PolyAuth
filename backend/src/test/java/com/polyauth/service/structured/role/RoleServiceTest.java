@@ -296,6 +296,66 @@ class RoleServiceTest {
         verify(roleExclusionRepository, never()).save(any());
     }
 
+    /**
+     * 验证删除角色为软删除，并清理继承边、权限绑定与互斥关系。
+     */
+    @Test
+    @DisplayName("R15 删除角色执行软删除并清理关联关系")
+    void deleteRoleSoftDeletesAndCleansRelations() {
+        IamRole role = TestFixtures.role(9L, "ACTIVE");
+        role.setRoleCode("TEMP_ROLE");
+        when(roleRepository.findById(9L)).thenReturn(Optional.of(role));
+        when(roleRepository.save(any(IamRole.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(rolePermissionRepository.findByRoleId(9L))
+                .thenReturn(List.of(binding(9L, 10009L)));
+        when(roleExclusionRepository.findByRoleIdOrExcludedRoleId(9L, 9L))
+                .thenReturn(List.of(new com.polyauth.infrastructure.persistence.structured.entity.IamRoleExclusion()));
+
+        roleService.deleteRole(9L, 1L);
+
+        assertThat(role.getIsDeleted()).isEqualTo(1);
+        assertThat(role.getStatus()).isEqualTo("DISABLED");
+        assertThat(role.getRoleCode()).startsWith("TEMP_ROLE").contains("DEL");
+        verify(roleParentRepository).deleteByRoleId(9L);
+        verify(roleParentRepository).deleteByParentId(9L);
+        verify(rolePermissionRepository).deleteAll(anyList());
+        verify(roleExclusionRepository).deleteAll(anyList());
+        verify(roleRepository).save(role);
+    }
+
+    /**
+     * 验证角色仍被授予有效用户时拒绝删除，避免产生悬空授权。
+     */
+    @Test
+    @DisplayName("R15 角色仍分配给用户时拒绝删除")
+    void deleteRoleRejectsActiveAssignment() {
+        IamRole role = TestFixtures.role(9L, "ACTIVE");
+        when(roleRepository.findById(9L)).thenReturn(Optional.of(role));
+        when(userRoleRepository.findByRoleId(9L))
+                .thenReturn(List.of(TestFixtures.grant(5L, 9L, "ACTIVE")));
+
+        assertThatThrownBy(() -> roleService.deleteRole(9L, 1L))
+                .satisfies(error -> assertThat(code(error))
+                        .isEqualTo(ErrorCode.PARAM_INVALID.getCode()));
+        verify(roleRepository, never()).save(any());
+    }
+
+    /**
+     * 验证内置超级管理员角色不可被删除。
+     */
+    @Test
+    @DisplayName("R15 禁止删除内置超级管理员角色")
+    void deleteRoleRejectsSuperAdmin() {
+        IamRole role = TestFixtures.role(1L, "ACTIVE");
+        role.setRoleCode("SUPER_ADMIN");
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(role));
+
+        assertThatThrownBy(() -> roleService.deleteRole(1L, 1L))
+                .satisfies(error -> assertThat(code(error))
+                        .isEqualTo(ErrorCode.PARAM_INVALID.getCode()));
+        verify(roleRepository, never()).save(any());
+    }
+
     private static IamRolePermission binding(Long roleId, Long permissionId) {
         IamRolePermission binding = new IamRolePermission();
         binding.setRoleId(roleId);

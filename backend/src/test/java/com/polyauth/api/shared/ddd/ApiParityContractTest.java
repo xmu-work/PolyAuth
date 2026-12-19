@@ -61,6 +61,7 @@ class ApiParityContractTest {
             "GET /permissions/{permissionId}/apis",
             "POST /permissions",
             "POST /permissions/{permissionId}/apis/{apiId}",
+            "DELETE /roles/{roleId}",
             "DELETE /roles/{roleId}/assignments/{userId}",
             "DELETE /roles/{roleId}/exclusions/{excludedRoleId}",
             "DELETE /roles/{roleId}/permissions",

@@ -70,6 +70,11 @@ public class DddRoleService implements RoleUseCase {
     }
 
     @Override
+    public void deleteRole(Long roleId, Long operatorId) {
+        useCase.deleteRole(roleId, operatorId);
+    }
+
+    @Override
     public List<Long> getParentIds(Long roleId) {
         return useCase.getRole(roleId).parentIds();
     }

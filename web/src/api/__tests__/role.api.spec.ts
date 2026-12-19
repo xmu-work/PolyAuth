@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { InternalAxiosRequestConfig } from 'axios'
 import request from '@/utils/request'
-import { listRoleAssignments, updateRole } from '@/api/role.api'
+import { deleteRole, listRoleAssignments, updateRole } from '@/api/role.api'
 
 const originalAdapter = request.defaults.adapter
 
@@ -95,5 +95,27 @@ describe('FR-13 角色修改', () => {
         parentId: 3,
       }),
     )
+  })
+})
+
+describe('角色删除', () => {
+  it('删除角色调用 DELETE /roles/{roleId}', async () => {
+    const requests: InternalAxiosRequestConfig[] = []
+    request.defaults.adapter = async (config) => {
+      requests.push(config)
+      return {
+        data: { code: 0, message: 'success', data: null, timestamp: '2026-11-22T20:00:00' },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      }
+    }
+
+    await deleteRole(12)
+
+    expect(requests).toHaveLength(1)
+    expect(requests[0]?.method).toBe('delete')
+    expect(requests[0]?.url).toBe('/roles/12')
   })
 })

@@ -2,7 +2,6 @@
 import SidebarMenu from './components/SidebarMenu.vue'
 import AppHeader from './components/AppHeader.vue'
 import AppTabs from './components/AppTabs.vue'
-import ContentBreadcrumb from './components/ContentBreadcrumb.vue'
 import { useAppStore } from '@/stores/app.store'
 import { usePermissionSync } from '@/composables/usePermissionSync'
 
@@ -27,7 +26,6 @@ usePermissionSync()
         <AppTabs />
       </div>
       <main id="main-content" class="app-layout__main">
-        <ContentBreadcrumb />
         <router-view v-slot="{ Component, route }">
           <transition name="page-fade" mode="out-in">
             <component :is="Component" :key="route.path" />

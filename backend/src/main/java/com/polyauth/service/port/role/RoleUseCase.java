@@ -24,6 +24,8 @@ public interface RoleUseCase {
     RoleData updateRole(Long roleId, String roleName, String description, String status,
                         List<Long> parentIds, Long operatorId);
 
+    void deleteRole(Long roleId, Long operatorId);
+
     List<Long> getParentIds(Long roleId);
 
     Map<Long, List<Long>> getParentIds(Collection<Long> roleIds);

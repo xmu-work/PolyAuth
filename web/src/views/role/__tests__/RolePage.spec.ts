@@ -16,6 +16,7 @@ vi.mock('@/api/role.api', () => ({
   listRoleExclusions: vi.fn(),
   createRole: vi.fn(),
   updateRole: vi.fn(),
+  deleteRole: vi.fn(),
   bindRoleExclusion: vi.fn(),
   unbindRoleExclusion: vi.fn(),
 }))
@@ -77,13 +78,14 @@ describe('FR-12 角色管理页面详情与标签页', () => {
     await flushPromises()
 
     expect(wrapper.find('.el-tabs').exists()).toBe(true)
+    expect(wrapper.text()).toContain('角色详情')
     expect(wrapper.text()).toContain('角色权限')
     expect(wrapper.text()).toContain('角色成员')
     expect(wrapper.text()).toContain('继承、启停与互斥')
     expect(wrapper.text()).not.toContain('选择要查看的功能')
   })
 
-  it('NFR-12 角色详情页可上下调整概览与配置区域并分别放大查看', async () => {
+  it('NFR-12 角色详情页合并为单一工作区并通过顶部标签切换', async () => {
     localStorage.clear()
     const wrapper = mount(RolePage, {
       global: {
@@ -99,10 +101,11 @@ describe('FR-12 角色管理页面详情与标签页', () => {
     await detailButton?.trigger('click')
     await flushPromises()
 
-    expect(wrapper.get('[aria-label="调整角色概览高度"]').attributes('role')).toBe('separator')
     expect(wrapper.find('[data-workspace-region="role-detail"]').exists()).toBe(true)
-    expect(wrapper.find('[data-workspace-region="role-config"]').exists()).toBe(true)
-    expect(wrapper.get('[aria-label="所选区域显示控制"]').text()).toContain('当前区域')
+    expect(wrapper.find('[data-workspace-region="role-config"]').exists()).toBe(false)
+    expect(wrapper.find('[aria-label="调整角色概览高度"]').exists()).toBe(false)
+    expect(wrapper.find('.el-tabs').exists()).toBe(true)
+    expect(wrapper.find('[aria-label="所选区域显示控制"]').exists()).toBe(false)
   })
 
   it('NFR-12 角色列表页可以放大和单独展开查看', async () => {
@@ -116,6 +119,6 @@ describe('FR-12 角色管理页面详情与标签页', () => {
     await flushPromises()
 
     expect(wrapper.find('[data-workspace-region="role-list"]').exists()).toBe(true)
-    expect(wrapper.get('[aria-label="所选区域显示控制"]').text()).toContain('角色列表')
+    expect(wrapper.find('[aria-label="所选区域显示控制"]').exists()).toBe(false)
   })
 })

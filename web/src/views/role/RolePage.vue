@@ -7,39 +7,28 @@ import RoleConstraintCard from './components/RoleConstraintCard.vue'
 import RoleGovernanceCard from './components/RoleGovernanceCard.vue'
 import RoleMembersCard from './components/RoleMembersCard.vue'
 import RolePermissionBindCard from './components/RolePermissionBindCard.vue'
-import ResizableSplit from '@/components/workspace/ResizableSplit.vue'
 import WorkspaceRegion from '@/components/workspace/WorkspaceRegion.vue'
-import WorkspaceToolbar from '@/components/workspace/WorkspaceToolbar.vue'
-import { useWorkspaceViewer } from '@/composables/useWorkspaceViewer'
 
-/** 角色管理：列表页 → 详情页；详情页直接以标签页展示角色权限、成员与治理配置。 */
-type RolePanel = 'permissions' | 'members' | 'governance' | 'constraints'
+/** 角色管理：列表页 → 详情页；详情页通过顶部标签栏切换角色详情、权限、成员与治理配置。 */
+type RolePanel = 'detail' | 'permissions' | 'members' | 'governance' | 'constraints'
 
 const mode = ref<'list' | 'detail'>('list')
 const selectedRoleId = ref<number | null>(null)
-const activePanel = ref<RolePanel>('permissions')
+const activePanel = ref<RolePanel>('detail')
 const listReloadSignal = ref(0)
 const detailReloadSignal = ref(0)
 const createDialogVisible = ref(false)
-const split = ref<{ resetSize: () => void } | null>(null)
-const listWorkspace = useWorkspaceViewer('role.list.view', [
-  { id: 'role-list', label: '角色列表' },
-])
-const workspace = useWorkspaceViewer('role.detail.view', [
-  { id: 'role-detail', label: '角色概览' },
-  { id: 'role-config', label: '角色配置' },
-])
 
 function handleDetail(roleId: number): void {
   selectedRoleId.value = roleId
-  activePanel.value = 'permissions'
+  activePanel.value = 'detail'
   mode.value = 'detail'
 }
 
 function handleBack(): void {
   mode.value = 'list'
   selectedRoleId.value = null
-  activePanel.value = 'permissions'
+  activePanel.value = 'detail'
   listReloadSignal.value += 1
 }
 
@@ -47,35 +36,13 @@ function handleRoleCreated(): void {
   listReloadSignal.value += 1
   detailReloadSignal.value += 1
 }
-
-function resetWorkspace(): void {
-  workspace.resetAll()
-  split.value?.resetSize()
-}
 </script>
 
 <template>
   <div class="role-page">
     <template v-if="mode === 'list'">
-      <WorkspaceToolbar
-        :selected-label="listWorkspace.selectedPanel.value.label"
-        :zoom="listWorkspace.selectedZoom.value"
-        :maximized="listWorkspace.isSelectedMaximized.value"
-        @zoom-in="listWorkspace.zoomIn"
-        @zoom-out="listWorkspace.zoomOut"
-        @reset-selected="listWorkspace.resetSelected"
-        @toggle-maximize="listWorkspace.toggleMaximize"
-        @reset-all="listWorkspace.resetAll"
-      />
       <div class="role-page__stage workspace-stage">
-        <WorkspaceRegion
-          panel-id="role-list"
-          label="角色列表"
-          :selected="listWorkspace.selectedPanelId.value === 'role-list'"
-          :maximized="listWorkspace.maximizedPanelId.value === 'role-list'"
-          :zoom="listWorkspace.zoomByPanel.value['role-list']"
-          @select="listWorkspace.selectPanel"
-        >
+        <WorkspaceRegion panel-id="role-list" label="角色列表">
           <RoleListCard
             :reload-signal="listReloadSignal"
             @detail="handleDetail"
@@ -92,81 +59,46 @@ function resetWorkspace(): void {
         </template>
       </el-page-header>
 
-      <WorkspaceToolbar
-        :selected-label="workspace.selectedPanel.value.label"
-        :zoom="workspace.selectedZoom.value"
-        :maximized="workspace.isSelectedMaximized.value"
-        @zoom-in="workspace.zoomIn"
-        @zoom-out="workspace.zoomOut"
-        @reset-selected="workspace.resetSelected"
-        @toggle-maximize="workspace.toggleMaximize"
-        @reset-all="resetWorkspace"
-      />
 
       <div class="role-page__stage workspace-stage">
-        <ResizableSplit
-          ref="split"
-          direction="vertical"
-          divider-label="调整角色概览高度"
-          :initial-size="210"
-          :min-size="150"
-          :min-other-size="260"
-          :stack-at="820"
-          storage-key="role.detail"
-        >
-          <template #first>
-            <WorkspaceRegion
-              panel-id="role-detail"
-              label="角色概览"
-              :selected="workspace.selectedPanelId.value === 'role-detail'"
-              :maximized="workspace.maximizedPanelId.value === 'role-detail'"
-              :zoom="workspace.zoomByPanel.value['role-detail']"
-              @select="workspace.selectPanel"
-            >
-              <RoleDetailCard :role-id="selectedRoleId" :reload-signal="detailReloadSignal" />
-            </WorkspaceRegion>
-          </template>
-          <template #second>
-            <WorkspaceRegion
-              panel-id="role-config"
-              label="角色配置"
-              :selected="workspace.selectedPanelId.value === 'role-config'"
-              :maximized="workspace.maximizedPanelId.value === 'role-config'"
-              :zoom="workspace.zoomByPanel.value['role-config']"
-              @select="workspace.selectPanel"
-            >
-              <el-tabs v-model="activePanel" class="role-page__tabs">
-                <el-tab-pane label="角色权限" name="permissions">
-                  <RolePermissionBindCard
-                    v-if="activePanel === 'permissions'"
-                    :role-id="selectedRoleId"
-                  />
-                </el-tab-pane>
-                <el-tab-pane label="角色成员" name="members">
-                  <RoleMembersCard
-                    v-if="activePanel === 'members'"
-                    :role-id="selectedRoleId"
-                    :reload-signal="listReloadSignal"
-                  />
-                </el-tab-pane>
-                <el-tab-pane label="继承、启停与互斥" name="governance">
-                  <RoleGovernanceCard
-                    v-if="activePanel === 'governance'"
-                    :role-id="selectedRoleId"
-                    @updated="handleRoleCreated"
-                  />
-                </el-tab-pane>
-                <el-tab-pane label="RBAC2 关系约束" name="constraints">
-                  <RoleConstraintCard
-                    v-if="activePanel === 'constraints'"
-                    :role-id="selectedRoleId"
-                    @updated="handleRoleCreated"
-                  />
-                </el-tab-pane>
-              </el-tabs>
-            </WorkspaceRegion>
-          </template>
-        </ResizableSplit>
+        <WorkspaceRegion panel-id="role-detail" label="角色详情">
+          <el-tabs v-model="activePanel" class="role-page__tabs">
+            <el-tab-pane label="角色详情" name="detail">
+              <RoleDetailCard
+                v-if="activePanel === 'detail'"
+                :role-id="selectedRoleId"
+                :reload-signal="detailReloadSignal"
+              />
+            </el-tab-pane>
+            <el-tab-pane label="角色权限" name="permissions">
+              <RolePermissionBindCard
+                v-if="activePanel === 'permissions'"
+                :role-id="selectedRoleId"
+              />
+            </el-tab-pane>
+            <el-tab-pane label="角色成员" name="members">
+              <RoleMembersCard
+                v-if="activePanel === 'members'"
+                :role-id="selectedRoleId"
+                :reload-signal="listReloadSignal"
+              />
+            </el-tab-pane>
+            <el-tab-pane label="继承、启停与互斥" name="governance">
+              <RoleGovernanceCard
+                v-if="activePanel === 'governance'"
+                :role-id="selectedRoleId"
+                @updated="handleRoleCreated"
+              />
+            </el-tab-pane>
+            <el-tab-pane label="RBAC2 关系约束" name="constraints">
+              <RoleConstraintCard
+                v-if="activePanel === 'constraints'"
+                :role-id="selectedRoleId"
+                @updated="handleRoleCreated"
+              />
+            </el-tab-pane>
+          </el-tabs>
+        </WorkspaceRegion>
       </div>
     </template>
 

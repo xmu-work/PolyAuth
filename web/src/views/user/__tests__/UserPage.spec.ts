@@ -22,6 +22,6 @@ describe('NFR-12 用户管理工作区', () => {
     expect(wrapper.get('[role="separator"]').attributes('aria-label')).toBe('调整组织筛选宽度')
     expect(wrapper.get('[data-workspace-region="user-org"]').text()).toContain('组织筛选')
     expect(wrapper.get('[data-workspace-region="user-table"]').text()).toContain('用户列表')
-    expect(wrapper.get('[aria-label="所选区域显示控制"]').text()).toContain('当前区域')
+    expect(wrapper.find('[aria-label="所选区域显示控制"]').exists()).toBe(false)
   })
 })

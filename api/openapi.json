@@ -2,7 +2,7 @@
   "openapi": "3.0.1",
   "info": {
     "title": "默认模块",
-    "description": "基于当前 PolyAuth 单后端模块的 shared api + structured/ddd 双实现同步。共 38 个路径、52 个接口操作；除登录外均需要访问令牌。接口路径相对于服务器地址 /api/v1，两套 Service 实现返回等价的状态码、业务码和响应语义。",
+    "description": "基于当前 PolyAuth 单后端模块的 shared api + structured/ddd 双实现同步。共 38 个路径、53 个接口操作；除登录外均需要访问令牌。接口路径相对于服务器地址 /api/v1，两套 Service 实现返回等价的状态码、业务码和响应语义。",
     "version": "1.0.0"
   },
   "tags": [
@@ -7036,6 +7036,194 @@
         "x-apifox-folder": "04 角色与授权",
         "x-apifox-status": "released",
         "x-run-in-apifox": "https://app.apifox.com/web/project/8971596/apis/api-528954927-run"
+      },
+      "delete": {
+        "summary": "删除角色",
+        "deprecated": false,
+        "description": "软删除角色并释放继承边、权限绑定与互斥关系；角色仍分配给用户或属于内置超级管理员时拒绝删除。",
+        "operationId": "role_delete",
+        "tags": [
+          "04 角色与授权"
+        ],
+        "parameters": [
+          {
+            "name": "roleId",
+            "in": "path",
+            "description": "角色主键",
+            "required": true,
+            "example": "",
+            "schema": {
+              "type": "integer",
+              "description": "角色主键",
+              "format": "int64",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-Request-Id",
+            "in": "header",
+            "description": "请求追踪 ID；缺省或格式非法时由服务端重新生成，并回写响应头。",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "string",
+              "description": "安全字符 [A-Za-z0-9._:-]，最长 128",
+              "maxLength": 128
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "写请求幂等键；相同调用与参数在 TTL 内重放首次成功响应。",
+            "required": false,
+            "example": "",
+            "schema": {
+              "type": "string",
+              "description": "安全字符 [A-Za-z0-9._:-]，最长 128",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除成功；data 字段省略",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultVoid"
+                }
+              }
+            },
+            "headers": {},
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          },
+          "400": {
+            "description": "参数缺失、类型转换、枚举非法或请求体解析失败（code=1001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "headers": {},
+            "x-apifox-name": "请求有误",
+            "x-apifox-ordering": 1
+          },
+          "401": {
+            "description": "未认证或令牌无效（code=2001~2004）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "headers": {},
+            "x-apifox-name": "没有权限",
+            "x-apifox-ordering": 2
+          },
+          "403": {
+            "description": "账号不可用或缺少已登记接口的功能权限（code=2005~2007）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "headers": {},
+            "x-apifox-name": "禁止访问",
+            "x-apifox-ordering": 3
+          },
+          "404": {
+            "description": "目标资源不存在（code=1005）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "headers": {},
+            "x-apifox-name": "记录不存在",
+            "x-apifox-ordering": 4
+          },
+          "409": {
+            "description": "唯一约束、业务规则或幂等冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "headers": {},
+            "x-apifox-ordering": 5
+          },
+          "500": {
+            "description": "服务器内部错误（code=5000）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "headers": {},
+            "x-apifox-name": "服务器错误",
+            "x-apifox-ordering": 6
+          },
+          "503": {
+            "description": "依赖服务不可用（code=5001）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "headers": {},
+            "x-apifox-name": "服务器故障",
+            "x-apifox-ordering": 7
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": [],
+            "x-apifox": {
+              "schemeGroups": [
+                {
+                  "id": "_XnRJdLfqFhjBN8Ejz0ta",
+                  "schemeIds": [
+                    "bearerAuth"
+                  ]
+                }
+              ],
+              "required": true,
+              "use": {
+                "id": "_XnRJdLfqFhjBN8Ejz0ta",
+                "configs": {
+                  "bearerAuth": {
+                    "authConfigs": {
+                      "x-apifox": {
+                        "token": "{{bearerToken}}"
+                      }
+                    }
+                  }
+                }
+              },
+              "scopes": {
+                "_XnRJdLfqFhjBN8Ejz0ta": {
+                  "bearerAuth": []
+                }
+              }
+            }
+          }
+        ],
+        "x-apifox-folder": "04 角色与授权",
+        "x-apifox-status": "released"
       }
     },
     "/roles/{roleId}/assignments": {

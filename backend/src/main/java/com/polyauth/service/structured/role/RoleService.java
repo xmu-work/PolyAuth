@@ -70,6 +70,10 @@ public class RoleService implements RoleUseCase {
     public static final String DATA_VIEW_PERMISSION_CODE = "DATA_VIEW";
 
     private static final int MAX_BATCH_PERMISSIONS = 200;
+    /** 内置超级管理员角色编码，禁止删除以避免管理后台失去入口。 */
+    private static final String SUPER_ADMIN_ROLE_CODE = "SUPER_ADMIN";
+    /** 角色编码列长度上限，删除时追加归档后缀需截断原编码。 */
+    private static final int ROLE_CODE_MAX_LENGTH = 64;
 
     private final IamRoleRepository roleRepository;
     private final IamUserRepository userRepository;
@@ -207,6 +211,64 @@ public class RoleService implements RoleUseCase {
         recordPermissionChange(operatorId, "UPDATE_ROLE", "role:" + roleId,
                 before, roleSnapshot(saved));
         return saved;
+    }
+
+    /**
+     * 删除角色（软删除）。
+     *
+     * <p>仍被有效授予给用户时拒绝删除；删除时释放继承边、清理权限绑定与互斥关系，
+     * 并将角色编码归档重命名以释放唯一键，便于后续重建同编码角色。
+     */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
+    public void deleteRole(Long roleId, Long operatorId) {
+        lockExecutor.execute("role:delete:" + roleId,
+                () -> transactionTemplate.execute(statusHolder -> {
+                    deleteRoleLocked(roleId, operatorId);
+                    return null;
+                }));
+    }
+
+    /**
+     * 在角色级锁内完成角色软删除与关联数据清理。
+     */
+    private void deleteRoleLocked(Long roleId, Long operatorId) {
+        IamRole role = getRole(roleId);
+        if (SUPER_ADMIN_ROLE_CODE.equals(role.getRoleCode())) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID, "内置超级管理员角色不能删除");
+        }
+        boolean hasActiveGrant = userRoleRepository.findByRoleId(roleId).stream()
+                .anyMatch(grant -> GRANT_ACTIVE.equals(grant.getStatus()));
+        if (hasActiveGrant) {
+            throw new BusinessException(ErrorCode.PARAM_INVALID,
+                    "角色仍分配给用户，请先回收全部授权后再删除");
+        }
+        Map<String, Object> before = roleSnapshot(role);
+        roleParentRepository.deleteByRoleId(roleId);
+        roleParentRepository.deleteByParentId(roleId);
+        rolePermissionRepository.deleteAll(rolePermissionRepository.findByRoleId(roleId));
+        roleExclusionRepository.deleteAll(
+                roleExclusionRepository.findByRoleIdOrExcludedRoleId(roleId, roleId));
+        LocalDateTime now = LocalDateTime.now();
+        role.setIsDeleted(1);
+        role.setStatus(IamRole.STATUS_DISABLED);
+        role.setRoleCode(archivedRoleCode(role.getRoleCode(), roleId));
+        role.setUpdatedAt(now);
+        role.setUpdatedBy(operatorId);
+        roleRepository.save(role);
+        recordPermissionChange(operatorId, "DELETE_ROLE", "role:" + roleId, before, null);
+    }
+
+    /**
+     * 生成删除后归档的角色编码，保留原始编码可读前缀并追加唯一后缀。
+     */
+    private String archivedRoleCode(String roleCode, Long roleId) {
+        String suffix = "__DEL_" + roleId;
+        String base = roleCode == null ? "" : roleCode;
+        int maxBaseLength = Math.max(0, ROLE_CODE_MAX_LENGTH - suffix.length());
+        if (base.length() > maxBaseLength) {
+            base = base.substring(0, maxBaseLength);
+        }
+        return base + suffix;
     }
 
     /**

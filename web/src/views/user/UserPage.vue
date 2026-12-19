@@ -11,8 +11,6 @@ import UserRoleGrantDialog from './components/UserRoleGrantDialog.vue'
 import UserTransferDialog from './components/UserTransferDialog.vue'
 import ResizableSplit from '@/components/workspace/ResizableSplit.vue'
 import WorkspaceRegion from '@/components/workspace/WorkspaceRegion.vue'
-import WorkspaceToolbar from '@/components/workspace/WorkspaceToolbar.vue'
-import { useWorkspaceViewer } from '@/composables/useWorkspaceViewer'
 import type { User } from '@/types/user.types'
 
 /** 左组织筛选树 + 右用户列表的主页（契约 8.4）：本组件只负责布局与子组件协同 */
@@ -20,12 +18,6 @@ const selectedOrgId = ref<number | null>(null)
 const treeReloadSignal = ref(0)
 const tableReloadSignal = ref(0)
 const detailReloadSignal = ref(0)
-const split = ref<{ resetSize: () => void } | null>(null)
-const workspace = useWorkspaceViewer('user.view', [
-  { id: 'user-org', label: '组织筛选' },
-  { id: 'user-table', label: '用户列表' },
-])
-
 const createDialogVisible = ref(false)
 
 const sealDialogVisible = ref(false)
@@ -93,29 +85,13 @@ function handleRolesChanged(): void {
   tableReloadSignal.value += 1
   detailReloadSignal.value += 1
 }
-
-function resetWorkspace(): void {
-  workspace.resetAll()
-  split.value?.resetSize()
-}
 </script>
 
 <template>
   <!-- 纯布局容器（契约 9.1-1）：只负责 grid 划分与间距 -->
   <div class="user-page">
-    <WorkspaceToolbar
-      :selected-label="workspace.selectedPanel.value.label"
-      :zoom="workspace.selectedZoom.value"
-      :maximized="workspace.isSelectedMaximized.value"
-      @zoom-in="workspace.zoomIn"
-      @zoom-out="workspace.zoomOut"
-      @reset-selected="workspace.resetSelected"
-      @toggle-maximize="workspace.toggleMaximize"
-      @reset-all="resetWorkspace"
-    />
     <div class="user-page__stage workspace-stage">
       <ResizableSplit
-        ref="split"
         direction="horizontal"
         divider-label="调整组织筛选宽度"
         :initial-size="340"
@@ -125,14 +101,7 @@ function resetWorkspace(): void {
         storage-key="user"
       >
         <template #first>
-          <WorkspaceRegion
-            panel-id="user-org"
-            label="组织筛选"
-            :selected="workspace.selectedPanelId.value === 'user-org'"
-            :maximized="workspace.maximizedPanelId.value === 'user-org'"
-            :zoom="workspace.zoomByPanel.value['user-org']"
-            @select="workspace.selectPanel"
-          >
+          <WorkspaceRegion panel-id="user-org" label="组织筛选">
             <OrgFilterTree
               :selected-org-id="selectedOrgId"
               :reload-signal="treeReloadSignal"
@@ -141,14 +110,7 @@ function resetWorkspace(): void {
           </WorkspaceRegion>
         </template>
         <template #second>
-          <WorkspaceRegion
-            panel-id="user-table"
-            label="用户列表"
-            :selected="workspace.selectedPanelId.value === 'user-table'"
-            :maximized="workspace.maximizedPanelId.value === 'user-table'"
-            :zoom="workspace.zoomByPanel.value['user-table']"
-            @select="workspace.selectPanel"
-          >
+          <WorkspaceRegion panel-id="user-table" label="用户列表">
             <UserTableCard
               :org-id="selectedOrgId"
               :reload-signal="tableReloadSignal"

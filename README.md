@@ -311,6 +311,7 @@ pnpm build
 | GET/POST | `/api/v1/roles` | 角色列表 / 新建功能或数据角色 |
 | GET | `/api/v1/roles/{roleId}` | 角色详情 |
 | PUT | `/api/v1/roles/{roleId}` | JSON 修改角色、状态和父角色 |
+| DELETE | `/api/v1/roles/{roleId}` | 软删除角色（仍分配给用户或内置超级管理员时拒绝） |
 | GET/POST | `/api/v1/roles/{roleId}/exclusions` | 查询 / 新建角色互斥 |
 | DELETE | `/api/v1/roles/{roleId}/exclusions/{excludedRoleId}` | 解除角色互斥 |
 | POST | `/api/v1/roles/{roleId}/assignments` | 将角色分配给用户 |

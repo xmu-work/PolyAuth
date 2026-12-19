@@ -155,6 +155,52 @@ class RoleManagementUseCaseTest {
                 .isEqualTo(ApplicationErrorCode.PARAM_INVALID);
     }
 
+    /**
+     * 验证删除角色会清理权限绑定与互斥关系并从仓储移除。
+     */
+    @Test
+    void deleteRoleSoftDeletesAndCleansRelations() {
+        Role role = roles.save(Role.create(
+                "TEMP_DEL", "待删角色", RoleType.FUNC, null, List.of(), 1L, now()));
+        rolePermissions.bind(role.id(), 10009L, OperationAction.VIEW, 1L);
+
+        useCase.deleteRole(role.id(), 1L);
+
+        assertThat(roles.findById(role.id())).isEmpty();
+        assertThat(rolePermissions.findByRoleId(role.id())).isEmpty();
+    }
+
+    /**
+     * 验证角色仍被授予有效用户时拒绝删除。
+     */
+    @Test
+    void deleteRoleRejectsActiveAssignment() {
+        Role role = roles.save(Role.create(
+                "TEMP_ASSIGNED", "已分配角色", RoleType.FUNC, null, List.of(), 1L, now()));
+        grants.save(RoleGrant.grant(5L, role.id(), CLOCK.instant(), null, 1L, null,
+                CLOCK.instant()));
+
+        assertThatThrownBy(() -> useCase.deleteRole(role.id(), 1L))
+                .isInstanceOf(UseCaseException.class)
+                .extracting(error -> ((UseCaseException) error).errorCode())
+                .isEqualTo(ApplicationErrorCode.PARAM_INVALID);
+        assertThat(roles.findById(role.id())).isPresent();
+    }
+
+    /**
+     * 验证内置超级管理员角色不可被删除。
+     */
+    @Test
+    void deleteRoleRejectsSuperAdmin() {
+        Role role = roles.save(Role.create(
+                "SUPER_ADMIN", "超级管理员", RoleType.FUNC, null, List.of(), 1L, now()));
+
+        assertThatThrownBy(() -> useCase.deleteRole(role.id(), 1L))
+                .isInstanceOf(UseCaseException.class)
+                .extracting(error -> ((UseCaseException) error).errorCode())
+                .isEqualTo(ApplicationErrorCode.PARAM_INVALID);
+    }
+
     private static LocalDateTime now() {
         return LocalDateTime.ofInstant(CLOCK.instant(), Clock.systemDefaultZone().getZone());
     }
@@ -189,6 +235,11 @@ class RoleManagementUseCaseTest {
                     role.updatedAt(), role.version(), role.createdBy(), role.updatedBy());
             data.put(id, restored);
             return restored;
+        }
+
+        @Override
+        public void delete(Long roleId, Long operatorId, LocalDateTime now) {
+            data.remove(roleId);
         }
     }
 

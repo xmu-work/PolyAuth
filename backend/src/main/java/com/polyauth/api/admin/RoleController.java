@@ -87,6 +87,20 @@ public class RoleController {
     }
 
     /**
+     * 删除角色（软删除）。
+     */
+    @DeleteMapping("/{roleId}")
+    public Result<Void> delete(
+            @PathVariable
+            @Positive
+            Long roleId,
+            @RequestAttribute(AuthInterceptor.ATTR_USER_ID)
+            Long operatorId) {
+        roleService.deleteRole(roleId, operatorId);
+        return Result.success();
+    }
+
+    /**
      * 查询父角色和子角色关系。
      */
     @GetMapping("/{roleId}/exclusions")

@@ -37,6 +37,11 @@ export function updateRole(roleId: number, payload: RoleUpdatePayload): Promise<
   })
 }
 
+/** 删除角色（软删除）。 */
+export function deleteRole(roleId: number): Promise<void> {
+  return deleteForm<void>(`/roles/${roleId}`)
+}
+
 /** 查询角色互斥关系中的对端角色 ID。 */
 export function listRoleExclusions(roleId: number): Promise<number[]> {
   return get<number[]>(`/roles/${roleId}/exclusions`)
