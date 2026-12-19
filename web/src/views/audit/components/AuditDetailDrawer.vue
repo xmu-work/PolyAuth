@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ResizableDrawer from '@/components/workspace/ResizableDrawer.vue'
 import type { LogEntry } from '@/types/log.types'
 import { formatDateTime } from '@/utils/time'
 
@@ -13,7 +14,14 @@ function dash(value: string | number | null | undefined): string {
 </script>
 
 <template>
-  <el-drawer v-model="visible" title="日志详情" size="520px">
+  <ResizableDrawer
+    v-model="visible"
+    title="日志详情"
+    storage-key="audit.detail"
+    :initial-size="520"
+    :min-size="360"
+    :max-size="960"
+  >
     <template v-if="log">
       <el-descriptions :column="1" border>
         <el-descriptions-item label="日志 ID">{{ log.logId }}</el-descriptions-item>
@@ -46,7 +54,7 @@ function dash(value: string | number | null | undefined): string {
       />
     </template>
     <el-empty v-else description="暂无数据" />
-  </el-drawer>
+  </ResizableDrawer>
 </template>
 
 <style scoped>

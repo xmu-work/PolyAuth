@@ -82,4 +82,40 @@ describe('FR-12 角色管理页面详情与标签页', () => {
     expect(wrapper.text()).toContain('继承、启停与互斥')
     expect(wrapper.text()).not.toContain('选择要查看的功能')
   })
+
+  it('NFR-12 角色详情页可上下调整概览与配置区域并分别放大查看', async () => {
+    localStorage.clear()
+    const wrapper = mount(RolePage, {
+      global: {
+        plugins: [ElementPlus],
+        directives: { perm: {} },
+      },
+    })
+    await flushPromises()
+
+    const detailButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('详情'))
+    await detailButton?.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[aria-label="调整角色概览高度"]').attributes('role')).toBe('separator')
+    expect(wrapper.find('[data-workspace-region="role-detail"]').exists()).toBe(true)
+    expect(wrapper.find('[data-workspace-region="role-config"]').exists()).toBe(true)
+    expect(wrapper.get('[aria-label="所选区域显示控制"]').text()).toContain('当前区域')
+  })
+
+  it('NFR-12 角色列表页可以放大和单独展开查看', async () => {
+    localStorage.clear()
+    const wrapper = mount(RolePage, {
+      global: {
+        plugins: [ElementPlus],
+        directives: { perm: {} },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.find('[data-workspace-region="role-list"]').exists()).toBe(true)
+    expect(wrapper.get('[aria-label="所选区域显示控制"]').text()).toContain('角色列表')
+  })
 })

@@ -9,6 +9,7 @@ import { usePermissionStore } from '@/stores/permission.store'
 import type { SensitiveUser, User } from '@/types/user.types'
 import { formatDateTime } from '@/utils/time'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
+import ResizableDrawer from '@/components/workspace/ResizableDrawer.vue'
 
 /**
  * 用户详情抽屉（契约 8.4 / 10.3）：只渲染安全视图字段（realName/phoneMasked）。
@@ -133,7 +134,14 @@ function grantPeriod(role: EffectiveRole): string {
 </script>
 
 <template>
-  <el-drawer v-model="visible" title="用户详情" size="680px">
+  <ResizableDrawer
+    v-model="visible"
+    title="用户详情"
+    storage-key="user.detail"
+    :initial-size="680"
+    :min-size="480"
+    :max-size="1040"
+  >
     <el-skeleton v-if="loading" :rows="6" animated />
     <el-result v-else-if="error" icon="error" title="用户详情加载失败" :sub-title="error">
       <template #extra>
@@ -296,7 +304,7 @@ function grantPeriod(role: EffectiveRole): string {
       </section>
     </template>
     <el-empty v-else description="暂无数据" />
-  </el-drawer>
+  </ResizableDrawer>
 </template>
 
 <style scoped>

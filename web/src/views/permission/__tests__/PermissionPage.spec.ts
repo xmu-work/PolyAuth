@@ -126,4 +126,23 @@ describe('FR-17 功能权限页面', () => {
     expect(wrapper.text()).toContain('管理后台')
     expect(wrapper.text()).toContain('用户管理')
   })
+
+  it('NFR-12 功能权限页的三块复杂区域可以分别调整和单独查看', async () => {
+    localStorage.clear()
+    const wrapper = mount(PermissionPage, {
+      global: {
+        plugins: [createPinia(), ElementPlus],
+        directives: { perm: {} },
+      },
+    })
+    await flushPromises()
+
+    expect(wrapper.get('[aria-label="调整系统列表宽度"]').attributes('role')).toBe('separator')
+    expect(wrapper.get('[aria-label="调整权限树与接口映射宽度"]').attributes('role')).toBe(
+      'separator',
+    )
+    expect(wrapper.find('[data-workspace-region="permission-systems"]').exists()).toBe(true)
+    expect(wrapper.find('[data-workspace-region="permission-tree"]').exists()).toBe(true)
+    expect(wrapper.find('[data-workspace-region="permission-mapping"]').exists()).toBe(true)
+  })
 })

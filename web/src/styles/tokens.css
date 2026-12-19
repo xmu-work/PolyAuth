@@ -80,6 +80,18 @@
   --layout-content-min-height: 520px;
   --layout-login-card-width: 420px;
   --layout-result-card-width: 560px;
+  --layout-workspace-toolbar-height: 44px;
+  --layout-workspace-splitter-size: 12px;
+  --layout-workspace-splitter-line: 3px;
+  --layout-workspace-splitter-handle: 42px;
+  --layout-workspace-region-min-height: 120px;
+
+  /* ---- 层级与焦点 ---- */
+  --z-workspace-splitter: 6;
+  --z-workspace-region: 10;
+  --z-workspace-maximized: 20;
+  --z-workspace-drawer-resizer: 2001;
+  --focus-ring-width: 3px;
 
   /* ---- 通用尺寸 ---- */
   --border-width-base: 1px;

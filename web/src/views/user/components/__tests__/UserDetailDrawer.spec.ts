@@ -117,6 +117,9 @@ describe('FR-06 用户详情抽屉去操作码与管理角色快捷入口', () =
 
     expect(wrapper.text()).toContain('用户管理')
     expect(wrapper.text()).not.toContain('授权动作')
+    expect(wrapper.get('[aria-label="调整用户详情抽屉宽度"]').attributes('aria-valuenow')).toBe(
+      '680',
+    )
 
     await wrapper.get('[data-testid="drawer-manage-roles"]').trigger('click')
     expect(wrapper.emitted('manageRoles')?.[0]?.[0]).toMatchObject({ id: 4, userNo: '004' })

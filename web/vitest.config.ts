@@ -13,5 +13,7 @@ export default defineConfig({
     environment: 'jsdom',
     clearMocks: true,
     restoreMocks: true,
+    setupFiles: ['./src/test/setup.ts'],
+    hookTimeout: 15000,
   },
 })

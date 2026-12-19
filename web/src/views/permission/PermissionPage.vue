@@ -7,7 +7,11 @@ import PermissionTreeCard from './components/PermissionTreeCard.vue'
 import PermissionRegisterCard from './components/PermissionRegisterCard.vue'
 import ApiRegisterCard from './components/ApiRegisterCard.vue'
 import ApiMappingCard from './components/ApiMappingCard.vue'
+import ResizableSplit from '@/components/workspace/ResizableSplit.vue'
+import WorkspaceRegion from '@/components/workspace/WorkspaceRegion.vue'
+import WorkspaceToolbar from '@/components/workspace/WorkspaceToolbar.vue'
 import { usePermissionCatalog } from '@/composables/usePermissionCatalog'
+import { useWorkspaceViewer } from '@/composables/useWorkspaceViewer'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
 import type { System } from '@/types/system.types'
 
@@ -19,6 +23,13 @@ const selectedPermissionId = ref<number | null>(null)
 const createDialogVisible = ref(false)
 const permissionDialogVisible = ref(false)
 const apiDialogVisible = ref(false)
+const primarySplit = ref<{ resetSize: () => void } | null>(null)
+const secondarySplit = ref<{ resetSize: () => void } | null>(null)
+const workspace = useWorkspaceViewer('permission.view', [
+  { id: 'permission-systems', label: '接入系统' },
+  { id: 'permission-tree', label: '权限树' },
+  { id: 'permission-mapping', label: 'API 映射' },
+])
 const {
   selectedSystemId,
   permissions,
@@ -76,6 +87,12 @@ function refreshAll(): void {
   apiReloadSignal.value += 1
   reloadPermissions()
 }
+
+function resetWorkspace(): void {
+  workspace.resetAll()
+  primarySplit.value?.resetSize()
+  secondarySplit.value?.resetSize()
+}
 </script>
 
 <template>
@@ -110,36 +127,96 @@ function refreshAll(): void {
       </div>
     </header>
 
-    <div class="permission-page__grid">
-      <aside class="permission-page__sidebar">
-        <SystemListCard
-          :reload-signal="listReloadSignal"
-          :selected-system-id="selectedSystemId"
-          @create="createDialogVisible = true"
-          @loaded="handleSystemsLoaded"
-          @select="handleSystemSelect"
-        />
-      </aside>
+    <WorkspaceToolbar
+      :selected-label="workspace.selectedPanel.value.label"
+      :zoom="workspace.selectedZoom.value"
+      :maximized="workspace.isSelectedMaximized.value"
+      @zoom-in="workspace.zoomIn"
+      @zoom-out="workspace.zoomOut"
+      @reset-selected="workspace.resetSelected"
+      @toggle-maximize="workspace.toggleMaximize"
+      @reset-all="resetWorkspace"
+    />
 
-      <section class="permission-page__tree">
-        <PermissionTreeCard
-          :system-id="selectedSystemId"
-          :permissions="permissions"
-          :selected-permission-id="selectedPermissionId"
-          :loading="permissionsLoading"
-          :error="permissionsError"
-          @select="selectedPermissionId = $event"
-        />
-      </section>
-
-      <section class="permission-page__mapping">
-        <ApiMappingCard
-          :system-id="selectedSystemId"
-          :permission="selectedPermission"
-          :reload-signal="apiReloadSignal"
-          @changed="handleApiCreated"
-        />
-      </section>
+    <div class="permission-page__stage workspace-stage">
+      <ResizableSplit
+        ref="primarySplit"
+        direction="horizontal"
+        divider-label="调整系统列表宽度"
+        :initial-size="280"
+        :min-size="220"
+        :min-other-size="560"
+        :stack-at="1180"
+        storage-key="permission.systems"
+      >
+        <template #first>
+          <WorkspaceRegion
+            panel-id="permission-systems"
+            label="接入系统"
+            :selected="workspace.selectedPanelId.value === 'permission-systems'"
+            :maximized="workspace.maximizedPanelId.value === 'permission-systems'"
+            :zoom="workspace.zoomByPanel.value['permission-systems']"
+            @select="workspace.selectPanel"
+          >
+            <SystemListCard
+              :reload-signal="listReloadSignal"
+              :selected-system-id="selectedSystemId"
+              @create="createDialogVisible = true"
+              @loaded="handleSystemsLoaded"
+              @select="handleSystemSelect"
+            />
+          </WorkspaceRegion>
+        </template>
+        <template #second>
+          <ResizableSplit
+            ref="secondarySplit"
+            direction="horizontal"
+            divider-label="调整权限树与接口映射宽度"
+            :initial-size="420"
+            :min-size="300"
+            :min-other-size="320"
+            :stack-at="1080"
+            storage-key="permission.catalog"
+          >
+            <template #first>
+              <WorkspaceRegion
+                panel-id="permission-tree"
+                label="权限树"
+                :selected="workspace.selectedPanelId.value === 'permission-tree'"
+                :maximized="workspace.maximizedPanelId.value === 'permission-tree'"
+                :zoom="workspace.zoomByPanel.value['permission-tree']"
+                @select="workspace.selectPanel"
+              >
+                <PermissionTreeCard
+                  :system-id="selectedSystemId"
+                  :permissions="permissions"
+                  :selected-permission-id="selectedPermissionId"
+                  :loading="permissionsLoading"
+                  :error="permissionsError"
+                  @select="selectedPermissionId = $event"
+                />
+              </WorkspaceRegion>
+            </template>
+            <template #second>
+              <WorkspaceRegion
+                panel-id="permission-mapping"
+                label="API 映射"
+                :selected="workspace.selectedPanelId.value === 'permission-mapping'"
+                :maximized="workspace.maximizedPanelId.value === 'permission-mapping'"
+                :zoom="workspace.zoomByPanel.value['permission-mapping']"
+                @select="workspace.selectPanel"
+              >
+                <ApiMappingCard
+                  :system-id="selectedSystemId"
+                  :permission="selectedPermission"
+                  :reload-signal="apiReloadSignal"
+                  @changed="handleApiCreated"
+                />
+              </WorkspaceRegion>
+            </template>
+          </ResizableSplit>
+        </template>
+      </ResizableSplit>
     </div>
 
     <SystemCreateDialog v-model="createDialogVisible" @success="handleSystemCreated" />
@@ -228,57 +305,12 @@ function refreshAll(): void {
   gap: var(--space-2);
 }
 
-.permission-page__grid {
-  display: grid;
+.permission-page__stage {
+  position: relative;
   flex: 1;
-  grid-template-columns:
-    minmax(230px, 0.68fr)
-    minmax(420px, 1.28fr)
-    minmax(360px, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  gap: var(--space-4);
-  min-height: 0;
-  align-items: stretch;
-  overflow: hidden;
-}
-
-.permission-page__sidebar,
-.permission-page__tree,
-.permission-page__mapping {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-}
-
-.permission-page__sidebar > *,
-.permission-page__tree > *,
-.permission-page__mapping > * {
-  flex: 1;
-  min-height: 0;
-}
-
-@media (width <= 1400px) {
-  .permission-page__grid {
-    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr);
-    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .permission-page__mapping {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (width <= 1080px) {
-  .permission-page__grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-  }
-
-  .permission-page__mapping {
-    grid-column: auto;
-  }
 }
 
 @media (width <= 720px) {
