@@ -15,6 +15,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.polyauth.service.structured.decision.DecisionService;
+import com.polyauth.service.port.log.LogStore;
 import com.polyauth.service.common.enums.AccountStatus;
 import com.polyauth.service.common.enums.ErrorCode;
 import com.polyauth.service.common.exception.BusinessException;
@@ -26,15 +27,11 @@ import com.polyauth.infrastructure.persistence.structured.entity.IamSystem;
 import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
 import com.polyauth.infrastructure.persistence.structured.entity.IamApi;
 import com.polyauth.infrastructure.persistence.structured.repository.IamApiRepository;
-import com.polyauth.infrastructure.persistence.structured.repository.IamLogRepository;
 import com.polyauth.infrastructure.persistence.structured.repository.IamPermissionRepository;
 import com.polyauth.infrastructure.persistence.structured.repository.IamOrgRepository;
 import com.polyauth.infrastructure.persistence.structured.repository.IamSystemRepository;
 import com.polyauth.infrastructure.persistence.structured.repository.IamUserRepository;
-import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,7 +73,7 @@ public class IdentityService implements IdentityUseCase {
     private final IamPermissionRepository permissionRepository;
     private final DecisionService decisionService;
     private final CryptoComponent cryptoComponent;
-    private final IamLogRepository logRepository;
+    private final LogStore logStore;
     private final ObjectMapper objectMapper;
 
     /**
@@ -231,9 +228,8 @@ public class IdentityService implements IdentityUseCase {
         String normalizedActor = normalizeKeyword(actor);
         String normalizedTarget = normalizeKeyword(target);
 
-        List<IamLog> candidates = logRepository.findAll(
-                buildExternalAuditSpecification(system.getSystemCode(), actorId, fromTime, toTime),
-                Sort.by(Sort.Direction.DESC, "operateTime", "logId"));
+        List<IamLog> candidates = logStore.findExternalAudits(
+                system.getSystemCode(), EXT_AUDIT_DECISION_ID, actorId, fromTime, toTime);
         Map<Long, ResolvedAuditActor> actorCache = new HashMap<>();
         List<IdentityAuditLogData> matched = new ArrayList<>();
         for (IamLog entry : candidates) {
@@ -267,7 +263,7 @@ public class IdentityService implements IdentityUseCase {
         String normalizedObjectId = requireNonBlank(objectId, "审计对象标识不能为空");
         String normalizedTarget = requireNonBlank(target, "审计对象摘要不能为空");
 
-        Optional<IamLog> existing = logRepository.findFirstBySystemCodeAndDecisionIdAndRequestId(
+        Optional<IamLog> existing = logStore.findBySystemAndDecisionAndRequestId(
                 system.getSystemCode(), EXT_AUDIT_DECISION_ID, normalizedRequestId);
         Map<Long, ResolvedAuditActor> actorCache = new HashMap<>();
         if (existing.isPresent()) {
@@ -296,7 +292,7 @@ public class IdentityService implements IdentityUseCase {
         entry.setAfterSnapshot(toJsonOrNull(after));
         entry.setDecisionId(EXT_AUDIT_DECISION_ID);
         entry.setRequestId(normalizedRequestId);
-        IamLog saved = logRepository.save(entry);
+        IamLog saved = logStore.saveExternalAudit(entry);
         return toAuditLogData(saved,
                 resolveAuditActor(saved.getUserId(), saved.getUsername(), actorCache).actor());
     }
@@ -322,25 +318,6 @@ public class IdentityService implements IdentityUseCase {
                 .distinct()
                 .sorted()
                 .toList();
-    }
-
-    private Specification<IamLog> buildExternalAuditSpecification(
-            String systemCode, Long actorId, LocalDateTime from, LocalDateTime to) {
-        return (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            predicates.add(cb.equal(root.get("systemCode"), systemCode));
-            predicates.add(cb.equal(root.get("decisionId"), EXT_AUDIT_DECISION_ID));
-            if (actorId != null) {
-                predicates.add(cb.equal(root.get("userId"), actorId));
-            }
-            if (from != null) {
-                predicates.add(cb.greaterThanOrEqualTo(root.get("operateTime"), from));
-            }
-            if (to != null) {
-                predicates.add(cb.lessThanOrEqualTo(root.get("operateTime"), to));
-            }
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
     }
 
     private ResolvedAuditActor resolveAuditActor(

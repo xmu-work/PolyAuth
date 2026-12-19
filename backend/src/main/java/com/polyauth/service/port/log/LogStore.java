@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 审计日志存储端口。
@@ -55,4 +56,23 @@ public interface LogStore {
      * 查询某个用户的历史日志。
      */
     Page<IamLog> getUserHistory(Long userId, Pageable pageable);
+
+    /**
+     * 按系统、决策标记与请求幂等键查询外部统一身份审计日志。
+     */
+    Optional<IamLog> findBySystemAndDecisionAndRequestId(String systemCode,
+                                                         String decisionId,
+                                                         String requestId);
+
+    /**
+     * 追加写入外部统一身份审计日志并返回带主键的记录。
+     */
+    IamLog saveExternalAudit(IamLog entry);
+
+    /**
+     * 按系统、决策标记、操作人与时间范围查询外部统一身份审计日志（按时间倒序）。
+     */
+    List<IamLog> findExternalAudits(String systemCode, String decisionId,
+                                    Long actorId, LocalDateTime fromTime,
+                                    LocalDateTime toTime);
 }

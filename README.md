@@ -23,10 +23,10 @@ PolyAuth 是面向多业务系统的统一身份与功能权限平台，集中�
 
 | 类别 | 技术 |
 | --- | --- |
-| 后端 | Java 17、Spring Boot 3.4.5、Maven 单模块 |
-| 持久层 | Spring Data JPA、MySQL 8.0 |
-| 缓存与幂等 | Redis、Spring Data Redis |
-| 安全 | JWT、PBKDF2、AES-256-GCM、HMAC-SHA256 |
+| 后端 | Java 17、Spring Boot 3.4.5、Spring MVC、WebFlux（满血模型高频只读 API）、Spring Security、Maven 单模块 |
+| 持久层 | Spring Data JPA + MySQL 8.0、Spring Data MongoDB（审计日志）、Spring Data R2DBC（满血模型高频查询） |
+| 缓存与幂等 | Redis、Spring Data Redis、Spring Cache（生产 `CACHE_TYPE=redis`，本地可回落 `simple`） |
+| 安全 | JWT、BCrypt（Spring Security Crypto，兼容历史 PBKDF2 并在登录成功后升级）、AES-256-GCM、HMAC-SHA256 |
 | 数据源 | Druid |
 | 校验与工具 | Spring Validation、Lombok |
 | 对象映射 | CloneFactory 编译期注解处理器 |
@@ -51,6 +51,8 @@ PolyAuth 是面向多业务系统的统一身份与功能权限平台，集中�
 - 组织机构树、详情、子节点、新建、修改、停用和节点移动。
 - 功能角色、岗位型数据角色创建、详情和列表。
 - 角色父子继承、循环继承校验、角色互斥配置与授予时冲突校验。
+- RBAC2 关系约束：基数、互斥、共现（支持用户-角色与角色-权限两个关系域）；规则通过 `ConstraintRule` 扩展点开闭扩展。
+- 角色软删除：释放继承边、权限绑定与互斥关系，归档角色编码；仍分配给有效用户或内置 `SUPER_ADMIN` 时拒绝删除。
 - 员工调岗，更新组织与岗位并保留授权供人工复核。
 - 角色继承链在权限判定时生效。
 - 角色生命周期、用户角色分配和角色权限分配统一由 `RoleService` 承载。
@@ -167,6 +169,8 @@ mysql -u root -p iam_platform < backend/src/main/resources/db/seed.sql
 
 已有数据库请执行
 `backend/src/main/resources/db/role_grant_revoked_at_upgrade.sql`，为用户角色授权表补齐撤销时间字段。
+已部署 RBAC0/RBAC1 数据库升级时执行 `backend/src/main/resources/db/rbac2_constraints_upgrade.sql` 登记关系约束表、权限与 API；
+已有数据库启用角色删除时执行 `backend/src/main/resources/db/role_delete_upgrade.sql` 登记 `DELETE /roles/{roleId}` API。
 
 角色多继承需要新表 `iam_role_parent`：已有数据库请执行
 `backend/src/main/resources/db/multi_role_inheritance_upgrade.sql`，该脚本会把旧的
@@ -202,6 +206,8 @@ xlsx 数据源与导入脚本，详见 [scripts/import-municipal/README.md](scri
 | `DB_SSL` | MySQL SSL 开关，默认 `false` |
 | `REDIS_HOST` / `REDIS_PORT` | Redis 地址与端口 |
 | `REDIS_PASSWORD` | Redis 密码 |
+| `CACHE_TYPE` | Spring Cache 实现：生产设 `redis`，本地无 Redis 可设 `simple` |
+| `LOG_STORE` | 审计日志存储：`mongodb`（默认/生产）或 `jpa`（本地无 MongoDB 回退） |
 | `JWT_SECRET` | JWT 密钥 |
 | `AES_KEY` | 敏感字段加密密钥 |
 | `HMAC_KEY` | 检索哈希与签名密钥 |
@@ -314,6 +320,8 @@ pnpm build
 | DELETE | `/api/v1/roles/{roleId}` | 软删除角色（仍分配给用户或内置超级管理员时拒绝） |
 | GET/POST | `/api/v1/roles/{roleId}/exclusions` | 查询 / 新建角色互斥 |
 | DELETE | `/api/v1/roles/{roleId}/exclusions/{excludedRoleId}` | 解除角色互斥 |
+| GET/POST | `/api/v1/constraints` | 查询 / 新建 RBAC2 关系约束（基数、互斥、共现） |
+| DELETE | `/api/v1/constraints/{constraintId}` | 删除关系约束 |
 | POST | `/api/v1/roles/{roleId}/assignments` | 将角色分配给用户 |
 | DELETE | `/api/v1/roles/{roleId}/assignments/{userId}` | 撤销用户角色 |
 | GET | `/api/v1/roles/{roleId}/assignments` | 查询角色下的用户分配 |
@@ -332,11 +340,11 @@ pnpm build
 
 ## 验证状态
 
-合并后的 `backend` 模块共 205 项测试，其中 19 个黑盒契约场景在未指定 `contract.baseUrl` 时跳过，其余覆盖结构化 Service、DDD 用例与领域模型、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过；`StructuredApiSmokeTest` 额外覆盖结构化策略从真实 HTTP 到 Controller、Service、JPA 与 H2 的全链路。
+合并后的 `backend` 模块共 243 项测试（其中 19 个黑盒契约场景在未指定 `contract.baseUrl` 时跳过，执行 224 项且全部通过），覆盖结构化 Service、DDD 用例与领域模型、RBAC2 约束引擎与双后端约束校验（等价类/边界值）、BCrypt/AES/HMAC、MongoDB 日志适配、WebFlux 高频接口、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过；`StructuredApiSmokeTest` 额外覆盖结构化策略从真实 HTTP 到 Controller、Service、JPA 与 H2 的全链路。
 
 GitHub Actions（`.github/workflows/ci.yml`）在每次推送与 PR 时运行后端测试、前端测试/类型检查/构建，并使用真实 MySQL 8.4 与 Redis 依次启动 `structured`、`ddd` 两种策略执行 19 个共享黑盒契约场景。
 
-前端 41 项 Vitest 测试通过，`pnpm typecheck`、`pnpm build` 和 `pnpm lint` 均通过。
+前端 79 项 Vitest 测试通过，`pnpm typecheck`、`pnpm build` 和 `pnpm lint` 均通过。
 
 `backend/src/test/java/com/polyauth/contract` 共 19 个共享黑盒场景；未指定 `contract.baseUrl` 时会明确跳过，不伪造通过。要确认两种策略等价，必须分别以 `structured` 与 `ddd` 启动后端并执行契约脚本。
 

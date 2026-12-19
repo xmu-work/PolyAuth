@@ -21,7 +21,7 @@ E-R 图只保留以下六个业务实体：
 . 用户
 . 分层组织部门
 
-审计日志和权限变更日志统一为技术支撑表 `iam_log`，不属于本次 RBAC 核心实体模型，因此不在图中出现。令牌和角色互斥同样不进入核心 E-R。`iam_user_role` 与 `iam_role_permission` 是表达多对多联系的关系表，不单独画成实体。
+审计日志、权限变更日志与外部统一身份审计统一写入技术支撑表/集合 `iam_log`（生产默认 MongoDB），不属于本次 RBAC 核心实体模型，因此不在图中出现。令牌 `iam_token`、角色静态互斥 `iam_role_exclusion` 与 RBAC2 关系约束 `iam_relation_constraint`/`iam_relation_constraint_item` 同样作为支撑表不进入核心 E-R。`iam_user_role` 与 `iam_role_permission` 是表达多对多联系的关系表，不单独画成实体。
 
 == 2. 六个实体
 

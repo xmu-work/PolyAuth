@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS iam_org (
 CREATE TABLE IF NOT EXISTS iam_user (
     id             BIGINT       NOT NULL AUTO_INCREMENT,
     user_no        VARCHAR(32)  NOT NULL COMMENT '账号（登录名）',
-    password_hash  VARCHAR(128) NOT NULL COMMENT '密码 PBKDF2 哈希（盐:哈希）',
+    password_hash  VARCHAR(128) NOT NULL COMMENT '密码 BCrypt 哈希（兼容历史 PBKDF2 登录时升级）',
     name_enc       VARCHAR(512) NOT NULL COMMENT '姓名密文',
     name_hash      VARCHAR(64)  NULL     COMMENT '姓名哈希（检索用）',
     phone_enc      VARCHAR(512) NULL     COMMENT '手机号密文',

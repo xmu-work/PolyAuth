@@ -21,7 +21,7 @@ import com.polyauth.infrastructure.persistence.structured.entity.IamPermission;
 import com.polyauth.infrastructure.persistence.structured.entity.IamSystem;
 import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
 import com.polyauth.infrastructure.persistence.structured.repository.IamApiRepository;
-import com.polyauth.infrastructure.persistence.structured.repository.IamLogRepository;
+import com.polyauth.service.port.log.LogStore;
 import com.polyauth.infrastructure.persistence.structured.repository.IamOrgRepository;
 import com.polyauth.infrastructure.persistence.structured.repository.IamPermissionRepository;
 import com.polyauth.infrastructure.persistence.structured.repository.IamSystemRepository;
@@ -33,8 +33,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -67,7 +65,7 @@ class IdentityServiceTest {
     @Mock
     private DecisionService decisionService;
     @Mock
-    private IamLogRepository logRepository;
+    private LogStore logStore;
 
     private final CryptoComponent crypto = TestFixtures.crypto();
     private final ObjectMapper objectMapper = new ObjectMapper();
@@ -78,7 +76,7 @@ class IdentityServiceTest {
     void setUp() {
         identityService = new IdentityService(userRepository, orgRepository, apiRepository,
                 systemRepository, permissionRepository, decisionService, crypto,
-                logRepository, objectMapper);
+                logStore, objectMapper);
         system = new IamSystem();
         system.setId(10L);
         system.setSystemCode("course-project-management");
@@ -178,10 +176,10 @@ class IdentityServiceTest {
                 .thenReturn(Optional.of(system));
         when(decisionService.getUserRoleCodes(7L)).thenReturn(Set.of("student"));
         String longTarget = "班级-" + "长摘要".repeat(120);
-        when(logRepository.findFirstBySystemCodeAndDecisionIdAndRequestId(
+        when(logStore.findBySystemAndDecisionAndRequestId(
                 "course-project-management", "EXT_AUDIT", "req-uuid-1"))
                 .thenReturn(Optional.empty());
-        when(logRepository.save(any(IamLog.class))).thenAnswer(invocation -> {
+        when(logStore.saveExternalAudit(any(IamLog.class))).thenAnswer(invocation -> {
             IamLog entity = invocation.getArgument(0);
             entity.setLogId(101L);
             return entity;
@@ -200,7 +198,7 @@ class IdentityServiceTest {
                 "127.0.0.1");
 
         ArgumentCaptor<IamLog> captor = ArgumentCaptor.forClass(IamLog.class);
-        verify(logRepository).save(captor.capture());
+        verify(logStore).saveExternalAudit(captor.capture());
         IamLog savedEntity = captor.getValue();
         assertThat(savedEntity.getLogType()).isEqualTo("ACTION");
         assertThat(savedEntity.getDecisionId()).isEqualTo("EXT_AUDIT");
@@ -216,7 +214,7 @@ class IdentityServiceTest {
         assertThat(created.after()).isEmpty();
         assertThat(created.actor().roles()).containsExactly("student");
 
-        when(logRepository.findFirstBySystemCodeAndDecisionIdAndRequestId(
+        when(logStore.findBySystemAndDecisionAndRequestId(
                 "course-project-management", "EXT_AUDIT", "req-uuid-1"))
                 .thenReturn(Optional.of(savedEntity));
         IdentityAuditLogData replayed = identityService.writeAuditLog(
@@ -232,7 +230,7 @@ class IdentityServiceTest {
                 "127.0.0.1");
 
         assertThat(replayed.id()).isEqualTo(101L);
-        verify(logRepository).save(any(IamLog.class));
+        verify(logStore).saveExternalAudit(any(IamLog.class));
     }
 
     @Test
@@ -280,7 +278,8 @@ class IdentityServiceTest {
         nonMatch.setDecisionId("EXT_AUDIT");
         nonMatch.setTarget("里程碑一");
 
-        when(logRepository.findAll(any(Specification.class), any(Sort.class)))
+        when(logStore.findExternalAudits(
+                "course-project-management", "EXT_AUDIT", null, null, null))
                 .thenReturn(List.of(match, nonMatch));
 
         IdentityPageSlice<IdentityAuditLogData> page = identityService.pageAuditLogs(
@@ -317,7 +316,7 @@ class IdentityServiceTest {
                 .extracting(exception -> ((BusinessException) exception).getCode())
                 .isEqualTo(ErrorCode.NO_FUNCTION_PERM.getCode());
 
-        verify(logRepository, never()).findAll(any(Specification.class), any(Sort.class));
+        verify(logStore, never()).findExternalAudits(any(), any(), any(), any(), any());
 
         IamPermission av = new IamPermission();
         av.setId(500L);

@@ -181,12 +181,28 @@ query/form 参数绑定 DTO。前端统一封装为 `postForm`、`putForm`、`de
 | GET | `/roles` | 查询全部未删除角色 |
 | GET | `/roles/{roleId}` | 角色详情 |
 | PUT | `/roles/{roleId}` | JSON 更新名称、描述、状态、父角色 |
+| DELETE | `/roles/{roleId}` | 软删除角色；存在有效用户授权或内置 `SUPER_ADMIN` 时拒绝 |
 | GET | `/roles/{roleId}/exclusions` | 查询互斥角色 ID |
 | POST | `/roles/{roleId}/exclusions` | 新建互斥；参数 `excludedRoleId` |
 | DELETE | `/roles/{roleId}/exclusions/{excludedRoleId}` | 删除互斥 |
 
 角色继承通过 `parentId` 表示。创建或修改导致自引用或继承成环时返回
-`409/3002 ROLE_INHERIT_CYCLE`。
+`409/3002 ROLE_INHERIT_CYCLE`。角色删除为软删除：状态置为 `DISABLED`、
+`is_deleted=1`、原角色编码归档重命名（释放唯一键），并释放继承边、权限绑定与互斥关系；
+仍被有效授予给用户或属于内置 `SUPER_ADMIN` 时返回 `409/1001`。
+
+### 5.3.1 RBAC2 关系约束
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/constraints` | 查询关系约束（可按 `scope=USER_ROLE/ROLE_PERMISSION` 过滤） |
+| POST | `/constraints` | 新建约束；JSON 字段见下 |
+| DELETE | `/constraints/{constraintId}` | 删除关系约束 |
+
+POST JSON：`constraintType`（`CARDINALITY`/`MUTEX`/`COEXISTENCE`）、
+`relationScope`（`USER_ROLE`/`ROLE_PERMISSION`）、`subjectId?`、`itemIds?`、
+`minCount?`、`maxCount?`、`description?`。基数约束至少设置 `minCount` 或 `maxCount`；
+互斥与共现至少两个不重复成员；违规返回 `409/3012`。
 
 ### 5.4 用户角色分配
 

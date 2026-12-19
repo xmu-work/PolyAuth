@@ -104,6 +104,70 @@ class ConstraintEngineTest {
         assertThat(engine.evaluate(otherSubject, List.of(scoped))).isEmpty();
     }
 
+    /**
+     * 验证基数约束边界：恰好等于上限或下限时均视为满足。
+     */
+    @Test
+    @DisplayName("基数边界：数量恰好等于上下限时放行")
+    void cardinalityAcceptsExactBoundaryCounts() {
+        ConstraintFact maxFact = fact(11L, ConstraintType.CARDINALITY,
+                null, List.of(), null, 2);
+        ConstraintFact minFact = fact(12L, ConstraintType.CARDINALITY,
+                null, List.of(), 2, null);
+
+        assertThat(engine.evaluate(context(Set.of(1L, 2L)), List.of(maxFact))).isEmpty();
+        assertThat(engine.evaluate(context(Set.of(1L, 2L)), List.of(minFact))).isEmpty();
+        assertThat(engine.evaluate(context(Set.of(1L)), List.of(maxFact))).isEmpty();
+    }
+
+    /**
+     * 验证互斥约束边界：只持有 0 个或 1 个成员时不构成互斥冲突。
+     */
+    @Test
+    @DisplayName("互斥边界：仅持有单个成员时放行")
+    void mutualExclusionAllowsSingleOrZeroMember() {
+        ConstraintFact mutex = fact(13L, ConstraintType.MUTEX,
+                null, List.of(10L, 20L), null, null);
+
+        assertThat(engine.evaluate(context(Set.of()), List.of(mutex))).isEmpty();
+        assertThat(engine.evaluate(context(Set.of(10L)), List.of(mutex))).isEmpty();
+    }
+
+    /**
+     * 验证约束按关系域隔离：角色-权限上的共现约束作用于权限集合。
+     */
+    @Test
+    @DisplayName("关系域隔离：角色-权限共现约束与用户-角色约束互不串用")
+    void constraintsApplyToTheirOwnRelationScope() {
+        ConstraintFact rolePermissionCoexist = new ConstraintFact(
+                14L, ConstraintType.COEXISTENCE, RelationScope.ROLE_PERMISSION,
+                null, List.of(100L, 101L), null, null, true, null);
+        ConstraintContext rolePermission = new ConstraintContext(
+                RelationScope.ROLE_PERMISSION, 7L, Set.of(100L), Set.of());
+        ConstraintContext userRole = new ConstraintContext(
+                RelationScope.USER_ROLE, 7L, Set.of(100L), Set.of());
+
+        assertThat(engine.evaluate(rolePermission, List.of(rolePermissionCoexist))).hasSize(1);
+        assertThat(engine.evaluate(userRole, List.of(rolePermissionCoexist))).isEmpty();
+
+        ConstraintContext complete = new ConstraintContext(
+                RelationScope.ROLE_PERMISSION, 7L, Set.of(100L, 101L), Set.of());
+        assertThat(engine.evaluate(complete, List.of(rolePermissionCoexist))).isEmpty();
+    }
+
+    /**
+     * 验证停用的约束事实不参与求值。
+     */
+    @Test
+    @DisplayName("停用约束不生效")
+    void disabledFactsAreIgnored() {
+        ConstraintFact disabled = new ConstraintFact(
+                15L, ConstraintType.CARDINALITY, RelationScope.USER_ROLE,
+                null, List.of(), null, 1, false, null);
+
+        assertThat(engine.evaluate(context(Set.of(1L, 2L)), List.of(disabled))).isEmpty();
+    }
+
     private ConstraintFact fact(Long id, ConstraintType type, Long subjectId,
                                 List<Long> itemIds, Integer min, Integer max) {
         return new ConstraintFact(id, type, RelationScope.USER_ROLE, subjectId,

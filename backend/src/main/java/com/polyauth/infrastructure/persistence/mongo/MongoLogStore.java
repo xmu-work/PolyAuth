@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -150,6 +151,63 @@ public class MongoLogStore implements LogStore {
                 FindAndModifyOptions.options().upsert(true).returnNew(true),
                 AuditLogSequence.class);
         return sequence == null ? 0L : sequence.getSeq();
+    }
+
+    @Override
+    public Optional<IamLog> findBySystemAndDecisionAndRequestId(String systemCode,
+                                                               String decisionId,
+                                                               String requestId) {
+        Query query = new Query(Criteria.where("systemCode").is(systemCode)
+                .and("decisionId").is(decisionId)
+                .and("requestId").is(requestId));
+        return Optional.ofNullable(
+                        mongoTemplate.findOne(query, AuditLogDocument.class))
+                .map(this::toIamLog);
+    }
+
+    @Override
+    public IamLog saveExternalAudit(IamLog entry) {
+        AuditLogDocument document = new AuditLogDocument();
+        document.setLogId(entry.getLogId() == null ? nextLogId() : entry.getLogId());
+        document.setLogType(entry.getLogType());
+        document.setUserId(entry.getUserId());
+        document.setUsername(entry.getUsername());
+        document.setAction(entry.getAction());
+        document.setOperateTime(entry.getOperateTime());
+        document.setSuccess(entry.getSuccess());
+        document.setTarget(entry.getTarget());
+        document.setIp(entry.getIp());
+        document.setSystemCode(entry.getSystemCode());
+        document.setDetail(entry.getDetail());
+        document.setBeforeSnapshot(entry.getBeforeSnapshot());
+        document.setAfterSnapshot(entry.getAfterSnapshot());
+        document.setDecisionId(entry.getDecisionId());
+        document.setRequestId(entry.getRequestId());
+        return toIamLog(mongoTemplate.insert(document));
+    }
+
+    @Override
+    public List<IamLog> findExternalAudits(String systemCode, String decisionId,
+                                           Long actorId, LocalDateTime fromTime,
+                                           LocalDateTime toTime) {
+        List<Criteria> conditions = new ArrayList<>();
+        conditions.add(Criteria.where("systemCode").is(systemCode));
+        conditions.add(Criteria.where("decisionId").is(decisionId));
+        if (actorId != null) {
+            conditions.add(Criteria.where("userId").is(actorId));
+        }
+        if (fromTime != null) {
+            conditions.add(Criteria.where("operateTime").gte(fromTime));
+        }
+        if (toTime != null) {
+            conditions.add(Criteria.where("operateTime").lte(toTime));
+        }
+        Query query = new Query(new Criteria().andOperator(
+                conditions.toArray(new Criteria[0])))
+                .with(Sort.by(Sort.Direction.DESC, "operateTime", "logId"));
+        return mongoTemplate.find(query, AuditLogDocument.class).stream()
+                .map(this::toIamLog)
+                .toList();
     }
 
     private Criteria buildCriteria(Long userId, String systemCode, String logType,

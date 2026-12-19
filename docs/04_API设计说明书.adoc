@@ -23,7 +23,7 @@
 . OOP 后端与结构化后端对齐的完整外部 API。
 . 课程项目管理系统使用的 8 个统一身份外部 API。
 
-两套实现共享路径、HTTP 状态码、业务码、必要响应字段和 52 个功能权限端点。
+两套实现共享路径、HTTP 状态码、业务码、必要响应字段和 53 个功能权限端点。
 
 == 2 基础约定
 
@@ -177,12 +177,26 @@ JWT `sub` 或 `/auth/me.subject`，值为 `user_no`。`/auth/users/{userId}` 使
 | GET | `/roles` | 角色列表
 | GET | `/roles/{roleId}` | 角色详情
 | PUT | `/roles/{roleId}` | 修改名称、描述、状态和父角色
+| DELETE | `/roles/{roleId}` | 软删除角色（存在有效用户授权或内置 `SUPER_ADMIN` 时拒绝）
 | GET | `/roles/{roleId}/exclusions` | 查询互斥角色
 | POST | `/roles/{roleId}/exclusions` | 新建互斥
 | DELETE | `/roles/{roleId}/exclusions/{excludedRoleId}` | 删除互斥
 |===
 
-角色继承由 `parentId` 表示。自引用或循环继承返回 409 / 3002。
+角色继承由 `parentId` 表示。自引用或循环继承返回 409 / 3002。角色删除为软删除：释放继承边、权限绑定与互斥关系并归档角色编码；存在有效用户授权或内置超级管理员角色时返回 409/1001。
+
+=== 6.3.1 RBAC2 关系约束
+
+[cols="1,2,3"]
+|===
+| 方法 | 路径 | 说明
+
+| GET | `/constraints` | 查询关系约束，可按 `scope` 过滤（USER_ROLE / ROLE_PERMISSION）
+| POST | `/constraints` | 新建基数 / 互斥 / 共现约束
+| DELETE | `/constraints/{constraintId}` | 删除关系约束
+|===
+
+约束冲突返回 `409 / 3012 RELATION_CONSTRAINT_VIOLATION`；两套后端共享同一约束引擎与错误语义。
 
 === 6.4 用户角色分配
 

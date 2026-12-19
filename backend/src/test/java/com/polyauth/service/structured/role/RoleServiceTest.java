@@ -356,6 +356,71 @@ class RoleServiceTest {
         verify(roleRepository, never()).save(any());
     }
 
+    /**
+     * 验证授予角色时若触发 RBAC2 关系约束，抛出 3012 且不写入授权。
+     */
+    @Test
+    @DisplayName("R15 授予角色触发 RBAC2 关系约束时拒绝")
+    void grantRoleRejectsRelationConstraintViolation() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(
+                TestFixtures.user(1L, "NORMAL", TestFixtures.crypto(), "p")));
+        when(roleRepository.findById(2L)).thenReturn(Optional.of(TestFixtures.role(2L, "ACTIVE")));
+        when(userRoleRepository.findByUserIdAndRoleId(1L, 2L)).thenReturn(Optional.empty());
+        when(userRoleRepository.findByUserIdAndStatus(1L, "ACTIVE")).thenReturn(List.of());
+        when(constraintChecker.check(any(), any(), any())).thenReturn(List.of(
+                new com.polyauth.service.functional.constraint.ConstraintViolation(
+                        1L,
+                        com.polyauth.service.functional.constraint.ConstraintType.COEXISTENCE,
+                        "目标共现：缺少必须同时持有的 [4]")));
+
+        assertThatThrownBy(() -> roleService.grantRole(1L, 2L, null, null, null))
+                .satisfies(error -> assertThat(code(error))
+                        .isEqualTo(ErrorCode.RELATION_CONSTRAINT_VIOLATION.getCode()));
+        verify(userRoleRepository, never()).save(any());
+    }
+
+    /**
+     * 验证角色绑定权限时若触发角色-权限关系约束，抛出 3012 且不写入绑定。
+     */
+    @Test
+    @DisplayName("R15 角色绑定权限触发 RBAC2 关系约束时拒绝")
+    void bindPermissionsRejectsRelationConstraintViolation() {
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(TestFixtures.role(1L, "ACTIVE")));
+        when(rolePermissionRepository.findByRoleId(1L)).thenReturn(List.of(binding(1L, 10L)));
+        when(constraintChecker.check(any(), any(), any())).thenReturn(List.of(
+                new com.polyauth.service.functional.constraint.ConstraintViolation(
+                        2L,
+                        com.polyauth.service.functional.constraint.ConstraintType.COEXISTENCE,
+                        "目标共现：缺少必须同时持有的 [12]")));
+
+        assertThatThrownBy(() -> roleService.bindRolePermissions(
+                1L, List.of(11L), "VIEW", 9L))
+                .satisfies(error -> assertThat(code(error))
+                        .isEqualTo(ErrorCode.RELATION_CONSTRAINT_VIOLATION.getCode()));
+        verify(rolePermissionRepository, never()).save(any());
+    }
+
+    /**
+     * 验证删除不存在的角色返回 404 资源不存在。
+     */
+    @Test
+    @DisplayName("R15 删除不存在的角色返回 404")
+    void deleteRoleRejectsMissingRole() {
+        when(roleRepository.findById(404L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> roleService.deleteRole(404L, 1L))
+                .satisfies(error -> assertThat(code(error))
+                        .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND.getCode()));
+    }
+
+    private static IamPermission activePermission(Long id) {
+        IamPermission permission = new IamPermission();
+        permission.setId(id);
+        permission.setStatus("ACTIVE");
+        permission.setIsDeleted(0);
+        return permission;
+    }
+
     private static IamRolePermission binding(Long roleId, Long permissionId) {
         IamRolePermission binding = new IamRolePermission();
         binding.setRoleId(roleId);

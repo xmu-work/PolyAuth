@@ -304,3 +304,14 @@ docker node ps "$(docker node ls -q)"
 - 关闭 8082 的公网访问；
 - 备份 `/srv/iam/mysql` 和 `/srv/iam/redis`；
 - 确认 `docker stack services iam` 中所有副本为 Running。
+
+
+## 附：Redis 读缓存与满血模型响应式只读进程
+
+- 生产栈 `deploy/iam-stack.yml` 中 `app`（structured）与 `oop`（ddd）均已设置
+  `CACHE_TYPE: "redis"`、`LOG_STORE: "mongodb"`、`MONGO_URI` 与 `SPRING_DATA_REDIS_*`；
+  Redis 作为 Spring Cache 读缓存后端，MongoDB 承载审计日志。若手工 `docker service update`
+  更新过服务，请确认环境变量仍包含 `CACHE_TYPE=redis` 与 `LOG_STORE=mongodb`。
+- 满血模型高频只读 API 独立运行（默认端口 8081）：
+  `./mvnw -Dspring-boot.run.main-class=com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication -Dspring-boot.run.profiles=reactive spring-boot:run`，
+  部署时同样需注入 `R2DBC_URL` / `DB_USERNAME` / `DB_PASSWORD` 并仅内网暴露 8081。

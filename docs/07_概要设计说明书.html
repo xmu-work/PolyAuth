@@ -145,6 +145,16 @@
 </div>
 
 <!-- ===================== 第 1 章 ===================== -->
+<div class="note">
+  <b>实现现状补充说明（与当前代码同步）：</b><br>
+  1. RBAC2 约束已在用户-角色与角色-权限两个关系域实现基数 / 互斥 / 共现，函数式规则核心位于 <code>service.functional.constraint</code>，通过 <code>ConstraintRule</code> 扩展点开闭扩展，两套写后端（structured / ddd）共享同一引擎与 REST 契约（<code>/constraints</code>）。<br>
+  2. 密码存储为 BCrypt（Spring Security Crypto，强度 12；兼容历史 PBKDF2 并在登录后升级）；姓名/电话为 AES-256-GCM 加解密与 HMAC 检索哈希；用户信息、用户-角色、角色-权限均带 HMAC-SHA256 完整性签名。<br>
+  3. 审计日志生产默认写入 MongoDB（<code>LOG_STORE=mongodb</code>，<code>MongoLogStore</code> 与 DDD Mongo 适配器），MySQL <code>iam_log</code> 仅作为 <code>LOG_STORE=jpa</code> 本地回退。<br>
+  4. 高频权限读缓存使用 Spring Cache，生产部署 <code>CACHE_TYPE=redis</code>，写操作全量失效；并发控制仍使用 Redis 分布式锁与幂等键。<br>
+  5. 满血模型（<code>service.ddd.reactive</code>）以 WebFlux RouterFunction + Spring Data R2DBC 独立提供高频只读接口（默认 8081）；结构化、领域驱动、满血模型与函数式四范式对比详见 <code>docs/08_三范式与新技术实现说明.md</code> 与 <code>docs/02_详细设计说明书.adoc</code> 第 7.3 节。<br>
+  6. 当前版本仅保留功能权限，通用数据权限（M06 / <code>data-scopes</code> API）已下线，本文相关章节作为历史设计留档；角色支持软删除（<code>DELETE /roles/{roleId}</code>）。
+</div>
+
 <h1>1　引言</h1>
 
 <h2>1.1　编写目的</h2>

@@ -49,6 +49,7 @@ class RoleManagementUseCaseTest {
     private InMemoryUserAccountRepository users;
     private InMemoryRolePermissionRepository rolePermissions;
     private PermissionAccessUseCase permissionAccessUseCase;
+    private com.polyauth.infrastructure.persistence.constraint.RelationConstraintStore constraintStore;
     private RoleManagementUseCase useCase;
 
     @BeforeEach
@@ -58,9 +59,8 @@ class RoleManagementUseCaseTest {
         users = new InMemoryUserAccountRepository();
         rolePermissions = new InMemoryRolePermissionRepository();
         permissionAccessUseCase = org.mockito.Mockito.mock(PermissionAccessUseCase.class);
-        com.polyauth.infrastructure.persistence.constraint.RelationConstraintStore constraintStore =
-                org.mockito.Mockito.mock(
-                        com.polyauth.infrastructure.persistence.constraint.RelationConstraintStore.class);
+        constraintStore = org.mockito.Mockito.mock(
+                com.polyauth.infrastructure.persistence.constraint.RelationConstraintStore.class);
         org.mockito.Mockito.when(constraintStore.loadFacts(
                         org.mockito.ArgumentMatchers.any()))
                 .thenReturn(java.util.List.of());
@@ -199,6 +199,95 @@ class RoleManagementUseCaseTest {
                 .isInstanceOf(UseCaseException.class)
                 .extracting(error -> ((UseCaseException) error).errorCode())
                 .isEqualTo(ApplicationErrorCode.PARAM_INVALID);
+    }
+
+    /**
+     * 验证 DDD 授予角色时触发用户-角色共现约束拒绝，且不写入授权。
+     */
+    @Test
+    @DisplayName("R15 授予角色违反用户-角色共现约束时拒绝")
+    void grantRoleRejectsUserRoleCoexistenceConstraint() {
+        Role roleA = roles.save(Role.create(
+                "ROLE_A", "角色A", RoleType.FUNC, null, List.of(), 1L, now()));
+        Role roleB = roles.save(Role.create(
+                "ROLE_B", "角色B", RoleType.FUNC, null, List.of(), 1L, now()));
+        users.save(UserAccount.restore(
+                5L, "zhangsan", "hash", "cipher", AccountStatus.NORMAL,
+                false, now(), now(), 0L));
+        org.mockito.Mockito.when(constraintStore.loadFacts(
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE))
+                .thenReturn(List.of(new com.polyauth.service.functional.constraint.ConstraintFact(
+                        1L,
+                        com.polyauth.service.functional.constraint.ConstraintType.COEXISTENCE,
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE,
+                        null, List.of(roleA.id(), roleB.id()), null, null, true, null)));
+
+        assertThatThrownBy(() -> useCase.grantRole(
+                new GrantRoleCommand(5L, roleA.id(), null, 1L, null)))
+                .isInstanceOf(UseCaseException.class)
+                .extracting(error -> ((UseCaseException) error).errorCode())
+                .isEqualTo(ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION);
+        assertThat(grants.findByRoleId(roleA.id())).isEmpty();
+    }
+
+    /**
+     * 验证 DDD 角色绑定权限时触发角色-权限共现约束拒绝，且不写入绑定。
+     */
+    @Test
+    @DisplayName("R15 角色绑定权限违反角色-权限共现约束时拒绝")
+    void bindPermissionsRejectsRolePermissionCoexistenceConstraint() {
+        Role role = roles.save(Role.create(
+                "ROLE_PERM", "权限角色", RoleType.FUNC, null, List.of(), 1L, now()));
+        org.mockito.Mockito.when(constraintStore.loadFacts(
+                        com.polyauth.service.functional.constraint.RelationScope.ROLE_PERMISSION))
+                .thenReturn(List.of(new com.polyauth.service.functional.constraint.ConstraintFact(
+                        2L,
+                        com.polyauth.service.functional.constraint.ConstraintType.COEXISTENCE,
+                        com.polyauth.service.functional.constraint.RelationScope.ROLE_PERMISSION,
+                        null, List.of(100L, 101L), null, null, true, null)));
+
+        assertThatThrownBy(() -> useCase.bindPermissions(
+                role.id(), List.of(100L), "VIEW", 1L))
+                .isInstanceOf(UseCaseException.class)
+                .extracting(error -> ((UseCaseException) error).errorCode())
+                .isEqualTo(ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION);
+        assertThat(rolePermissions.findByRoleId(role.id())).isEmpty();
+    }
+
+    /**
+     * 验证 DDD 授予角色达到基数上限边界时仍可放行。
+     */
+    @Test
+    @DisplayName("R15 用户角色数量恰好等于基数上限时放行")
+    void grantRoleAcceptsExactCardinalityBoundary() {
+        Role role = roles.save(Role.create(
+                "ROLE_LIMIT", "边界角色", RoleType.FUNC, null, List.of(), 1L, now()));
+        users.save(UserAccount.restore(
+                5L, "zhangsan", "hash", "cipher", AccountStatus.NORMAL,
+                false, now(), now(), 0L));
+        org.mockito.Mockito.when(constraintStore.loadFacts(
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE))
+                .thenReturn(List.of(new com.polyauth.service.functional.constraint.ConstraintFact(
+                        3L,
+                        com.polyauth.service.functional.constraint.ConstraintType.CARDINALITY,
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE,
+                        null, List.of(), null, 1, true, null)));
+
+        RoleGrant grant = useCase.grantRole(
+                new GrantRoleCommand(5L, role.id(), null, 1L, null));
+
+        assertThat(grant.status().name()).isEqualTo("ACTIVE");
+    }
+
+    /**
+     * 验证删除不存在的角色返回 404 资源不存在。
+     */
+    @Test
+    void deleteRoleRejectsMissingRole() {
+        assertThatThrownBy(() -> useCase.deleteRole(404L, 1L))
+                .isInstanceOf(UseCaseException.class)
+                .extracting(error -> ((UseCaseException) error).errorCode())
+                .isEqualTo(ApplicationErrorCode.RESOURCE_NOT_FOUND);
     }
 
     private static LocalDateTime now() {
@@ -357,7 +446,10 @@ class RoleManagementUseCaseTest {
         @Override
         public List<com.polyauth.service.ddd.domain.model.PermissionFact> findFacts(
                 java.util.Collection<Long> permissionIds) {
-            return List.of();
+            return permissionIds.stream()
+                    .map(id -> new com.polyauth.service.ddd.domain.model.PermissionFact(
+                            id, "ADMIN", OperationAction.ALL, true))
+                    .toList();
         }
 
         @Override

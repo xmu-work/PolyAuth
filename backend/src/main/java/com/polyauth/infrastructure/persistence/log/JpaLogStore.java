@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -121,6 +122,43 @@ public class JpaLogStore implements LogStore {
     @Override
     public Page<IamLog> getUserHistory(Long userId, Pageable pageable) {
         return logRepository.findByUserId(userId, pageable);
+    }
+
+    @Override
+    public Optional<IamLog> findBySystemAndDecisionAndRequestId(String systemCode,
+                                                               String decisionId,
+                                                               String requestId) {
+        return logRepository.findFirstBySystemCodeAndDecisionIdAndRequestId(
+                systemCode, decisionId, requestId);
+    }
+
+    @Override
+    @Transactional
+    public IamLog saveExternalAudit(IamLog entry) {
+        return logRepository.save(entry);
+    }
+
+    @Override
+    public List<IamLog> findExternalAudits(String systemCode, String decisionId,
+                                           Long actorId, LocalDateTime fromTime,
+                                           LocalDateTime toTime) {
+        Specification<IamLog> specification = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("systemCode"), systemCode));
+            predicates.add(cb.equal(root.get("decisionId"), decisionId));
+            if (actorId != null) {
+                predicates.add(cb.equal(root.get("userId"), actorId));
+            }
+            if (fromTime != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("operateTime"), fromTime));
+            }
+            if (toTime != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("operateTime"), toTime));
+            }
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
+        return logRepository.findAll(specification,
+                Sort.by(Sort.Direction.DESC, "operateTime", "logId"));
     }
 
     private String buildDetail(String detail, String errorMsg) {

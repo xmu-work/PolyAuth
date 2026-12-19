@@ -700,7 +700,7 @@ image::详设_时序_M08_日志查询导出.png[M08 审计日志查询与导出�
 
 ==== 2.8.1 模块概述
 
-*职责*：姓名/电话 AES-256-GCM 加解密；密码 PBKDF2-HMAC-SHA256 哈希与常量时间校验；检索 HMAC-SHA256；展示脱敏；接入方签名 HMAC。
+*职责*：姓名/电话 AES-256-GCM 加解密；密码 BCrypt（Spring Security `BCryptPasswordEncoder`，强度 12，兼容历史 PBKDF2 并在登录成功后渐进升级）哈希与常量时间校验；检索 HMAC-SHA256；展示脱敏；接入方签名 HMAC。
 
 *边界*：只做密码学原语与脱敏，不决定“谁能看明文”；明文查看由独立功能点与审计保护（M02/M11）。密钥从配置/环境变量注入，不硬编码。
 
@@ -720,7 +720,7 @@ image::详设_类图_M09_加密.png[M09 安全与加解密核心类图,width=100
 
 | `CryptoComponent` | 工具 | 密码学原语 | `aesKey`、`hmacKey`、`nameMaskRule`、`phoneMaskRule` | `encrypt`、`decrypt`、`hash`、`hmacHex`、`hashPassword`、`verifyPassword`、`maskName`、`maskPhone` | FR-48～FR-49
 | `AesNameCipher` | 适配器 | 账号加解密适配 | `cryptoComponent` | `encrypt`、`decrypt`、`hash`、`hashPassword`、`maskName`、`maskPhone` | FR-48～FR-49
-| `Pbkdf2PasswordVerifier` | 适配器 | 密码校验适配 | `cryptoComponent` | `verify` | NFR-04
+| `Pbkdf2PasswordVerifier` | 适配器 | 密码校验适配（优先 BCrypt，兼容历史 PBKDF2 格式） | `cryptoComponent` | `verify` | NFR-04
 | `HmacTokenSecretHasher` | 适配器 | 令牌哈希适配 | `cryptoComponent` | `hash` | NFR-04
 |===
 
@@ -741,7 +741,7 @@ image::详设_时序_M09_敏感字段加密.png[M09 敏感字段加密正常流,
 
 *异常路径（文字说明）*：密钥缺失/长度不足 → 启动或调用时 `IllegalStateException`，由全局异常处理器转为 500；解密失败（密文损坏/密钥版本不匹配）→ `IllegalStateException`，不返回部分明文；密码哈希参数非法 → `IllegalStateException`，不落库。
 
-⚠️ *边界声明*：时序图只画跨对象调用；GCM 参数、PBKDF2 迭代次数与密钥派生在伪代码中。
+⚠️ *边界声明*：时序图只画跨对象调用；GCM 参数、BCrypt 强度/历史 PBKDF2 兼容校验与密钥派生在伪代码中。
 
 ==== 2.8.4 算法与处理逻辑
 
@@ -874,7 +874,7 @@ image::详设_时序_M11_请求管线.png[M11 管理端请求管线正常流,wid
 
 *边界*：只读数据范围授权事实，不修改功能权限；功能权限由 M07 判定；数据范围授权由管理端/M04 写入。数据范围只作用于目标组织、项目与用户，不改变前端菜单可见性。
 
-*对应*：概要设计 M06（`DataPermissionService`、`IamRoleDataScope`、`IamDataScope`）；需求 FR-22～FR-26、NFR-03；ATAM S1/S2 判定链、S3 回源。实现状态：目标设计，当前代码未启用数据权限，按概要设计保留。
+*对应*：概要设计 M06（`DataPermissionService`、`IamRoleDataScope`、`IamDataScope`）；需求 FR-22～FR-26、NFR-03；ATAM S1/S2 判定链、S3 回源。实现状态：历史目标设计；当前版本已下线数据权限相关代码、API 与表，权限判定仅保留功能权限（README 明确不予包含 ABAC/数据范围）；本节的 `iam_data_scope`、`iam_role_data_scope` 与 API-32 仅作历史设计留档。
 
 *完整类清单*：`DataPermissionService`（资源级联合判定）、`RoleGrant`（有效角色授权）、`RoleDataScope`（角色数据范围）、`RoleGrantRepository`/`RoleDataScopeRepository`/`OrganizationRepository`/`UserAccountRepository`（端口）、`AuthInterceptor`（HTTP 边界）、`DataScopeType`（范围枚举）。
 
@@ -1009,7 +1009,7 @@ image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=
 
 | id | BIGINT | NOT NULL AUTO_INCREMENT | PK | 用户主键
 | user_no | VARCHAR(32) | NOT NULL | UK uk_user_user_no | 登录账号（统一身份 subject）
-| password_hash | VARCHAR(128) | NOT NULL | — | PBKDF2 哈希，格式 `算法$迭代$盐$哈希`
+| password_hash | VARCHAR(128) | NOT NULL | — | BCrypt 哈希（`$2a$12$...`）；兼容历史 PBKDF2 格式，登录成功后升级 |
 | name_enc | VARCHAR(512) | NOT NULL | — | 姓名 AES-GCM 密文，`v1:Base64(IV‖密文‖Tag)`
 | name_hash | VARCHAR(64) | NULL | — | 姓名 HMAC-SHA256 检索哈希
 | phone_enc | VARCHAR(512) | NULL | — | 电话 AES-GCM 密文
@@ -1390,7 +1390,9 @@ image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=
 | API-29 | 日志分页 | GET `/api/v1/logs` | M08 | 管理后台 | `LogController` | FR-44、FR-45
 | API-30 | 日志导出 | GET `/api/v1/logs/export` | M08 | 管理后台 | `LogController` | FR-46
 | API-31 | 外部审计日志 | GET/POST `/api/v1/auth/audit-logs` | M08 | 业务系统 | `IdentityAuthController` | FR-33、FR-44
-| API-32 | 数据范围字典/角色范围绑定 | GET/POST `/api/v1/systems/data-scopes`、`/api/v1/roles/{roleId}/data-scopes` | M06 | 管理后台 | `DataPermissionService` | FR-22～FR-26
+| API-32 | 数据范围字典/角色范围绑定（已下线，历史设计） | GET/POST `/api/v1/systems/data-scopes`、`/api/v1/roles/{roleId}/data-scopes` | M06 | 管理后台 | — | FR-22～FR-26
+| API-33 | 角色软删除 | DELETE `/api/v1/roles/{roleId}` | M04 | 管理后台 | `RoleController`、`RoleService`、`RoleManagementUseCase` | FR-12～FR-15
+| API-34 | RBAC2 关系约束管理 | GET/POST `/api/v1/constraints`、DELETE `/api/v1/constraints/{constraintId}` | M04 | 管理后台 | `ConstraintController`、`ConstraintService`、`RelationConstraintManagementUseCase` | FR-14、NFR-15
 |===
 
 === 4.2 接口详细定义
@@ -1554,7 +1556,7 @@ image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=
 
 === 5.3 界面与后台接口对应关系
 
-登录页调用 API-01/API-04；用户管理调用 API-11～API-15；组织机构调用 API-26～API-28；角色管理调用 API-16/API-17/API-21；授权管理调用 API-18～API-20；功能权限调用 API-22～API-25；日志审计调用 API-29/API-30。
+登录页调用 API-01/API-04；用户管理调用 API-11～API-15；组织机构调用 API-26～API-28；角色管理调用 API-16/API-17/API-21/API-33/API-34（角色详情页通过顶部标签栏切换角色详情、角色权限、角色成员、继承与互斥、RBAC2 关系约束）；授权管理调用 API-18～API-20；功能权限调用 API-22～API-25；日志审计调用 API-29/API-30。
 
 === 5.4 前端权限渲染机制
 
@@ -1609,6 +1611,7 @@ image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=
 | 3009 | RESOURCE_DUPLICATE | 409 | 编码/账号/唯一约束冲突
 | 3010 | TARGET_USER_ABNORMAL | 409 | 目标用户非 NORMAL
 | 3011 | ROLE_EXCLUSION_CONFLICT | 409 | 互斥角色冲突
+| 3012 | RELATION_CONSTRAINT_VIOLATION | 409 | RBAC2 关系约束（基数/互斥/共现）冲突
 | 5000 | INTERNAL_ERROR | 500 | 未分类内部错误
 | 5001 | SERVICE_UNAVAILABLE | 503 | Redis/DB/依赖不可用
 |===
@@ -1621,12 +1624,12 @@ image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=
 | 安全目标 | 具体实现 | 位置
 
 | 认证 | JWT 签名（HMAC-SHA），载荷 `jti/sub/userNo/aud/iss/iat/exp`；令牌只存 HMAC 哈希；登出/改密/停用/封存吊销 | `JwtAccessTokenIssuer`、`AuthenticationUseCase`、`iam_token`
-| 授权 | 默认拒绝；API 未登记/未映射/无权限均 403；功能权限通过后由 M06 做数据范围联合判定；前后端同源 | `AuthInterceptor`、`OperationAccessUseCase`、`DataPermissionService`
+| 授权 | 默认拒绝；API 未登记/未映射/无权限均 403；当前版本仅功能权限判定（数据权限已下线）；前后端同源 | `AuthInterceptor`、`OperationAccessUseCase`、`DecisionService`、`PermissionAccessUseCase`
 | 防越权授予 | 操作人权限必须覆盖待授予角色权限；目标用户必须 NORMAL；互斥冲突拒绝 | `RoleManagementUseCase.checkGrantBoundary/ensureNoExclusion`
 | 输入校验 | Bean Validation `@NotBlank/@Size/@Pattern/@Positive/@Min/@Max`；分页/批量上限；路径模板严格匹配 | Controller、DTO
 | 防 SQL 注入 | Spring Data JPA 参数绑定、`Specification` 条件构造；不拼接 SQL 字符串；CSV 公式注入转义 | Repository、`LogService`
 | 敏感数据加密 | AES-256-GCM，随机 12 字节 IV，密文 `v1:Base64(IV‖密文‖Tag)`；AES/HMAC 密钥分离 | `CryptoComponent`、`AesNameCipher`
-| 密码存储 | PBKDF2-HMAC-SHA256，16 字节随机盐，65536 次迭代，常量时间比较 | `CryptoComponent.hashPassword/verifyPassword`
+| 密码存储 | BCrypt（强度 12，随机盐内嵌）；兼容历史 PBKDF2 并在登录后渐进升级，常量时间比较 | `CryptoComponent.hashPassword/verifyPassword`、`Pbkdf2PasswordVerifier`
 | 检索哈希 | HMAC-SHA256（独立 `crypto.hmac-key`），用于姓名/电话等值匹配 | `CryptoComponent.hash`
 | 脱敏 | 姓名保留首字（`张*`），电话保留前三后四（`138****5678`）；明文仅独立功能点接口返回并审计 | `AccountManagementUseCase.toView/sensitive`
 | 防重放 | OpenAPI 时间戳 ±300s + nonce 一次性 + HMAC 常量时间比较 | `OpenApiAuthenticator`、`ReplayGuard`
@@ -1669,9 +1672,9 @@ image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=
 |===
 | 编号 | 需求 | 详细设计落实 | 位置
 
-| NFR-01 | 敏感信息加密、脱敏、密钥独立 | AES-GCM + PBKDF2 + HMAC 分离密钥；密文版本前缀；展示脱敏；明文接口独立权限 | M09、M02、`CryptoComponent`
+| NFR-01 | 敏感信息加密、脱敏、密钥独立 | AES-GCM + BCrypt + HMAC 分离密钥；密文版本前缀；展示脱敏；明文接口独立权限 | M09、M02、`CryptoComponent`
 | NFR-02 | 最小权限/默认拒绝 | 新用户无角色即空权限；管理端 API 未登记/未映射/无权限均 403；无硬编码管理员后门 | M07、`AuthInterceptor`
-| NFR-03 | 防越权 | 每个 API 服务端校验；`checkGrantBoundary` 防授予超出自身权限；功能权限 ∩ 数据范围联合判定；目标用户状态校验 | M04、M06、M07
+| NFR-03 | 防越权 | 每个 API 服务端校验；`checkGrantBoundary` 防授予超出自身权限；默认拒绝 + 目标用户状态校验；数据权限已下线 | M04、M07
 | NFR-04 | 令牌防伪造、防重放 | JWT HMAC 签名；令牌哈希落库；吊销；OpenAPI 时间戳 + nonce | M01、M10
 | NFR-05 | 管理操作二次确认与留痕 | 前端封存/撤销/导出二次确认；后端审计前后快照 | M11、M08
 | NFR-06 | 10000 人/18 系统/359 功能点 | 表结构与索引按规模设计；分页上限；批量接口 | 第 3 章、M02/M07
@@ -1689,6 +1692,68 @@ image::详设_时序_M06_数据权限异常.png[M06 数据权限异常流,width=
 === 7.2 ATAM 改进点落地
 
 S1/S2/S4/S5/S7 已落地：批量查询与版本快照、fail-closed 拦截、实时判定、只追加日志、账号状态机与封存级联。S3 的熔断/二级缓存（IMP-1）、R-1 的 MySQL 高可用（IMP-2）、R-5/R-7 的审计异步化与前端推送（IMP-3）仍为未实现项，已在第 6 章与 7.1 节标注。
+
+=== 7.3 课程新技术实现补充（与代码现状对齐）
+
+==== 7.3.1 RBAC2 关系约束（基数 / 互斥 / 共现，开闭原则）
+
+* 关系域：`USER_ROLE`（用户-角色）与 `ROLE_PERMISSION`（角色-权限），写路径在授予/绑定前按“变更后目标集合”求值。
+* 不可变事实与上下文：`ConstraintFact`、`ConstraintContext`；求值规则接口 `ConstraintRule`（扩展点），内置
+  `CardinalityConstraintRule`（区间边界）、`MutualExclusionConstraintRule`（互斥集合）、`CoexistenceConstraintRule`（任一出现需全部出现）。
+* 规则通过 `ConstraintConfiguration` 注册为 Spring Bean，`ConstraintEngine` 自动收集全部规则；新增约束类型无需修改引擎与两套后端（开闭原则）。
+* 事实存储：`JdbcRelationConstraintStore` 读写 `iam_relation_constraint` 与 `iam_relation_constraint_item`，并把历史
+  `iam_role_exclusion` 适配为二元互斥事实；两套后端共享同表同语义。
+* 接入：结构化 `RoleService.checkRelationConstraints/checkRolePermissionConstraints`；DDD `RoleManagementUseCase` 同名方法；
+  约束管理分别由 `ConstraintService` 与 `RelationConstraintManagementUseCase` 实现，REST 为 `ConstraintController`（`GET/POST /constraints`、`DELETE /constraints/{constraintId}`）。
+* 冲突错误码：`3012 / 409 RELATION_CONSTRAINT_VIOLATION`。
+
+==== 7.3.2 BCrypt / AES / HMAC
+
+* 密码：`CryptoComponent.hashPassword` 使用 `BCryptPasswordEncoder(12)` 生成 `$2a$12$...`；校验优先 BCrypt 并在登录成功后把历史
+  PBKDF2 哈希渐进升级；`CryptoComponentTest` 覆盖 BCrypt 随机盐、错误密码、历史格式兼容与边界。
+* 敏感字段：AES-256-GCM（随机 12 字节 IV，密文 `v1:Base64(IV‖密文‖Tag)`）用于 `name_enc`、`phone_enc`；HMAC-SHA256 独立密钥用于 `name_hash`、`phone_hash`。
+* HMAC 关系签名：`RelationSignatureService` + 纯函数 `SignatureSpec` 对用户信息（`iam_user.signature`）、用户-角色关系（`iam_user_role.signature`）、
+  角色-权限关系（`iam_role_permission.signature`）签名；两套后端写入时签名、读取时验签，篡改返回 `3013 / 409 DATA_TAMPERED`；
+  历史空签名由 `SignatureBackfillRunner` 启动补签。
+
+==== 7.3.3 MongoDB 审计日志
+
+* `LogStore` 端口在 `app.log-store=mongodb`（生产默认）时由 `MongoLogStore` 实现：`iam_log` 集合只追加，独立 `iam_sequence` 集合生成数值主键
+  `logId` 保持外部契约；`AuditLogDocument` 保存普通日志、权限变更快照与外部统一身份审计。
+* 结构化 `LogService` 与 `IdentityService`（外部统一身份审计）均通过 `LogStore` 落库；DDD 经 `MongoAuditTrailAdapter`、
+  `MongoAuditQueryRepositoryAdapter`、`MongoExternalAuditLogRepositoryAdapter` 适配端口。
+* 本地无 MongoDB 时可设 `LOG_STORE=jpa` 回退 `JpaLogStore`，接口语义一致。
+
+==== 7.3.4 Redis 读缓存（Spring Cache）
+
+* `CacheConfiguration` 开启 `@EnableCaching` 并配置缓存异常降级（记录告警、穿透数据库）。
+* `DecisionService.getUserPermissions/getUserRoleCodes` 与 DDD `PermissionAccessUseCase.permissions/roleCodes` 使用
+  `@Cacheable("permissionIds" / "userRoleCodes")`；授予、回收、权限绑定、角色更新、角色删除等写用例使用 `@CacheEvict` 全量失效。
+* 生产 `deploy/iam-stack.yml` 为 app/oop 设置 `CACHE_TYPE=redis` 与 `SPRING_DATA_REDIS_*`，由 Spring Boot 自动装配 RedisCacheManager；
+  本地无 Redis 时可使用 `CACHE_TYPE=simple`。
+
+==== 7.3.5 WebFlux + R2DBC 高频只读 API（仅满血模型）
+
+* 独立入口 `ReactivePolyAuthApplication`（`spring.main.web-application-type=reactive`，默认端口 8081），排除 JPA/DataSource/Mongo/Redis 自动配置以保留 R2DBC。
+* 函数式路由 `ReactivePermissionRoutes` + `ReactivePermissionHandler` 暴露：
+  `GET /api/v1/reactive/permissions`、`GET /api/v1/reactive/permissions/check`、`GET /api/v1/reactive/users/{userId}/roles`。
+* `ReactivePermissionReadRepository` 使用 Spring Data R2DBC `DatabaseClient` 与递归 CTE 一次查询角色继承链、权限与角色编码，避免 N+1。
+* `ReactiveSecurityConfiguration` 配置 WebFlux `SecurityWebFilterChain`；主 MVC 应用 `SecurityConfiguration` 配置 Servlet `SecurityFilterChain`
+  （无状态、关闭 CSRF、所有请求交自定义 JWT `AuthInterceptor` 做 fail-closed 判定）并使用 Spring Security `BCryptPasswordEncoder`。
+
+==== 7.3.6 设计范式对比（结构化 / 领域驱动 / 满血模型 / 函数式）
+
+| 维度 | 结构化（`service/structured`） | 领域驱动（`service/ddd`） | 满血模型（`service/ddd/reactive`） | 函数式（`service/functional`） |
+|---|---|---|---|---|
+| 中心 | Service 事务脚本过程 | 聚合根 + 用例 + 领域端口 | RouterFunction + Handler + R2DBC 仓储 | 不可变 record + 纯函数规则 + 求值引擎 |
+| 规则位置 | Service 内分支与步骤 | 领域对象/领域服务（RoleHierarchy、PermissionResolver）与用例编排 | 只读 SQL（递归 CTE），不承载写规则 | ConstraintRule 实现类，新增类型只加 Bean |
+| 依赖 | JPA Repository/基础设施 | 仓储端口/应用端口，实现留在 infrastructure | DatabaseClient（R2DBC） | 零框架/数据库依赖 |
+| 事务并发 | `@Transactional` + Redis 锁/幂等 | 用例级事务 + 端口适配 | 响应式非阻塞只读，无写事务 | 无状态纯求值 |
+| 扩展点 | 修改 Service 流程 | 新增领域行为/用例或替换适配器 | 追加路由/Handler/查询 | `ConstraintRule` 开闭扩展 |
+| 测试 | Service 单测 + 共享契约 | 领域/用例单测 + Adapter 测试 | `ReactivePermissionHandlerTest`（WebTestClient） | `ConstraintEngineTest` 等价类/边界值 |
+
+`service/functional` 不是第三套后端，不暴露 HTTP；结构化与 DDD 两套写后端共用它实现需求 1/2/3/4，
+满血模型仅服务需求 5 的高频只读接口。完整对照与代码位置见 `docs/08_三范式与新技术实现说明.md`。
 
 == 8 附录
 
@@ -1820,7 +1885,7 @@ CREATE TABLE IF NOT EXISTS iam_org (
 CREATE TABLE IF NOT EXISTS iam_user (
     id             BIGINT       NOT NULL AUTO_INCREMENT,
     user_no        VARCHAR(32)  NOT NULL COMMENT '账号（登录名）',
-    password_hash  VARCHAR(128) NOT NULL COMMENT '密码 PBKDF2 哈希（盐:哈希）',
+    password_hash  VARCHAR(128) NOT NULL COMMENT '密码 BCrypt 哈希（兼容历史 PBKDF2 登录时升级）',
     name_enc       VARCHAR(512) NOT NULL COMMENT '姓名密文',
     name_hash      VARCHAR(64)  NULL     COMMENT '姓名哈希（检索用）',
     phone_enc      VARCHAR(512) NULL     COMMENT '手机号密文',

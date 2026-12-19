@@ -70,6 +70,44 @@ describe('RBAC2 函数式约束工具', () => {
     ).toBeNull()
   })
 
+  it('基数约束边界：负数上下限与下限大于上限被拒绝，上下限相等合法', () => {
+    expect(
+      validateConstraintDefinition({
+        constraintType: 'CARDINALITY',
+        relationScope: 'USER_ROLE',
+        itemIds: [],
+        minCount: -1,
+        maxCount: 5,
+      }),
+    ).toBe('基数下限不能为负数')
+    expect(
+      validateConstraintDefinition({
+        constraintType: 'CARDINALITY',
+        relationScope: 'USER_ROLE',
+        itemIds: [],
+        maxCount: -1,
+      }),
+    ).toBe('基数上限不能为负数')
+    expect(
+      validateConstraintDefinition({
+        constraintType: 'CARDINALITY',
+        relationScope: 'USER_ROLE',
+        itemIds: [],
+        minCount: 5,
+        maxCount: 4,
+      }),
+    ).toBe('基数下限不能大于上限')
+    expect(
+      validateConstraintDefinition({
+        constraintType: 'CARDINALITY',
+        relationScope: 'ROLE_PERMISSION',
+        itemIds: [],
+        minCount: 2,
+        maxCount: 2,
+      }),
+    ).toBeNull()
+  })
+
   it('解析成员 ID 时去重并忽略非法值', () => {
     expect(parseItemIds('3, 4，4 abc -1 5')).toEqual([3, 4, 5])
   })
