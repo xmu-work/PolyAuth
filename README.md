@@ -243,7 +243,7 @@ xlsx 数据源与导入脚本，详见 [scripts/import-municipal/README.md](scri
 - 无 Redis：保留 `--iam.redis.fail-open=true`，缓存使用 `CACHE_TYPE=simple`；有 Redis 时设置 `CACHE_TYPE=redis`。
 - 历史用户/关系数据启动时由 `SignatureBackfillRunner` 自动补 HMAC 签名。
 
-满血模型（DDD）专享的 WebFlux + R2DBC 高频只读 API（默认端口 8081）：
+满血模型（DDD）专享的 WebFlux + R2DBC 高频只读 API（默认端口 8081；Docker Swarm 中作为 `iam_reactive` 服务运行，容器内 `reactive:8081`，Swarm 发布端口 8083）：
 
 ```bash
 ./mvnw -Dstart-class=com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication \

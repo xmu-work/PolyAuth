@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfigurat
 import org.springframework.boot.autoconfigure.data.mongo.MongoRepositoriesAutoConfiguration;
 import org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration;
 import org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration;
+import org.springframework.boot.actuate.autoconfigure.jdbc.DataSourceHealthContributorAutoConfiguration;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
@@ -22,6 +23,8 @@ import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfigurat
         scanBasePackages = "com.polyauth.service.ddd.reactive",
         exclude = {
                 DataSourceAutoConfiguration.class,
+                com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure.class,
+                DataSourceHealthContributorAutoConfiguration.class,
                 HibernateJpaAutoConfiguration.class,
                 JpaRepositoriesAutoConfiguration.class,
                 MongoAutoConfiguration.class,

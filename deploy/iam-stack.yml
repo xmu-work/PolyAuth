@@ -108,7 +108,7 @@ services:
       retries: 5
 
   app:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-app:rel-20261217-4225e20
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-app:rel-20261219-check
     networks:
       iam-net:
         aliases: [app]
@@ -172,7 +172,7 @@ services:
       start_period: 120s
 
   oop:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261217-4225e20
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261219-check
     networks:
       iam-net:
         aliases: [oop]
@@ -239,8 +239,51 @@ services:
       retries: 5
       start_period: 120s
 
+  reactive:
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261220-fullpower2
+    networks:
+      iam-net:
+        aliases: [reactive]
+    ports:
+      - target: 8081
+        published: 8083
+        protocol: tcp
+    environment:
+      APP_MAIN_CLASS: "com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication"
+      SPRING_PROFILES_ACTIVE: "reactive"
+      REACTIVE_PORT: "8081"
+      R2DBC_URL: "r2dbc:mysql://mysql:3306/iam_platform"
+      DB_USERNAME: "iam_app"
+      JAVA_OPTS: "-Xms128m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+UseG1GC"
+      LOGGING_LEVEL_POLYAUTH_SERVICE: DEBUG
+      LOGGING_LEVEL_POLYAUTH_INFRASTRUCTURE: DEBUG
+      LOG_PATH: "/app/logs"
+      TZ: Asia/Shanghai
+    secrets:
+      - jwt_secret
+      - crypto_aes_key
+      - hmac_key
+      - db_app_password
+      - redis_password
+      - iam_default_password
+    stop_grace_period: 30s
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.hostname == manage2]
+      resources:
+        limits: { memory: 512M }
+        reservations: { memory: 128M }
+      restart_policy: { condition: on-failure, delay: 15s }
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8081/api/v1/reactive/users/1/roles || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
   web:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-web:rel-20261217-4225e20
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-web:rel-20261219-nobreadcrumb
     networks:
       iam-net:
         aliases: [web]
