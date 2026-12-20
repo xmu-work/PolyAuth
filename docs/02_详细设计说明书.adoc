@@ -5,7 +5,7 @@
 :toc: left
 :toc-title: 目录
 :toclevels: 3
-:imagesdir: .
+:imagesdir: unused_assets
 :figure-caption!:
 :table-caption!:
 :docinfo: private

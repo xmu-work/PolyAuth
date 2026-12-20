@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""把 概要设计图/*.svg 渲染为 2 倍 PNG，便于目视检查排版。"""
+"""把 unused_assets/*.svg 渲染为 2 倍 PNG，便于目视检查排版。"""
 import os
 import re
 import subprocess
@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 DESIGN = Path(__file__).resolve().parents[1]
-FIG_DIR = DESIGN / "概要设计图"
+FIG_DIR = DESIGN / "unused_assets"
 OUT = FIG_DIR / "preview"
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"

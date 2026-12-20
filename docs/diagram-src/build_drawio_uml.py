@@ -13,7 +13,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "docs"
+OUT = ROOT / "docs" / "unused_assets"
 
 TEXT = "#172033"
 MUTED = "#5a6678"

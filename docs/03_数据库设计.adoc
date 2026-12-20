@@ -9,7 +9,7 @@
 | 目标数据库 | MySQL 8.0 / InnoDB / utf8mb4
 | 建表脚本 | `backend/src/main/resources/db/schema.sql`
 | 初始化数据 | `backend/src/main/resources/db/seed.sql`
-| 核心 E-R 图 | `docs/ER图.png`，说明见 `05_ER图实体说明.adoc`
+| 核心 E-R 图 | `docs/unused_assets/ER图.png`，说明见 `05_ER图实体说明.adoc`
 |===
 
 == 1. 核心模型

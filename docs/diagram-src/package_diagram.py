@@ -11,7 +11,7 @@ from svglib import Svg
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_DIR = Path(__file__).resolve().parent
-OUT = ROOT / "docs"
+OUT = ROOT / "docs" / "unused_assets"
 SVG_PATH = OUT / "包图_双后端.svg"
 PNG_PATH = OUT / "包图_双后端.png"
 RENDER_SH = SCRIPT_DIR / "render.sh"

@@ -10,7 +10,7 @@ from pathlib import Path
 import build_drawio_uml as catalog
 from uml_render import sequence_svg, svg_to_png
 
-OUT = Path(__file__).resolve().parents[1]
+OUT = Path(__file__).resolve().parents[1] / "unused_assets"
 
 PAGES = (
     ("oop_login_sequence", "顺序图_面向对象后端_登录"),

@@ -17,7 +17,7 @@ from pathlib import Path
 from build_drawio_uml import ClassDiagram, DrawioSequence
 from uml_render import class_svg, sequence_svg, svg_to_png
 
-OUT = Path(__file__).resolve().parents[1]
+OUT = Path(__file__).resolve().parents[1] / "unused_assets"
 
 
 # ---------------------------------------------------------------------------

@@ -5,7 +5,7 @@
 [cols="1,3"]
 |===
 | 文档名称 | 统一应用软件权限管理系统 E-R 图实体说明
-| 配套图纸 | 《ER图.png》（源文件：`er_diagram.svg`，生成脚本：`diagram-src/er.py`）
+| 配套图纸 | 《ER图.png》（源文件：`unused_assets/er_diagram.svg`，生成脚本：`diagram-src/er.py`）
 | 建模范围 | 六个业务实体及其联系
 | 适用阶段 | RBAC 功能权限核心建模
 |===
