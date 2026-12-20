@@ -90,6 +90,8 @@
         <li>1.4　参考资料</li>
         <li>1.5　文档约定与阶段边界</li>
         <li>1.6　设计原则与约束</li>
+        <li>1.7　七大设计原则分析（与当前实现对齐）</li>
+        <li>1.8　系统体系结构、领域模型与三种设计对比（实现对齐）</li>
       </ol>
     </li>
     <li>2　总体架构设计与评估
@@ -216,6 +218,38 @@
     <tr><td>数据与审计约束</td><td>账号不物理删除（封存）；日志只追加、不可改删；权限变更保存前后快照</td><td>4.2、AD-8、6.3</td></tr>
     <tr><td>阶段与范围约束</td><td>按课程三阶段实现 RBAC0 → RBAC1 → RBAC3；不重写业务系统、不做审批流（列为扩展）</td><td>1.2、3.2、8</td></tr>
     <tr><td>技术与部署约束</td><td>JDK 17、Spring Boot 3.4、MySQL 8、Redis 7、Vue 3；Docker Swarm + SWR + Secrets</td><td>2.1.3、7.1、7.2</td></tr>
+  </tbody>
+</table>
+
+<h2>1.7　七大设计原则分析（与当前实现对齐）</h2>
+<p>下表按面向对象七大设计原则（SOLID + 合成复用 + 迪米特法则）逐项分析权限管理系统（含结构化、DDD、满血模型与函数式核心）的落地方式，后续第 2～8 章与详细设计说明书均以这些原则为设计准绳。</p>
+<p class="tcap">表 1-3　七大设计原则落地分析</p>
+<table>
+  <thead><tr><th style="width:16%">设计原则</th><th style="width:56%">系统落地方式</th><th style="width:28%">代码位置 / 体现</th></tr></thead>
+  <tbody>
+    <tr><td>单一职责原则（SRP）</td><td>Controller 只做 HTTP 适配/校验/DTO→VO；Service/UseCase 只做业务编排；JPA/Adapter 只做持久化；CryptoComponent 只做密码学原语；前端每个卡片/弹窗独立承担一个视觉区块。</td><td><code>api.admin.*Controller</code>、<code>RoleService</code> / <code>RoleManagementUseCase</code>、<code>infrastructure.crypto.CryptoComponent</code>、<code>web/src/views/*/components</code></td></tr>
+    <tr><td>开闭原则（OCP）</td><td>RBAC2 约束新增类型只需实现 <code>ConstraintRule</code> 并注册为 Bean，<code>ConstraintEngine</code> 自动收集，不改引擎与两套写后端；接入新业务系统仅登记数据即可生效。</td><td><code>service.functional.constraint.*</code>、<code>config.ConstraintConfiguration</code>、<code>service/port</code></td></tr>
+    <tr><td>里氏替换原则（LSP）</td><td><code>RoleUseCase</code> 等端口的两套实现（structured / ddd）对外行为等价，可被同一 Controller 替换使用；<code>LogStore</code> 的 <code>MongoLogStore</code> 与 <code>JpaLogStore</code> 可无缝切换。</td><td><code>service.port.*</code>、<code>DddRoleService</code> / <code>RoleService</code>、<code>MongoLogStore</code> / <code>JpaLogStore</code>、<code>ApiParityContractTest</code></td></tr>
+    <tr><td>接口隔离原则（ISP）</td><td>用例端口按能力拆分（RoleUseCase、IdentityUseCase、PermissionUseCase、LogStore 等），不强迫调用方依赖无关方法；DDD 仓储端口只暴露领域所需查询；前端 API 按资源拆分。</td><td><code>service.port.role/identity/log/constraint</code>、<code>service.ddd.domain.repository</code>、<code>web/src/api/*.api.ts</code></td></tr>
+    <tr><td>依赖倒置原则（DIP）</td><td>DDD application/domain 只依赖领域仓储端口与应用端口；基础设施通过 Adapter 实现（JPA、MongoDB、BCrypt/AES/HMAC、Redis）；架构测试禁止 application/domain 引用 jakarta.persistence 或 infrastructure。</td><td><code>service.ddd.application/domain</code>、<code>infrastructure.persistence.ddd.adapter</code>、<code>CodingConventionArchitectureTest</code></td></tr>
+    <tr><td>合成复用原则（CRP）</td><td>两套后端复用同一 <code>service.port</code> 契约、同一 <code>service.functional</code> 约束/签名纯函数、同一 <code>CryptoComponent</code>/<code>LogStore</code>/<code>ConstraintChecker</code>，通过组合而非继承复用；前端复用工作区与表单组件。</td><td><code>service.functional.*</code>、<code>infrastructure.crypto</code>、<code>web/src/components/workspace</code>、<code>web/src/composables</code></td></tr>
+    <tr><td>迪米特法则（LoD / 最少知识）</td><td>模块间只通过端口/用例接口通信，Controller 不直接访问 Repository；前端页面只调用 API 模块，不直接拼接 HTTP；对外只暴露 VO/DTO，不泄漏实体与内部实现。</td><td><code>api → service.port → service / infrastructure</code>、<code>web/src/api</code>、<code>api.admin.vo</code></td></tr>
+  </tbody>
+</table>
+
+<h2>1.8　系统体系结构、领域模型与三种设计对比（实现对齐）</h2>
+<p><b>系统体系结构：</b>采用“同应用、同 API、同数据库、双 Service 实现”的分层架构。共享层为 <code>com.polyauth.api</code>、<code>service.port</code>、<code>infrastructure</code>、<code>config</code>；写路径由 <code>service.structured</code>（事务脚本）与 <code>service.ddd</code>（领域驱动）两套等价实现按 <code>app.backend-strategy</code> 装载其一；<code>service.functional</code> 为无状态纯函数核心（约束规则、签名规范）；<code>service.ddd.reactive</code> 为满血模型专用的 WebFlux + R2DBC 高频只读进程；前端 <code>web/</code> 为 Vue 3 + Pinia + Element Plus 管理后台，只依赖统一 HTTP API。</p>
+<p><b>领域模型（DDD）：</b>聚合根包括 <code>UserAccount</code>（账号状态与密码）、<code>Role</code>（角色与多继承）、<code>RoleGrant</code>（用户-角色授权）、<code>RolePermissionGrant</code>（角色-权限授权）、<code>RoleExclusion</code>（互斥关系）、<code>Organization</code>（组织树）、<code>TokenSession</code>（令牌会话）；领域服务为 <code>RoleHierarchy</code>（继承展开/防环）与 <code>PermissionResolver</code>（权限聚合/覆盖判定）；值对象/记录包括 <code>PermissionFact</code>、<code>ExternalAuditRecord</code> 等；持久化与外部能力通过领域仓储端口与基础设施 Adapter 解耦。核心业务模型同时见 <code>docs/05_ER图实体说明.adoc</code> 与详细设计 7.3 节。</p>
+<p class="tcap">表 1-4　三种核心设计对比（结构化 / DDD / 满血模型）</p>
+<table>
+  <thead><tr><th style="width:14%">维度</th><th style="width:29%">结构化设计（service.structured）</th><th style="width:29%">DDD 设计（service.ddd）</th><th style="width:28%">满血模型设计（service.ddd.reactive）</th></tr></thead>
+  <tbody>
+    <tr><td>核心抽象</td><td>Service 事务脚本过程</td><td>聚合根 + 领域服务 + 用例 + 端口/适配器</td><td>函数式 RouterFunction + 无阻塞 Handler + R2DBC 仓储</td></tr>
+    <tr><td>规则位置</td><td>Service 方法内分支与步骤</td><td>领域对象/领域服务/用例编排</td><td>只读 SQL（递归 CTE），不承载写规则</td></tr>
+    <tr><td>数据访问</td><td>Spring Data JPA Repository</td><td>领域仓储端口 ← JPA Adapter</td><td>Spring Data R2DBC DatabaseClient（r2dbc-mysql）</td></tr>
+    <tr><td>事务与并发</td><td>Service @Transactional + Redis 锁/幂等</td><td>用例级事务 + 端口适配</td><td>响应式非阻塞、只读无事务</td></tr>
+    <tr><td>典型场景</td><td>写路径与快速排障、流程直观</td><td>复杂领域规则、可替换持久化与独立测试</td><td>高频权限查询、避免 N+1</td></tr>
+    <tr><td>共享复用</td><td colspan="3">两套写后端共享 service.port、service.functional 约束/签名核心与基础设施；三者共享同一数据库与权限语义。函数式设计（ConstraintRule/ConstraintEngine/SignatureSpec）作为横切纯函数核心被前两者复用。</td></tr>
   </tbody>
 </table>
 
@@ -383,7 +417,7 @@
   <img src="概要设计图/fig3-1-package.svg" alt="系统包图">
   <figcaption>图 3-1　系统包图（逻辑分层）</figcaption>
 </figure>
-<p>后端按 <code>com.iam.platform</code> 根包划分为四个子包，前端 <code>web</code> 作为独立构建产物：</p>
+<p>后端按 <code>com.polyauth</code> 根包组织（实际包：<code>api</code>、<code>service.port</code>、<code>service.structured</code>、<code>service.ddd</code>、<code>service.functional</code>、<code>infrastructure</code>、<code>config</code>；从传统分层视角可概括为四个逻辑层），前端 <code>web</code> 作为独立构建产物：</p>
 <ul>
   <li><b>interfaces（接口层）：</b>管理端 Controller、开放鉴权 Controller、认证/签名拦截器、请求追踪与幂等过滤器、统一异常处理。职责是协议适配与参数转换，<b>不写业务规则</b>。</li>
   <li><b>application（应用层）：</b>按业务能力划分为 auth、account、organization、role、permission、system、api、datascope、decision、openapi、log、expiration、idempotency 等子包。事务边界、权限守卫、状态机与判定规则全部在本层。</li>

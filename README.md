@@ -221,7 +221,7 @@ xlsx 数据源与导入脚本，详见 [scripts/import-municipal/README.md](scri
 ```bash
 ./mvnw clean test
 # 主 MVC 应用需显式指定 main class（仓库同时包含满血模型的响应式入口）
-./mvnw -Dspring-boot.run.main-class=com.polyauth.PolyAuthApplication \
+./mvnw -Dstart-class=com.polyauth.PolyAuthApplication \
   -Dspring-boot.run.arguments="--app.backend-strategy=structured" spring-boot:run
 ```
 
@@ -230,7 +230,7 @@ xlsx 数据源与导入脚本，详见 [scripts/import-municipal/README.md](scri
 切换到 DDD 策略（同一 JAR、同一端口、同一数据库）：
 
 ```bash
-./mvnw -Dspring-boot.run.main-class=com.polyauth.PolyAuthApplication \
+./mvnw -Dstart-class=com.polyauth.PolyAuthApplication \
   -Dspring-boot.run.arguments="--app.backend-strategy=ddd" spring-boot:run
 ```
 
@@ -246,7 +246,7 @@ xlsx 数据源与导入脚本，详见 [scripts/import-municipal/README.md](scri
 满血模型（DDD）专享的 WebFlux + R2DBC 高频只读 API（默认端口 8081）：
 
 ```bash
-./mvnw -Dspring-boot.run.main-class=com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication \
+./mvnw -Dstart-class=com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication \
   -Dspring-boot.run.profiles=reactive spring-boot:run
 ```
 

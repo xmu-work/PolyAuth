@@ -22,6 +22,8 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <jjwt.version>0.12.6</jjwt.version>
+        <!-- 默认打包入口；运行满血模型时可用 -Dstart-class 覆盖 -->
+        <start-class>com.polyauth.PolyAuthApplication</start-class>
     </properties>
 
     <repositories>
@@ -203,7 +205,7 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <!-- 仓库同时包含主 MVC 入口与响应式入口，打包时显式指定主入口避免歧义 -->
-                    <mainClass>com.polyauth.PolyAuthApplication</mainClass>
+                    <mainClass>${start-class}</mainClass>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>
