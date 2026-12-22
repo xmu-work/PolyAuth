@@ -13,7 +13,13 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  */
 @Configuration
 @ConditionalOnProperty(name = "app.backend-strategy", havingValue = "ddd")
-@EntityScan(basePackages = "com.polyauth.infrastructure.persistence.ddd.entity")
-@EnableJpaRepositories(basePackages = "com.polyauth.infrastructure.persistence.ddd.repository")
+@EntityScan(basePackages = {
+        "com.polyauth.infrastructure.persistence.ddd.entity",
+        "com.polyauth.infrastructure.persistence.constraint.entity"
+})
+@EnableJpaRepositories(basePackages = {
+        "com.polyauth.infrastructure.persistence.ddd.repository",
+        "com.polyauth.infrastructure.persistence.constraint.repository"
+})
 public class DddPersistenceConfiguration {
 }

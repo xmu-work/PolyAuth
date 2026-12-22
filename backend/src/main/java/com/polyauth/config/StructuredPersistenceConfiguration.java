@@ -14,7 +14,13 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @Configuration
 @ConditionalOnProperty(
         name = "app.backend-strategy", havingValue = "structured", matchIfMissing = true)
-@EntityScan(basePackages = "com.polyauth.infrastructure.persistence.structured.entity")
-@EnableJpaRepositories(basePackages = "com.polyauth.infrastructure.persistence.structured.repository")
+@EntityScan(basePackages = {
+        "com.polyauth.infrastructure.persistence.structured.entity",
+        "com.polyauth.infrastructure.persistence.constraint.entity"
+})
+@EnableJpaRepositories(basePackages = {
+        "com.polyauth.infrastructure.persistence.structured.repository",
+        "com.polyauth.infrastructure.persistence.constraint.repository"
+})
 public class StructuredPersistenceConfiguration {
 }

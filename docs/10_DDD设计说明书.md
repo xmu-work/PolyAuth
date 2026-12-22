@@ -94,7 +94,7 @@ api → service.port → service.ddd.adapter → service.ddd.application → ser
 - 密码学：`AesNameCipher`、`Pbkdf2PasswordVerifier`（优先 BCrypt 并兼容历史 PBKDF2）、`HmacTokenSecretHasher`；
 - 日志：`MongoAuditTrailAdapter`、`MongoAuditQueryRepositoryAdapter`、`MongoExternalAuditLogRepositoryAdapter`（`LOG_STORE=mongodb` 默认）；`JpaAuditTrailAdapter` 等作为 JPA 回退；
 - 缓存：`PermissionAccessUseCase` 的 `@Cacheable("permissionIds"/"userRoleCodes")` 与 `RoleManagementUseCase` 的 `@CacheEvict`；
-- 约束存储：`JdbcRelationConstraintStore` 实现 `RelationConstraintPort` 与 `RelationConstraintStore`。
+- 约束存储：`JpaRelationConstraintStore` 实现 `RelationConstraintPort` 与 `RelationConstraintStore`。
 
 ## 5. 关键流程
 

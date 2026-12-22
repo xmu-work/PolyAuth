@@ -67,6 +67,33 @@ class TechStackConstraintTest {
     }
 
     @Test
+    @DisplayName("源码不直接使用 Spring JDBC API")
+    void sourceCodeDoesNotUseSpringJdbc() throws IOException {
+        Path sourceRoot = backendRoot().resolve("src");
+        List<String> violations;
+        try (var paths = Files.walk(sourceRoot)) {
+            violations = paths
+                    .filter(path -> path.toString().endsWith(".java"))
+                    .filter(path -> !path.getFileName().toString()
+                            .equals("TechStackConstraintTest.java"))
+                    .filter(path -> {
+                        try {
+                            String content = Files.readString(path, StandardCharsets.UTF_8);
+                            return content.contains("import org.springframework.jdbc")
+                                    || content.contains("import java.sql");
+                        } catch (IOException exception) {
+                            throw new IllegalStateException(exception);
+                        }
+                    })
+                    .map(Path::toString)
+                    .toList();
+        }
+        assertThat(violations)
+                .as("直接使用 Spring JDBC 的源码文件")
+                .isEmpty();
+    }
+
+    @Test
     @DisplayName("七项 Spring 技术栈均存在实际落地代码")
     void sevenSpringTechnologiesHaveConcreteUsages() throws IOException {
         Path main = backendRoot().resolve("src/main/java");

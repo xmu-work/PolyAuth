@@ -12,6 +12,7 @@ import com.polyauth.service.structured.organization.OrganizationService;
 import com.polyauth.service.structured.permission.PermissionService;
 import com.polyauth.service.structured.role.RoleService;
 import com.polyauth.service.structured.system.SystemService;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.List;
 import java.util.Map;
@@ -75,7 +76,10 @@ class StructuredApiSmokeTest {
     private OrganizationService organizations;
 
     @Autowired
-    private JdbcTemplate jdbc;
+    private EntityManager entityManager;
+
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
     private Long seededUserId;
     private String token;
@@ -140,14 +144,18 @@ class StructuredApiSmokeTest {
      * 每个用例都从空库开始，避免唯一键与登录态互相污染。
      */
     private void clearDatabase() {
-        jdbc.execute("SET REFERENTIAL_INTEGRITY FALSE");
-        for (String table : List.of(
-                "iam_log", "iam_token", "iam_user_role", "iam_role_permission",
-                "iam_role_parent", "iam_role_exclusion", "iam_api", "iam_permission",
-                "iam_user", "iam_org", "iam_role", "iam_system")) {
-            jdbc.execute("TRUNCATE TABLE " + table);
-        }
-        jdbc.execute("SET REFERENTIAL_INTEGRITY TRUE");
+        transactionTemplate.executeWithoutResult(status -> {
+            entityManager.createNativeQuery("SET REFERENTIAL_INTEGRITY FALSE")
+                    .executeUpdate();
+            for (String table : List.of(
+                    "iam_log", "iam_token", "iam_user_role", "iam_role_permission",
+                    "iam_role_parent", "iam_role_exclusion", "iam_api", "iam_permission",
+                    "iam_user", "iam_org", "iam_role", "iam_system")) {
+                entityManager.createNativeQuery("TRUNCATE TABLE " + table).executeUpdate();
+            }
+            entityManager.createNativeQuery("SET REFERENTIAL_INTEGRITY TRUE")
+                    .executeUpdate();
+        });
     }
 
     private HttpEntity<Void> authorized() {

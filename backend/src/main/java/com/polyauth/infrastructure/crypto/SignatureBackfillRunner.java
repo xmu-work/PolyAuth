@@ -1,24 +1,25 @@
 package com.polyauth.infrastructure.crypto;
 
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 
 /**
  * 为历史用户与关系数据补齐 HMAC 签名。
  *
  * <p>启动后一次性扫描三张表；签名缺失或与当前内容不一致时重写。
+ * 通过 Spring Data JPA 的 {@link EntityManager} 读写现有策略实体对应的表，
  * 通过 {@code app.signature.backfill=false} 可关闭（测试环境默认关闭）。
  */
 @Component
@@ -29,35 +30,46 @@ public class SignatureBackfillRunner implements ApplicationRunner {
     private static final Logger LOGGER =
             LoggerFactory.getLogger(SignatureBackfillRunner.class);
 
-    private final JdbcTemplate jdbcTemplate;
+    private final EntityManager entityManager;
+    private final TransactionTemplate transactionTemplate;
     private final RelationSignatureService signatureService;
 
     @Override
     public void run(ApplicationArguments args) {
         try {
-            int users = backfillUsers();
-            int grants = backfillUserRoles();
-            int permissions = backfillRolePermissions();
+            BackfillResult result = transactionTemplate.execute(status -> {
+                int users = backfillUsers();
+                int grants = backfillUserRoles();
+                int permissions = backfillRolePermissions();
+                return new BackfillResult(users, grants, permissions);
+            });
+            if (result == null) {
+                result = new BackfillResult(0, 0, 0);
+            }
             LOGGER.info("HMAC 签名补签完成：用户 {} 条，用户-角色 {} 条，角色-权限 {} 条",
-                    users, grants, permissions);
+                    result.users(), result.grants(), result.rolePermissions());
         } catch (Exception exception) {
             LOGGER.warn("HMAC 签名补签跳过：{}", exception.getMessage());
         }
     }
 
     private int backfillUsers() {
-        List<UserRow> rows = jdbcTemplate.query(
+        List<Object[]> rows = entityManager.createNativeQuery(
                 "SELECT id, user_no, name_enc, phone_enc, org_id, post, "
-                        + "account_status, is_deleted, signature FROM iam_user",
-                (resultSet, rowNum) -> mapUser(resultSet));
+                        + "account_status, is_deleted, signature FROM iam_user")
+                .getResultList();
         int updated = 0;
-        for (UserRow row : rows) {
-            String expected = signatureService.signUser(row.id(), row.userNo(),
-                    row.nameEnc(), row.phoneEnc(), row.orgId(), row.post(),
-                    row.accountStatus(), row.deleted());
-            if (!expected.equals(row.signature())) {
-                jdbcTemplate.update("UPDATE iam_user SET signature = ? WHERE id = ?",
-                        expected, row.id());
+        for (Object[] row : rows) {
+            UserRow user = mapUser(row);
+            String expected = signatureService.signUser(user.id(), user.userNo(),
+                    user.nameEnc(), user.phoneEnc(), user.orgId(), user.post(),
+                    user.accountStatus(), user.deleted());
+            if (!expected.equals(user.signature())) {
+                entityManager.createNativeQuery(
+                                "UPDATE iam_user SET signature = ? WHERE id = ?")
+                        .setParameter(1, expected)
+                        .setParameter(2, user.id())
+                        .executeUpdate();
                 updated++;
             }
         }
@@ -65,18 +77,22 @@ public class SignatureBackfillRunner implements ApplicationRunner {
     }
 
     private int backfillUserRoles() {
-        List<GrantRow> rows = jdbcTemplate.query(
+        List<Object[]> rows = entityManager.createNativeQuery(
                 "SELECT id, user_id, role_id, status, effective_time, expire_time, "
-                        + "signature FROM iam_user_role",
-                (resultSet, rowNum) -> mapGrant(resultSet));
+                        + "signature FROM iam_user_role")
+                .getResultList();
         int updated = 0;
-        for (GrantRow row : rows) {
+        for (Object[] row : rows) {
+            GrantRow grant = mapGrant(row);
             String expected = signatureService.signUserRole(
-                    row.userId(), row.roleId(), row.status(),
-                    row.effectiveTime(), row.expireTime());
-            if (!expected.equals(row.signature())) {
-                jdbcTemplate.update("UPDATE iam_user_role SET signature = ? WHERE id = ?",
-                        expected, row.id());
+                    grant.userId(), grant.roleId(), grant.status(),
+                    grant.effectiveTime(), grant.expireTime());
+            if (!expected.equals(grant.signature())) {
+                entityManager.createNativeQuery(
+                                "UPDATE iam_user_role SET signature = ? WHERE id = ?")
+                        .setParameter(1, expected)
+                        .setParameter(2, grant.id())
+                        .executeUpdate();
                 updated++;
             }
         }
@@ -84,66 +100,85 @@ public class SignatureBackfillRunner implements ApplicationRunner {
     }
 
     private int backfillRolePermissions() {
-        List<RolePermissionRow> rows = jdbcTemplate.query(
+        List<Object[]> rows = entityManager.createNativeQuery(
                 "SELECT id, role_id, permission_id, allowed_action, signature "
-                        + "FROM iam_role_permission",
-                (resultSet, rowNum) -> mapRolePermission(resultSet));
+                        + "FROM iam_role_permission")
+                .getResultList();
         int updated = 0;
-        for (RolePermissionRow row : rows) {
+        for (Object[] row : rows) {
+            RolePermissionRow grant = mapRolePermission(row);
             String expected = signatureService.signRolePermission(
-                    row.roleId(), row.permissionId(), row.allowedAction());
-            if (!expected.equals(row.signature())) {
-                jdbcTemplate.update(
-                        "UPDATE iam_role_permission SET signature = ? WHERE id = ?",
-                        expected, row.id());
+                    grant.roleId(), grant.permissionId(), grant.allowedAction());
+            if (!expected.equals(grant.signature())) {
+                entityManager.createNativeQuery(
+                                "UPDATE iam_role_permission SET signature = ? WHERE id = ?")
+                        .setParameter(1, expected)
+                        .setParameter(2, grant.id())
+                        .executeUpdate();
                 updated++;
             }
         }
         return updated;
     }
 
-    private UserRow mapUser(ResultSet resultSet) throws SQLException {
+    private UserRow mapUser(Object[] row) {
         return new UserRow(
-                resultSet.getLong("id"),
-                resultSet.getString("user_no"),
-                resultSet.getString("name_enc"),
-                resultSet.getString("phone_enc"),
-                nullableLong(resultSet, "org_id"),
-                resultSet.getString("post"),
-                resultSet.getString("account_status"),
-                resultSet.getInt("is_deleted"),
-                resultSet.getString("signature"));
+                numberToLong(row[0]),
+                stringValue(row[1]),
+                stringValue(row[2]),
+                stringValue(row[3]),
+                numberToLong(row[4]),
+                stringValue(row[5]),
+                stringValue(row[6]),
+                row[7] == null ? 0 : ((Number) row[7]).intValue(),
+                stringValue(row[8]));
     }
 
-    private GrantRow mapGrant(ResultSet resultSet) throws SQLException {
+    private GrantRow mapGrant(Object[] row) {
         return new GrantRow(
-                resultSet.getLong("id"),
-                resultSet.getLong("user_id"),
-                resultSet.getLong("role_id"),
-                resultSet.getString("status"),
-                nullableDateTime(resultSet, "effective_time"),
-                nullableDateTime(resultSet, "expire_time"),
-                resultSet.getString("signature"));
+                numberToLong(row[0]),
+                numberToLong(row[1]),
+                numberToLong(row[2]),
+                stringValue(row[3]),
+                dateTimeValue(row[4]),
+                dateTimeValue(row[5]),
+                stringValue(row[6]));
     }
 
-    private RolePermissionRow mapRolePermission(ResultSet resultSet) throws SQLException {
+    private RolePermissionRow mapRolePermission(Object[] row) {
         return new RolePermissionRow(
-                resultSet.getLong("id"),
-                resultSet.getLong("role_id"),
-                resultSet.getLong("permission_id"),
-                resultSet.getString("allowed_action"),
-                resultSet.getString("signature"));
+                numberToLong(row[0]),
+                numberToLong(row[1]),
+                numberToLong(row[2]),
+                stringValue(row[3]),
+                stringValue(row[4]));
     }
 
-    private Long nullableLong(ResultSet resultSet, String column) throws SQLException {
-        long value = resultSet.getLong(column);
-        return resultSet.wasNull() ? null : value;
+    private Long numberToLong(Object value) {
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        return value == null ? null : Long.valueOf(value.toString());
     }
 
-    private LocalDateTime nullableDateTime(ResultSet resultSet, String column)
-            throws SQLException {
-        Timestamp value = resultSet.getTimestamp(column);
-        return value == null ? null : value.toLocalDateTime();
+    private String stringValue(Object value) {
+        return value == null ? null : value.toString();
+    }
+
+    private LocalDateTime dateTimeValue(Object value) {
+        if (value == null) {
+            return null;
+        }
+        if (value instanceof LocalDateTime dateTime) {
+            return dateTime;
+        }
+        if (value instanceof Date date) {
+            return LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
+        }
+        return LocalDateTime.parse(value.toString().replace(' ', 'T'));
+    }
+
+    private record BackfillResult(int users, int grants, int rolePermissions) {
     }
 
     private record UserRow(Long id, String userNo, String nameEnc, String phoneEnc,

@@ -1701,7 +1701,7 @@ S1/S2/S4/S5/S7 已落地：批量查询与版本快照、fail-closed 拦截、�
 * 不可变事实与上下文：`ConstraintFact`、`ConstraintContext`；求值规则接口 `ConstraintRule`（扩展点），内置
   `CardinalityConstraintRule`（区间边界）、`MutualExclusionConstraintRule`（互斥集合）、`CoexistenceConstraintRule`（任一出现需全部出现）。
 * 规则通过 `ConstraintConfiguration` 注册为 Spring Bean，`ConstraintEngine` 自动收集全部规则；新增约束类型无需修改引擎与两套后端（开闭原则）。
-* 事实存储：`JdbcRelationConstraintStore` 读写 `iam_relation_constraint` 与 `iam_relation_constraint_item`，并把历史
+* 事实存储：`JpaRelationConstraintStore` 读写 `iam_relation_constraint` 与 `iam_relation_constraint_item`，并把历史
   `iam_role_exclusion` 适配为二元互斥事实；两套后端共享同表同语义。
 * 接入：结构化 `RoleService.checkRelationConstraints/checkRolePermissionConstraints`；DDD `RoleManagementUseCase` 同名方法；
   约束管理分别由 `ConstraintService` 与 `RelationConstraintManagementUseCase` 实现，REST 为 `ConstraintController`（`GET/POST /constraints`、`DELETE /constraints/{constraintId}`）。

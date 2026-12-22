@@ -680,7 +680,7 @@ a| 3a. 导出明文敏感信息需授权，导出动作本身记录日志。
 |===
 | 编号 | 要求 | 实现方式 | 状态
 
-| T-1 | RBAC2：用户-角色与角色-权限两个关系域上实现基数、互斥、共现三类约束；约束设计满足开闭原则 | `service.functional.constraint`：`ConstraintRule` 扩展点 + `ConstraintEngine` 自动收集 Bean；`CardinalityConstraintRule`/`MutualExclusionConstraintRule`/`CoexistenceConstraintRule`；`ConstraintChecker` + `JdbcRelationConstraintStore`；结构化 `RoleService` 与 DDD `RoleManagementUseCase` 在授予/绑定/解绑前后按变更后集合求值，冲突返回 3012 | 已实现（双后端）
+| T-1 | RBAC2：用户-角色与角色-权限两个关系域上实现基数、互斥、共现三类约束；约束设计满足开闭原则 | `service.functional.constraint`：`ConstraintRule` 扩展点 + `ConstraintEngine` 自动收集 Bean；`CardinalityConstraintRule`/`MutualExclusionConstraintRule`/`CoexistenceConstraintRule`；`ConstraintChecker` + `JpaRelationConstraintStore`；结构化 `RoleService` 与 DDD `RoleManagementUseCase` 在授予/绑定/解绑前后按变更后集合求值，冲突返回 3012 | 已实现（双后端）
 
 | T-2 | 密码 BCrypt；姓名/电话 AES 加解密；用户信息、用户-角色、角色-权限 HMAC 签名防篡改 | `CryptoComponent`（`BCryptPasswordEncoder(12)`、AES-256-GCM、HMAC-SHA256、脱敏）；`RelationSignatureService` + `SignatureSpec` 对 `iam_user`/`iam_user_role`/`iam_role_permission` 签名；两套后端写签读验，`SignatureBackfillRunner` 启动补签 | 已实现（双后端）
 
