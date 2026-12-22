@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="5906" height="1492" viewBox="0 0 5906 1492" font-family="SimSun, 宋体, serif">
+<rect width="5906" height="1492" fill="#ffffff"/>
+<text x="2953.2" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">三模型对比 · DDD 后端：查询用户有效权限</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">同一功能：DddDecisionService 适配用例接口，PermissionAccessUseCase 编排领域仓储端口。</text>
+<rect x="44.0" y="1094.0" width="5818.4" height="134.0" rx="0.0" fill="#f7fbff" fill-opacity="0.72" stroke="#72839a" stroke-width="1.4" stroke-dasharray="5 4"/>
+<rect x="70.0" y="108.0" width="180.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="160.0" y1="170.0" x2="160.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="160.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">caller: 调用方</text>
+<rect x="460.0" y="108.0" width="300.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="610.0" y1="170.0" x2="610.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="610.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">openApiController: OpenApiController</text>
+<rect x="970.0" y="108.0" width="300.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1120.0" y1="170.0" x2="1120.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1120.0" y="143.8" font-size="13.4" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">dddDecisionService: DddDecisionService</text>
+<rect x="1480.0" y="108.0" width="360.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="1660.0" y1="170.0" x2="1660.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="1660.0" y="143.4" font-size="12.2" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">permissionAccessUseCase: PermissionAccessUseCase</text>
+<rect x="2050.0" y="108.0" width="320.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2210.0" y1="170.0" x2="2210.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2210.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">userRepository: UserAccountRepository</text>
+<rect x="2580.0" y="108.0" width="320.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="2740.0" y1="170.0" x2="2740.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="2740.0" y="143.8" font-size="13.3" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">roleGrantRepository: RoleGrantRepository</text>
+<rect x="3110.0" y="108.0" width="265.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="3242.5" y1="170.0" x2="3242.5" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="3242.5" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">roleRepository: RoleRepository</text>
+<rect x="3585.0" y="108.0" width="350.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="3760.0" y1="170.0" x2="3760.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="3760.0" y="143.3" font-size="11.9" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">rolePermissionRepository: RolePermissionRepository</text>
+<rect x="4145.0" y="108.0" width="350.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="4320.0" y1="170.0" x2="4320.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="4320.0" y="142.8" font-size="10.5" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">permissionCatalogRepository: PermissionCatalogRepository</text>
+<rect x="4705.0" y="108.0" width="180.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="4795.0" y1="170.0" x2="4795.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="4795.0" y="144.0" font-size="14.0" fill="#172033" text-anchor="middle" font-family="SimSun, 宋体, serif">clock: Clock</text>
+<rect x="5095.0" y="108.0" width="286.0" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="5238.0" y1="170.0" x2="5238.0" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="5238.0" y="130.0" font-size="14.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«MetaClass»</text>
+<text x="5238.0" y="154.0" font-size="14.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">: PermissionResolver</text>
+<rect x="5591.0" y="108.0" width="245.4" height="62.0" rx="6.0" fill="#f8fafc" fill-opacity="1.00" stroke="#4f647a" stroke-width="2.0"/>
+<line x1="5713.7" y1="170.0" x2="5713.7" y2="1438.0" stroke="#7b8a9d" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="5713.7" y="130.0" font-size="14.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«MetaClass»</text>
+<text x="5713.7" y="154.0" font-size="14.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">: RoleHierarchy</text>
+<rect x="153.0" y="244.0" width="14.0" height="1106.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="603.0" y="244.0" width="14.0" height="1106.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1113.0" y="276.0" width="14.0" height="1016.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="1653.0" y="320.0" width="14.0" height="926.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2203.0" y="364.0" width="14.0" height="58.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="2733.0" y="454.0" width="14.0" height="58.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="3235.5" y="544.0" width="14.0" height="58.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="3753.0" y="634.0" width="14.0" height="58.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="4313.0" y="724.0" width="14.0" height="58.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="4788.0" y="814.0" width="14.0" height="58.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="5231.0" y="904.0" width="14.0" height="148.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="5706.7" y="948.0" width="14.0" height="58.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<rect x="4313.0" y="1142.0" width="14.0" height="58.0" rx="0.0" fill="#e7eef7" fill-opacity="1.00" stroke="#415269" stroke-width="1.2"/>
+<line x1="167.0" y1="244.0" x2="603.0" y2="244.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="603.0,244.0 594.0,247.8 594.0,240.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="244.9" y="221.0" width="280.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="385.0" y="234.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">01 permissions(userId, systemCode)</text>
+<line x1="617.0" y1="276.0" x2="1113.0" y2="276.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1113.0,276.0 1104.0,279.8 1104.0,272.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="693.4" y="253.0" width="343.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="865.0" y="266.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">02 getUserPermissions(userId, systemCode)</text>
+<line x1="1127.0" y1="320.0" x2="1653.0" y2="320.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="1653.0,320.0 1644.0,323.8 1644.0,316.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1248.2" y="297.0" width="283.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1390.0" y="310.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">03 permissions(userId, systemCode)</text>
+<line x1="1667.0" y1="364.0" x2="2203.0" y2="364.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2203.0,364.0 2194.0,367.8 2194.0,360.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="1853.4" y="341.0" width="163.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1935.0" y="354.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">04 findById(userId)</text>
+<line x1="2203.0" y1="422.0" x2="1667.0" y2="422.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1667.0" y1="422.0" x2="1677.0" y2="417.5" stroke="#415269" stroke-width="1.5"/><line x1="1667.0" y1="422.0" x2="1677.0" y2="426.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1847.0" y="399.0" width="176.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1935.0" y="412.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Optional&lt;UserAccount&gt;</text>
+<line x1="1667.0" y1="454.0" x2="2733.0" y2="454.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="2733.0,454.0 2724.0,457.8 2724.0,450.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2101.5" y="431.0" width="197.0" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2200.0" y="444.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">05 findByUserId(userId)</text>
+<line x1="2733.0" y1="512.0" x2="1667.0" y2="512.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1667.0" y1="512.0" x2="1677.0" y2="507.5" stroke="#415269" stroke-width="1.5"/><line x1="1667.0" y1="512.0" x2="1677.0" y2="516.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2136.4" y="489.0" width="127.3" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2200.0" y="502.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">List&lt;RoleGrant&gt;</text>
+<line x1="1667.0" y1="544.0" x2="3235.5" y2="544.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="3235.5,544.0 3226.5,547.8 3226.5,540.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2402.9" y="521.0" width="96.8" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2451.2" y="534.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">06 findAll()</text>
+<line x1="3235.5" y1="602.0" x2="1667.0" y2="602.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1667.0" y1="602.0" x2="1677.0" y2="597.5" stroke="#415269" stroke-width="1.5"/><line x1="1667.0" y1="602.0" x2="1677.0" y2="606.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2408.6" y="579.0" width="85.3" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2451.2" y="592.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">List&lt;Role&gt;</text>
+<line x1="1667.0" y1="634.0" x2="3753.0" y2="634.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="3753.0,634.0 3744.0,637.8 3744.0,630.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2606.7" y="611.0" width="206.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2710.0" y="624.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">07 findByRoleIds(roleIds)</text>
+<line x1="3753.0" y1="692.0" x2="1667.0" y2="692.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1667.0" y1="692.0" x2="1677.0" y2="687.5" stroke="#415269" stroke-width="1.5"/><line x1="1667.0" y1="692.0" x2="1677.0" y2="696.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2606.7" y="669.0" width="206.5" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2710.0" y="682.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">List&lt;RolePermissionGrant&gt;</text>
+<line x1="1667.0" y1="724.0" x2="4313.0" y2="724.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="4313.0,724.0 4304.0,727.8 4304.0,720.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2878.3" y="701.0" width="223.3" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2990.0" y="714.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">08 findFacts(permissionIds)</text>
+<line x1="4313.0" y1="782.0" x2="1667.0" y2="782.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1667.0" y1="782.0" x2="1677.0" y2="777.5" stroke="#415269" stroke-width="1.5"/><line x1="1667.0" y1="782.0" x2="1677.0" y2="786.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2906.1" y="759.0" width="167.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2990.0" y="772.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">List&lt;PermissionFact&gt;</text>
+<line x1="1667.0" y1="814.0" x2="4788.0" y2="814.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="4788.0,814.0 4779.0,817.8 4779.0,810.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="3176.5" y="791.0" width="102.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="3227.5" y="804.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">09 instant()</text>
+<line x1="4788.0" y1="872.0" x2="1667.0" y2="872.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1667.0" y1="872.0" x2="1677.0" y2="867.5" stroke="#415269" stroke-width="1.5"/><line x1="1667.0" y1="872.0" x2="1677.0" y2="876.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="3176.5" y="849.0" width="102.1" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="3227.5" y="862.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Instant now</text>
+<line x1="1667.0" y1="904.0" x2="5231.0" y2="904.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="5231.0,904.0 5222.0,907.8 5222.0,900.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="3183.3" y="881.0" width="531.3" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="3449.0" y="894.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">10 resolve(grants, roles, permissionGrants, facts, systemCode, now)</text>
+<line x1="5245.0" y1="948.0" x2="5706.7" y2="948.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="5706.7,948.0 5697.7,951.8 5697.7,944.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="5324.2" y="925.0" width="303.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="5475.9" y="938.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">11 activeRoleIds(directRoleIds, lookup)</text>
+<line x1="5706.7" y1="1006.0" x2="5245.0" y2="1006.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="5245.0" y1="1006.0" x2="5255.0" y2="1001.5" stroke="#415269" stroke-width="1.5"/><line x1="5245.0" y1="1006.0" x2="5255.0" y2="1010.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="5433.9" y="983.0" width="83.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="5475.9" y="996.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Set&lt;Long&gt;</text>
+<line x1="5231.0" y1="1052.0" x2="1667.0" y2="1052.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1667.0" y1="1052.0" x2="1677.0" y2="1047.5" stroke="#415269" stroke-width="1.5"/><line x1="1667.0" y1="1052.0" x2="1677.0" y2="1056.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="3372.2" y="1029.0" width="153.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="3449.0" y="1042.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Set&lt;Long&gt; resolved</text>
+<line x1="1667.0" y1="1142.0" x2="4313.0" y2="1142.0" stroke="#172033" stroke-width="1.6"/>
+<polygon points="4313.0,1142.0 4304.0,1145.8 4304.0,1138.2" fill="#172033" stroke="#172033" stroke-width="1"/>
+<rect x="2871.9" y="1119.0" width="236.2" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2990.0" y="1132.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">12 findViewFacts(systemCode)</text>
+<line x1="4313.0" y1="1200.0" x2="1667.0" y2="1200.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1667.0" y1="1200.0" x2="1677.0" y2="1195.5" stroke="#415269" stroke-width="1.5"/><line x1="1667.0" y1="1200.0" x2="1677.0" y2="1204.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="2906.1" y="1177.0" width="167.9" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="2990.0" y="1190.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">List&lt;PermissionFact&gt;</text>
+<line x1="1653.0" y1="1246.0" x2="1127.0" y2="1246.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="1127.0" y1="1246.0" x2="1137.0" y2="1241.5" stroke="#415269" stroke-width="1.5"/><line x1="1127.0" y1="1246.0" x2="1137.0" y2="1250.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="1292.2" y="1223.0" width="195.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="1390.0" y="1236.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Set&lt;Long&gt; permissionIds</text>
+<line x1="1113.0" y1="1292.0" x2="617.0" y2="1292.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="617.0" y1="1292.0" x2="627.0" y2="1287.5" stroke="#415269" stroke-width="1.5"/><line x1="617.0" y1="1292.0" x2="627.0" y2="1296.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="767.2" y="1269.0" width="195.6" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="865.0" y="1282.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">Set&lt;Long&gt; permissionIds</text>
+<line x1="603.0" y1="1324.0" x2="167.0" y2="1324.0" stroke="#415269" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="167.0" y1="1324.0" x2="177.0" y2="1319.5" stroke="#415269" stroke-width="1.5"/><line x1="167.0" y1="1324.0" x2="177.0" y2="1328.5" stroke="#415269" stroke-width="1.5"/>
+<rect x="295.3" y="1301.0" width="179.4" height="20.0" rx="0.0" fill="#ffffff" fill-opacity="0.93" stroke="none" stroke-width="0.0"/>
+<text x="385.0" y="1314.0" font-size="14.0" fill="#415269" text-anchor="middle" font-family="SimSun, 宋体, serif">200 Result&lt;Set&lt;Long&gt;&gt;</text>
+<path d="M1686.0,1332.0 H2050.0 L2066.0,1348.0 V1392.0 H1686.0 Z" fill="#fffbe8" stroke="#b18b2f" stroke-width="1.4"/>
+<path d="M2050.0,1332.0 V1348.0 H2066.0" fill="none" stroke="#b18b2f" stroke-width="1.2"/>
+<text x="1697.0" y="1352.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="SimSun, 宋体, serif">@Cacheable("permissionIds")</text>
+<text x="1697.0" y="1371.0" font-size="13.0" fill="#5d4a18" text-anchor="start" font-family="SimSun, 宋体, serif">应用层编排 + 领域服务纯计算分离</text>
+<path d="M44.0,1094.0 H108.0 V1118.0 H59.0 L44.0,1128.0 Z" fill="#eef4fb" stroke="#72839a" stroke-width="1.4"/>
+<rect x="110.0" y="1095.0" width="285.0" height="23.0" rx="0.0" fill="#ffffff" fill-opacity="0.92" stroke="none" stroke-width="0.0"/>
+<text x="76.0" y="1111.0" font-size="13.5" fill="#40546d" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">opt</text>
+<text x="121.0" y="1112.0" font-size="13.5" fill="#40546d" text-anchor="start" font-family="SimSun, 宋体, serif">[permissionGrants 包含 DATA_VIEW]</text>
+<line x1="42.0" y1="1422.0" x2="5864.4" y2="1422.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="1446.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">计算逻辑抽离为无状态领域服务 PermissionResolver / RoleHierarchy；仓储只负责授权事实读取。</text>
+</svg>

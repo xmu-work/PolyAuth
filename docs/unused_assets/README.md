@@ -9,3 +9,7 @@
 - `07_概要设计说明书.html` → `unused_assets/fig*.svg`
 
 图片生成脚本（`docs/diagram-src/`、`docs/tools/render_previews.py`）的输出目录也已指向本目录。
+
+三模型对比分析文档 `12_问题整合与三模型对比分析.md` 新增/复用的 UML：
+- 新增 `三模型对比_类图_Fullpower_权限查询.png/.svg`、`三模型对比_顺序图_结构化_权限查询.png/.svg`、`三模型对比_顺序图_DDD_权限查询.png/.svg`、`三模型对比_顺序图_Fullpower_权限查询.png/.svg`，均由 `docs/diagram-src/model_comparison_diagrams.py` 生成。
+- 复用 `类图_结构化后端_权限决策.png`、`类图_面向对象后端_权限决策.png`、`顺序图_结构化后端_角色权限授予.png`、`顺序图_面向对象后端_角色权限授予.png`、`详设_时序_M04_授予正常.png`、`详设_时序_M04_互斥异常.png`。

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="993" viewBox="0 0 1900 993" font-family="SimSun, 宋体, serif">
+<rect width="1900" height="993" fill="#ffffff"/>
+<text x="950.0" y="46.0" font-size="27.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">Fullpower 满血模型 · 权限查询类图</text>
+<text x="42.0" y="84.0" font-size="15.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">以 FullpowerPermissionHandler 为中心：函数式路由在上方，R2DBC 只读仓储与非阻塞查询在下方。</text>
+<path d="M950.0,413.0 L950.0,245.0" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="950.0" y1="245.0" x2="955.4" y2="257.0" stroke="#415269" stroke-width="1.5"/><line x1="950.0" y1="245.0" x2="944.6" y2="257.0" stroke="#415269" stroke-width="1.5"/>
+<path d="M1164.6,526.0 L1402.4,526.0" fill="none" stroke="#415269" stroke-width="1.7" stroke-linejoin="round"/>
+<line x1="1402.4" y1="526.0" x2="1390.4" y2="531.4" stroke="#415269" stroke-width="1.5"/><line x1="1402.4" y1="526.0" x2="1390.4" y2="520.6" stroke="#415269" stroke-width="1.5"/>
+<rect x="735.4" y="413.0" width="429.3" height="226.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#1f4e8c" stroke-width="2.0"/>
+<path d="M742.4,413.0 H1157.6 Q1164.6,413.0 1164.6,420.0 V477.0 H735.4 V420.0 Q735.4,413.0 742.4,413.0 Z" fill="#e8f1fc" stroke="none"/>
+<line x1="735.4" y1="477.0" x2="1164.6" y2="477.0" stroke="#1f4e8c" stroke-width="1.5"/>
+<line x1="735.4" y1="516.0" x2="1164.6" y2="516.0" stroke="#1f4e8c" stroke-width="1.2"/>
+<text x="950.0" y="435.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«handler»</text>
+<text x="950.0" y="459.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">FullpowerPermissionHandler</text>
+<text x="747.4" y="496.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- readRepository: FullpowerPermissionReadRepository</text>
+<text x="747.4" y="535.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ permissions(ServerRequest): Mono&lt;ServerResponse&gt;</text>
+<text x="747.4" y="556.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ check(ServerRequest): Mono&lt;ServerResponse&gt;</text>
+<text x="747.4" y="577.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ roleCodes(ServerRequest): Mono&lt;ServerResponse&gt;</text>
+<text x="747.4" y="598.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- badRequest(String): Mono&lt;ServerResponse&gt;</text>
+<text x="747.4" y="619.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- parseLong(String): Long</text>
+<rect x="585.4" y="118.0" width="729.3" height="127.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#6b5b95" stroke-width="2.0"/>
+<path d="M592.4,118.0 H1307.6 Q1314.6,118.0 1314.6,125.0 V182.0 H585.4 V125.0 Q585.4,118.0 592.4,118.0 Z" fill="#f5f1fb" stroke="none"/>
+<line x1="585.4" y1="182.0" x2="1314.6" y2="182.0" stroke="#6b5b95" stroke-width="1.5"/>
+<line x1="585.4" y1="206.0" x2="1314.6" y2="206.0" stroke="#6b5b95" stroke-width="1.2"/>
+<text x="950.0" y="140.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«configuration»</text>
+<text x="950.0" y="164.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">FullpowerPermissionRoutes</text>
+<text x="597.4" y="225.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ highFrequencyPermissionRoutes(FullpowerPermissionHandler): RouterFunction&lt;ServerResponse&gt;</text>
+<rect x="1402.4" y="434.0" width="437.6" height="184.0" rx="7.0" fill="#ffffff" fill-opacity="1.00" stroke="#9a4c4c" stroke-width="2.0"/>
+<path d="M1409.4,434.0 H1833.0 Q1840.0,434.0 1840.0,441.0 V498.0 H1402.4 V441.0 Q1402.4,434.0 1409.4,434.0 Z" fill="#fdf2f2" stroke="none"/>
+<line x1="1402.4" y1="498.0" x2="1840.0" y2="498.0" stroke="#9a4c4c" stroke-width="1.5"/>
+<line x1="1402.4" y1="537.0" x2="1840.0" y2="537.0" stroke="#9a4c4c" stroke-width="1.2"/>
+<text x="1621.2" y="456.0" font-size="12.0" fill="#5a6678" text-anchor="middle" font-style="italic" font-family="SimSun, 宋体, serif">«repository»</text>
+<text x="1621.2" y="480.0" font-size="19.0" fill="#172033" text-anchor="middle" font-weight="bold" font-family="SimSun, 宋体, serif">FullpowerPermissionReadRepository</text>
+<text x="1414.4" y="517.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">- databaseClient: DatabaseClient</text>
+<text x="1414.4" y="556.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findPermissions(Long, String): Flux&lt;PermissionView&gt;</text>
+<text x="1414.4" y="577.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ hasPermission(Long, String, String): Mono&lt;Boolean&gt;</text>
+<text x="1414.4" y="598.0" font-size="13.0" fill="#172033" text-anchor="start" font-family="SimSun, 宋体, serif">+ findRoleCodes(Long): Flux&lt;String&gt;</text>
+<rect x="932.0" y="311.0" width="64.0" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="964.0" y="328.0" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">handler</text>
+<rect x="1224.7" y="495.0" width="117.7" height="22.0" rx="0.0" fill="#ffffff" fill-opacity="0.94" stroke="none" stroke-width="0.0"/>
+<text x="1283.5" y="512.0" font-size="13.0" fill="#1f4e8c" text-anchor="middle" font-family="SimSun, 宋体, serif">readRepository</text>
+<line x1="42.0" y1="923.0" x2="1858.0" y2="923.0" stroke="#d9e2ec" stroke-width="1.0"/>
+<text x="42.0" y="947.0" font-size="13.0" fill="#5a6678" text-anchor="start" font-family="SimSun, 宋体, serif">Fullpower 与 structured/ddd 独立成包：不依赖 JPA、不写事务；仓储持有 DatabaseClient，返回 Flux&lt;PermissionView&gt;(permissionId, permissionCode, permissionName)。</text>
+</svg>
