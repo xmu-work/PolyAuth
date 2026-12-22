@@ -322,6 +322,7 @@ pnpm build
 | DELETE | `/api/v1/roles/{roleId}/exclusions/{excludedRoleId}` | 解除角色互斥 |
 | GET/POST | `/api/v1/constraints` | 查询 / 新建 RBAC2 关系约束（基数、互斥、共现） |
 | DELETE | `/api/v1/constraints/{constraintId}` | 删除关系约束 |
+| POST | `/api/v1/roles/assignments` | 批量为用户授予角色（同一事务内按完整角色集合校验约束） |
 | POST | `/api/v1/roles/{roleId}/assignments` | 将角色分配给用户 |
 | DELETE | `/api/v1/roles/{roleId}/assignments/{userId}` | 撤销用户角色 |
 | GET | `/api/v1/roles/{roleId}/assignments` | 查询角色下的用户分配 |

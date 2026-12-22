@@ -415,7 +415,7 @@ public class RoleService implements RoleUseCase {
     @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public IamUserRole grantRole(Long userId, Long roleId, LocalDateTime expireTime,
                                  Long grantBy, String grantReason) {
-        return lockExecutor.execute("role:grant:" + userId + ":" + roleId,
+        return lockExecutor.execute("role:grant:user:" + userId,
                 () -> transactionTemplate.execute(statusHolder ->
                         grantRoleLocked(userId, roleId, expireTime, grantBy, grantReason,
                                 Set.of(roleId))));
@@ -454,7 +454,7 @@ public class RoleService implements RoleUseCase {
         if (grant != null && GRANT_ACTIVE.equals(grant.getStatus())) {
             throw new BusinessException(ErrorCode.GRANT_DUPLICATE);
         }
-        checkRoleExclusion(userId, roleId);
+        checkRoleExclusions(userId, proposedRoles);
         checkRelationConstraints(userId, proposedRoles);
         Map<String, Object> before = grant == null ? null : grantSnapshot(grant);
         if (grant == null) {
@@ -480,7 +480,8 @@ public class RoleService implements RoleUseCase {
     }
 
     /**
-     * 批量授予角色。每个角色独立加锁并提交，避免外层事务把锁包在未提交事务内。
+     * 批量授予角色：同一用户的所有角色在同一把用户级锁与同一事务内完成，
+     * 共现约束按“本次授予集合 + 已有有效角色”一次性求值，避免单角色逐个授予时误判。
      */
     @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void grantRoles(Long userId, List<Long> roleIds, LocalDateTime expireTime,
@@ -488,14 +489,22 @@ public class RoleService implements RoleUseCase {
         if (roleIds == null || roleIds.isEmpty()) {
             return;
         }
-        Set<Long> proposed = new HashSet<>(roleIds);
-        checkRelationConstraints(userId, proposed);
-        for (Long roleId : roleIds) {
-            lockExecutor.execute("role:grant:" + userId + ":" + roleId,
-                    () -> transactionTemplate.execute(statusHolder ->
-                            grantRoleLocked(userId, roleId, expireTime, grantBy,
-                                    grantReason, proposed)));
+        List<Long> distinctRoleIds = roleIds.stream()
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        if (distinctRoleIds.isEmpty()) {
+            return;
         }
+        lockExecutor.execute("role:grant:user:" + userId,
+                () -> transactionTemplate.execute(statusHolder -> {
+                    Set<Long> proposed = new HashSet<>(distinctRoleIds);
+                    checkRelationConstraints(userId, proposed);
+                    for (Long roleId : distinctRoleIds) {
+                        grantRoleLocked(userId, roleId, expireTime, grantBy, grantReason, proposed);
+                    }
+                    return null;
+                }));
     }
 
     @Transactional
@@ -720,25 +729,25 @@ public class RoleService implements RoleUseCase {
     }
 
     /**
-     * 校验目标用户已拥有的有效角色是否与待授予角色互斥。
+     * 校验待授予角色集合与目标用户已有有效角色之间、以及待授予集合内部是否存在互斥冲突。
      */
-    private void checkRoleExclusion(Long userId, Long roleId) {
-        Set<Long> activeRoleIds = userRoleRepository.findByUserIdAndStatus(userId, GRANT_ACTIVE).stream()
+    private void checkRoleExclusions(Long userId, Collection<Long> proposedRoles) {
+        Set<Long> resulting = userRoleRepository.findByUserIdAndStatus(userId, GRANT_ACTIVE).stream()
                 .filter(grant -> isGrantEffective(grant, LocalDateTime.now()))
                 .map(IamUserRole::getRoleId)
-                .collect(Collectors.toSet());
-        if (activeRoleIds.isEmpty()) {
-            return;
-        }
-        for (IamRoleExclusion exclusion : roleExclusionRepository
-                .findByRoleIdOrExcludedRoleId(roleId, roleId)) {
-            Long peerRoleId = roleId.equals(exclusion.getRoleId())
-                    ? exclusion.getExcludedRoleId()
-                    : exclusion.getRoleId();
-            if (activeRoleIds.contains(peerRoleId)) {
-                throw new BusinessException(
-                        ErrorCode.ROLE_EXCLUSION_CONFLICT,
-                        "角色与已授予角色互斥: " + peerRoleId);
+                .collect(Collectors.toCollection(HashSet::new));
+        resulting.addAll(proposedRoles);
+        for (Long roleId : proposedRoles) {
+            for (IamRoleExclusion exclusion : roleExclusionRepository
+                    .findByRoleIdOrExcludedRoleId(roleId, roleId)) {
+                Long peerRoleId = roleId.equals(exclusion.getRoleId())
+                        ? exclusion.getExcludedRoleId()
+                        : exclusion.getRoleId();
+                if (resulting.contains(peerRoleId)) {
+                    throw new BusinessException(
+                            ErrorCode.ROLE_EXCLUSION_CONFLICT,
+                            "角色与已授予角色互斥: " + peerRoleId);
+                }
             }
         }
     }

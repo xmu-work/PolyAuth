@@ -3,12 +3,11 @@ import { computed, reactive, ref, watch } from 'vue'
 import dayjs from 'dayjs'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Promotion } from '@element-plus/icons-vue'
-import { grantRole, listRoles, listUserRoles, revokeRole } from '@/api/role.api'
+import { grantRoles, listRoles, listUserRoles, revokeRole } from '@/api/role.api'
 import { useDict } from '@/composables/useDict'
 import { AccountStatus, GrantStatus, type GrantStatusCode } from '@/constants/enums'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
 import { refreshAccessRoutes } from '@/router/access'
-import { useAuthStore } from '@/stores/auth.store'
 import { usePermissionStore } from '@/stores/permission.store'
 import type { Role, UserRole } from '@/types/role.types'
 import type { User } from '@/types/user.types'
@@ -22,7 +21,6 @@ const props = defineProps<{
 const emit = defineEmits<{ changed: [] }>()
 const visible = defineModel<boolean>({ default: false })
 
-const authStore = useAuthStore()
 const permissionStore = usePermissionStore()
 const { dictLabel, grantStatusOptions } = useDict()
 
@@ -122,16 +120,15 @@ async function handleGrant(): Promise<void> {
   const grantedNames: string[] = []
   submitting.value = true
   try {
-    for (const roleId of targetRoleIds) {
-      await grantRole({
-        userId: user.id,
-        roleId,
-        expireTime: form.expireTime || undefined,
-        grantBy: authStore.userId ?? undefined,
-        grantReason: form.grantReason.trim() || '管理员分配角色',
-      })
-      grantedNames.push(roleMap.value.get(roleId)?.roleName ?? `#${roleId}`)
-    }
+    await grantRoles({
+      userId: user.id,
+      roleIds: targetRoleIds,
+      expireTime: form.expireTime || undefined,
+      grantReason: form.grantReason.trim() || '管理员分配角色',
+    })
+    grantedNames.push(
+      ...targetRoleIds.map((roleId) => roleMap.value.get(roleId)?.roleName ?? `#${roleId}`),
+    )
     ElMessage.success(
       `已将「${grantedNames.join('」「')}」授予「${user.realName}」`,
     )

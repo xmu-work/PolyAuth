@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { InternalAxiosRequestConfig } from 'axios'
 import request from '@/utils/request'
-import { deleteRole, listRoleAssignments, updateRole } from '@/api/role.api'
+import { deleteRole, grantRoles, listRoleAssignments, updateRole } from '@/api/role.api'
 
 const originalAdapter = request.defaults.adapter
 
@@ -117,5 +117,29 @@ describe('角色删除', () => {
     expect(requests).toHaveLength(1)
     expect(requests[0]?.method).toBe('delete')
     expect(requests[0]?.url).toBe('/roles/12')
+  })
+})
+
+
+describe('批量授予角色', () => {
+  it('批量授予角色以逗号分隔 roleIds 调用 POST /roles/assignments', async () => {
+    const requests: InternalAxiosRequestConfig[] = []
+    request.defaults.adapter = async (config) => {
+      requests.push(config)
+      return {
+        data: { code: 0, message: 'success', data: null, timestamp: '2026-11-22T20:00:00' },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      }
+    }
+
+    await grantRoles({ userId: 4, roleIds: [13, 14], grantReason: '同时授予教师与学生' })
+
+    expect(requests).toHaveLength(1)
+    expect(requests[0]?.method).toBe('post')
+    expect(requests[0]?.url).toBe('/roles/assignments')
+    expect(requests[0]?.params).toEqual(expect.objectContaining({ userId: 4, roleIds: '13,14' }))
   })
 })

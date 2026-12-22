@@ -126,9 +126,8 @@ public class DddRoleService implements RoleUseCase {
     @Override
     public void grantRoles(Long userId, List<Long> roleIds, LocalDateTime expireTime,
                            Long grantBy, String grantReason) {
-        for (Long roleId : roleIds) {
-            grantRole(userId, roleId, expireTime, grantBy, grantReason);
-        }
+        Instant expire = expireTime == null ? null : expireTime.atZone(ZONE).toInstant();
+        useCase.grantRoles(userId, roleIds, expire, grantBy, grantReason);
     }
 
     @Override

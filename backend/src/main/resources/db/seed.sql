@@ -116,7 +116,8 @@ VALUES
 (30046, 1, 10004, 'ROLE_CONSTRAINT_LIST',   '查询关系约束', '/constraints', 'GET', 'ACTIVE', 0),
 (30047, 1, 20040, 'ROLE_CONSTRAINT_CREATE', '新建关系约束', '/constraints', 'POST', 'ACTIVE', 0),
 (30048, 1, 20040, 'ROLE_CONSTRAINT_DELETE', '删除关系约束', '/constraints/{constraintId}', 'DELETE', 'ACTIVE', 0),
-(30049, 1, 20035, 'ROLE_DELETE',           '删除角色',     '/roles/{roleId}',              'DELETE', 'ACTIVE', 0);
+(30049, 1, 20035, 'ROLE_DELETE',           '删除角色',     '/roles/{roleId}',              'DELETE', 'ACTIVE', 0),
+(30050, 1, 20008, 'ROLE_ASSIGN_BATCH',     '批量分配用户角色','/roles/assignments',            'POST',   'ACTIVE', 0);
 
 -- 4.1 RBAC2 约束示例：全局基数上限
 INSERT INTO iam_relation_constraint

@@ -283,6 +283,74 @@ public class RoleManagementUseCase {
     }
 
     /**
+     * 批量授予角色：共现/互斥约束按“已有有效角色 + 本次全部待授予角色”一次性求值，
+     * 校验通过后在同一事务内保存全部授权。
+     */
+    @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
+    public List<RoleGrant> grantRoles(Long userId, List<Long> roleIds, Instant expireTime,
+                                      Long grantBy, String reason) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return List.of();
+        }
+        List<Long> distinctRoleIds = roleIds.stream()
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        if (distinctRoleIds.isEmpty()) {
+            return List.of();
+        }
+        UserAccount user = userRepository.findById(userId)
+                .orElseThrow(() -> new UseCaseException(
+                        ApplicationErrorCode.RESOURCE_NOT_FOUND, "用户不存在"));
+        if (!user.canAuthenticate()) {
+            throw new UseCaseException(
+                    ApplicationErrorCode.TARGET_USER_ABNORMAL,
+                    "用户状态不允许授权");
+        }
+        for (Long roleId : distinctRoleIds) {
+            Role role = requireRole(roleId);
+            if (!role.isActive()) {
+                throw new UseCaseException(
+                        ApplicationErrorCode.PARAM_INVALID, "角色已停用");
+            }
+        }
+        Instant now = clock.instant();
+        if (expireTime != null && !expireTime.isAfter(now)) {
+            throw new UseCaseException(
+                    ApplicationErrorCode.PARAM_INVALID, "失效时间必须晚于当前时间");
+        }
+        Set<Long> proposed = new HashSet<>(distinctRoleIds);
+        ensureNoExclusions(userId, proposed);
+        checkRelationConstraints(userId, proposed);
+        List<Map<String, Object>> befores = new java.util.ArrayList<>();
+        List<Optional<RoleGrant>> existingGrants = new java.util.ArrayList<>();
+        for (Long roleId : distinctRoleIds) {
+            Optional<RoleGrant> existing = roleGrantRepository.findByUserIdAndRoleId(userId, roleId);
+            if (existing.filter(grant -> grant.status().name().equals("ACTIVE")).isPresent()) {
+                throw new UseCaseException(
+                        ApplicationErrorCode.RESOURCE_DUPLICATE, "重复授权");
+            }
+            existingGrants.add(existing);
+            befores.add(existing.map(GRANT_SNAPSHOT).orElse(null));
+        }
+        List<RoleGrant> savedGrants = new java.util.ArrayList<>();
+        for (int index = 0; index < distinctRoleIds.size(); index++) {
+            Long roleId = distinctRoleIds.get(index);
+            Optional<RoleGrant> existing = existingGrants.get(index);
+            RoleGrant grant = existing
+                    .map(item -> item.reactivate(now, expireTime, grantBy, reason, now))
+                    .orElseGet(() -> RoleGrant.grant(
+                            userId, roleId, now, expireTime, grantBy, reason, now));
+            RoleGrant saved = roleGrantRepository.save(grant);
+            auditTrail.recordPermissionChange(grantBy, ADMIN_SYSTEM_CODE,
+                    "GRANT_ROLE", "user:" + userId + "/role:" + roleId,
+                    befores.get(index), GRANT_SNAPSHOT.apply(saved));
+            savedGrants.add(saved);
+        }
+        return savedGrants;
+    }
+
+    /**
      * 查询全部未删除角色。
      */
     public List<Role> listRoles() {
@@ -490,12 +558,19 @@ public class RoleManagementUseCase {
      * 校验用户-角色关系是否满足基数、互斥与共现约束。
      */
     private void checkRelationConstraints(Long userId, Long roleId) {
+        checkRelationConstraints(userId, List.of(roleId));
+    }
+
+    /**
+     * 校验批量授予后的用户-角色关系是否满足基数、互斥与共现约束。
+     */
+    private void checkRelationConstraints(Long userId, java.util.Collection<Long> proposedRoleIds) {
         Set<Long> desired = roleGrantRepository.findByUserId(userId).stream()
                 .filter(grant -> grant.status().name().equals("ACTIVE"))
                 .filter(grant -> grant.isEffective(clock.instant()))
                 .map(RoleGrant::roleId)
                 .collect(java.util.stream.Collectors.toCollection(HashSet::new));
-        desired.add(roleId);
+        desired.addAll(proposedRoleIds);
         List<ConstraintViolation> violations = constraintChecker.check(
                 RelationScope.USER_ROLE, userId, desired);
         if (!violations.isEmpty()) {
@@ -528,18 +603,28 @@ public class RoleManagementUseCase {
     }
 
     private void ensureNoExclusion(Long userId, Long roleId) {
-        Set<Long> activeRoleIds = roleGrantRepository.findByUserId(userId).stream()
+        ensureNoExclusions(userId, Set.of(roleId));
+    }
+
+    /**
+     * 批量授予时校验待授予角色与已有有效角色、以及待授予集合内部是否互斥。
+     */
+    private void ensureNoExclusions(Long userId, Set<Long> proposedRoleIds) {
+        Set<Long> resulting = roleGrantRepository.findByUserId(userId).stream()
                 .filter(grant -> grant.status().name().equals("ACTIVE"))
                 .filter(grant -> grant.isEffective(clock.instant()))
                 .map(RoleGrant::roleId)
                 .collect(java.util.stream.Collectors.toCollection(HashSet::new));
-        boolean conflict = roleExclusionRepository.findByRole(roleId).stream()
-                .map(item -> item.peerOf(roleId))
-                .anyMatch(activeRoleIds::contains);
-        if (conflict) {
-            throw new UseCaseException(
-                    ApplicationErrorCode.ROLE_EXCLUSION_CONFLICT,
-                    "角色与已授予角色互斥");
+        resulting.addAll(proposedRoleIds);
+        for (Long roleId : proposedRoleIds) {
+            boolean conflict = roleExclusionRepository.findByRole(roleId).stream()
+                    .map(item -> item.peerOf(roleId))
+                    .anyMatch(resulting::contains);
+            if (conflict) {
+                throw new UseCaseException(
+                        ApplicationErrorCode.ROLE_EXCLUSION_CONFLICT,
+                        "角色与已授予角色互斥");
+            }
         }
     }
 

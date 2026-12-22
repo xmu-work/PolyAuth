@@ -10,6 +10,7 @@ import com.polyauth.api.shared.AuthInterceptor;
 import com.polyauth.api.shared.validation.PositiveIds;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
@@ -186,6 +187,30 @@ public class RoleController {
             String grantReason) {
         return Result.success(UserRoleVO.from(
                 roleService.grantRole(userId, roleId, expireTime, grantBy, grantReason)));
+    }
+
+    /**
+     * 为用户批量授予多个角色（同一事务内按完整角色集合校验共现/互斥/基数约束）。
+     */
+    @PostMapping("/assignments")
+    public Result<Void> assignRoles(
+            @RequestParam
+            @NotNull
+            @Positive
+            Long userId,
+            @RequestParam
+            @NotEmpty
+            @Size(max = 20)
+            List<@Positive Long> roleIds,
+            @RequestParam(required = false)
+            LocalDateTime expireTime,
+            @RequestAttribute(AuthInterceptor.ATTR_USER_ID)
+            Long grantBy,
+            @RequestParam(required = false)
+            @Size(max = 255)
+            String grantReason) {
+        roleService.grantRoles(userId, roleIds, expireTime, grantBy, grantReason);
+        return Result.success();
     }
 
     @DeleteMapping("/{roleId}/assignments/{userId}")

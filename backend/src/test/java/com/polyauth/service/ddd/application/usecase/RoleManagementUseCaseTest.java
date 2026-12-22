@@ -231,6 +231,35 @@ class RoleManagementUseCaseTest {
     }
 
     /**
+     * 验证 DDD 批量授予时共现约束按完整集合一次性求值，两个角色可同时授予。
+     */
+    @Test
+    @DisplayName("R15 批量授予按完整集合校验共现约束并同时写入")
+    void grantRolesAcceptsCoexistenceWhenAllRolesProposed() {
+        Role roleA = roles.save(Role.create(
+                "ROLE_CO_A", "共现角色A", RoleType.FUNC, null, List.of(), 1L, now()));
+        Role roleB = roles.save(Role.create(
+                "ROLE_CO_B", "共现角色B", RoleType.FUNC, null, List.of(), 1L, now()));
+        users.save(UserAccount.restore(
+                5L, "zhangsan", "hash", "cipher", AccountStatus.NORMAL,
+                false, now(), now(), 0L));
+        org.mockito.Mockito.when(constraintStore.loadFacts(
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE))
+                .thenReturn(List.of(new com.polyauth.service.functional.constraint.ConstraintFact(
+                        1L,
+                        com.polyauth.service.functional.constraint.ConstraintType.COEXISTENCE,
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE,
+                        null, List.of(roleA.id(), roleB.id()), null, null, true, null)));
+
+        List<RoleGrant> granted = useCase.grantRoles(
+                5L, List.of(roleA.id(), roleB.id()), null, 1L, "批量共现授予");
+
+        assertThat(granted).hasSize(2);
+        assertThat(grants.findByUserId(5L)).hasSize(2)
+                .allMatch(grant -> grant.status().name().equals("ACTIVE"));
+    }
+
+    /**
      * 验证 DDD 角色绑定权限时触发角色-权限共现约束拒绝，且不写入绑定。
      */
     @Test

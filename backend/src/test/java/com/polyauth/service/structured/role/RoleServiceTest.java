@@ -357,6 +357,33 @@ class RoleServiceTest {
     }
 
     /**
+     * 验证批量授予时共现约束按完整待授予集合一次性求值，两个角色可同时授予。
+     */
+    @Test
+    @DisplayName("R15 批量授予按完整集合校验共现约束并同时写入")
+    void grantRolesPassesCompleteProposedSetToConstraintChecker() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(
+                TestFixtures.user(1L, "NORMAL", TestFixtures.crypto(), "p")));
+        when(roleRepository.findById(13L)).thenReturn(Optional.of(TestFixtures.role(13L, "ACTIVE")));
+        when(roleRepository.findById(14L)).thenReturn(Optional.of(TestFixtures.role(14L, "ACTIVE")));
+        when(userRoleRepository.findByUserIdAndRoleId(1L, 13L)).thenReturn(Optional.empty());
+        when(userRoleRepository.findByUserIdAndRoleId(1L, 14L)).thenReturn(Optional.empty());
+        when(userRoleRepository.findByUserIdAndStatus(1L, "ACTIVE")).thenReturn(List.of());
+        when(userRoleRepository.save(any(IamUserRole.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(constraintChecker.check(any(), any(), any())).thenReturn(List.of());
+
+        roleService.grantRoles(1L, List.of(13L, 14L), null, 1L, "共现角色批量授予");
+
+        ArgumentCaptor<Set<Long>> desired = ArgumentCaptor.forClass(Set.class);
+        verify(constraintChecker, atLeastOnce()).check(
+                org.mockito.ArgumentMatchers.eq(
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE),
+                org.mockito.ArgumentMatchers.eq(1L), desired.capture());
+        assertThat(desired.getValue()).contains(13L, 14L);
+        verify(userRoleRepository, times(2)).save(any(IamUserRole.class));
+    }
+
+    /**
      * 验证授予角色时若触发 RBAC2 关系约束，抛出 3012 且不写入授权。
      */
     @Test

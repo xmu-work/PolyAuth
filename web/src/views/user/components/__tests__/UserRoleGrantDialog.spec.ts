@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import ElementPlus, { ElMessageBox } from 'element-plus'
 import UserRoleGrantDialog from '@/views/user/components/UserRoleGrantDialog.vue'
-import { grantRole, listRoles, listUserRoles, revokeRole } from '@/api/role.api'
+import { grantRoles, listRoles, listUserRoles, revokeRole } from '@/api/role.api'
 import { refreshAccessRoutes } from '@/router/access'
 import { ADMIN_ACTION_PERMISSIONS as FP } from '@/constants/permissions'
 import { usePermissionStore } from '@/stores/permission.store'
@@ -12,6 +12,7 @@ import type { User } from '@/types/user.types'
 
 vi.mock('@/api/role.api', () => ({
   grantRole: vi.fn(),
+  grantRoles: vi.fn(),
   listRoles: vi.fn(),
   listUserRoles: vi.fn(),
   revokeRole: vi.fn(),
@@ -78,7 +79,7 @@ describe('FR-14 用户管理内直接授予与回收角色对话框', () => {
     usePermissionStore().setPermissions([FP.ROLE_ASSIGN, FP.ROLE_REVOKE])
     vi.mocked(listRoles).mockResolvedValue(roles)
     vi.mocked(listUserRoles).mockResolvedValue([activeGrant])
-    vi.mocked(grantRole).mockResolvedValue({ ...activeGrant, id: 102, roleId: 11 })
+    vi.mocked(grantRoles).mockResolvedValue()
     vi.mocked(revokeRole).mockResolvedValue()
     vi.mocked(refreshAccessRoutes).mockResolvedValue(true)
     vi.spyOn(ElMessageBox, 'confirm').mockResolvedValue('confirm' as never)
@@ -107,17 +108,11 @@ describe('FR-14 用户管理内直接授予与回收角色对话框', () => {
     await wrapper.get('[data-testid="confirm-grant-role"]').trigger('click')
     await flushPromises()
 
-    expect(grantRole).toHaveBeenCalledWith(
+    expect(grantRoles).toHaveBeenCalledTimes(1)
+    expect(grantRoles).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 4,
-        roleId: 11,
-        grantReason: '项目联调授权',
-      }),
-    )
-    expect(grantRole).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userId: 4,
-        roleId: 12,
+        roleIds: [11, 12],
         grantReason: '项目联调授权',
       }),
     )

@@ -208,6 +208,7 @@ POST JSON：`constraintType`（`CARDINALITY`/`MUTEX`/`COEXISTENCE`）、
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
+| POST | `/roles/assignments` | 批量向用户授予角色（参数 `userId`、`roleIds` 逗号分隔；按完整集合校验共现/互斥/基数约束） |
 | POST | `/roles/{roleId}/assignments` | 向用户授予角色 |
 | DELETE | `/roles/{roleId}/assignments/{userId}` | 撤销用户角色 |
 | GET | `/roles/{roleId}/assignments` | 查询角色下的分配 |

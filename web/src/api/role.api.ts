@@ -65,6 +65,21 @@ export function grantRole(payload: GrantPayload): Promise<UserRole> {
   })
 }
 
+/** 批量授予多个角色（后端按完整角色集合一次性校验共现/互斥/基数约束）。 */
+export function grantRoles(payload: {
+  userId: number
+  roleIds: number[]
+  expireTime?: string
+  grantReason?: string
+}): Promise<void> {
+  return postForm<void>('/roles/assignments', {
+    userId: payload.userId,
+    roleIds: payload.roleIds.join(','),
+    expireTime: payload.expireTime,
+    grantReason: payload.grantReason,
+  })
+}
+
 export function revokeRole(userId: number, roleId: number): Promise<void> {
   return deleteForm<void>(`/roles/${roleId}/assignments/${userId}`)
 }

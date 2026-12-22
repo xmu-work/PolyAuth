@@ -72,6 +72,7 @@ class ApiParityContractTest {
             "GET /roles/{roleId}/exclusions",
             "GET /roles/{roleId}/permissions",
             "POST /roles",
+            "POST /roles/assignments",
             "POST /roles/{roleId}/assignments",
             "POST /roles/{roleId}/exclusions",
             "POST /roles/{roleId}/permissions",
