@@ -3,7 +3,7 @@ import { reactive, ref, watch } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { createUser } from '@/api/user.api'
-import { grantRole, listRoles } from '@/api/role.api'
+import { grantRoles, listRoles } from '@/api/role.api'
 import { toFieldErrors } from '@/utils/formErrors'
 import OrgTreeSelect from '@/views/organization/components/OrgTreeSelect.vue'
 import type { Role } from '@/types/role.types'
@@ -102,9 +102,15 @@ async function submit(): Promise<void> {
     })
     const grantedNames: string[] = []
     try {
-      for (const roleId of form.roleIds) {
-        await grantRole({ userId: user.id, roleId, grantReason: '创建用户时分配角色' })
-        grantedNames.push(roles.value.find((role) => role.id === roleId)?.roleName ?? `#${roleId}`)
+      if (form.roleIds.length > 0) {
+        await grantRoles({
+          userId: user.id,
+          roleIds: [...form.roleIds],
+          grantReason: '创建用户时分配角色',
+        })
+        grantedNames.push(
+          ...form.roleIds.map((roleId) => roles.value.find((role) => role.id === roleId)?.roleName ?? `#${roleId}`),
+        )
       }
     } catch {
       ElMessage.warning('用户已创建，但部分角色授予失败，请在用户管理中补充授予')

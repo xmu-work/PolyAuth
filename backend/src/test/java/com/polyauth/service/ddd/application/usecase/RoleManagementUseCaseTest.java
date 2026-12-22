@@ -225,6 +225,8 @@ class RoleManagementUseCaseTest {
         assertThatThrownBy(() -> useCase.grantRole(
                 new GrantRoleCommand(5L, roleA.id(), null, 1L, null)))
                 .isInstanceOf(UseCaseException.class)
+                .hasMessageContaining("角色「角色B」")
+                .hasMessageNotContaining(String.valueOf(roleB.id()))
                 .extracting(error -> ((UseCaseException) error).errorCode())
                 .isEqualTo(ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION);
         assertThat(grants.findByRoleId(roleA.id())).isEmpty();

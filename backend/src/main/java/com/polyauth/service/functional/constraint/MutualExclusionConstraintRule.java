@@ -26,6 +26,6 @@ public final class MutualExclusionConstraintRule implements ConstraintRule {
         }
         return Optional.of(new ConstraintViolation(
                 fact.constraintId(), type(),
-                "目标互斥：不能同时持有 " + held.stream().sorted().toList()));
+                "目标互斥：不能同时持有 " + held.stream().sorted().toList(), held));
     }
 }

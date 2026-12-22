@@ -29,6 +29,7 @@ import com.polyauth.infrastructure.cache.BusinessLockExecutor;
 import com.polyauth.infrastructure.crypto.RelationSignatureService;
 import com.polyauth.service.functional.constraint.ConstraintChecker;
 import com.polyauth.service.functional.constraint.ConstraintViolation;
+import com.polyauth.service.functional.constraint.ConstraintViolationFormatter;
 import com.polyauth.service.functional.constraint.RelationScope;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
@@ -684,7 +685,7 @@ public class RoleService implements RoleUseCase {
                 RelationScope.USER_ROLE, userId, desired);
         if (!violations.isEmpty()) {
             throw new BusinessException(ErrorCode.RELATION_CONSTRAINT_VIOLATION,
-                    violations.get(0).message());
+                    formatConstraintViolation(violations.get(0), true));
         }
     }
 
@@ -696,8 +697,26 @@ public class RoleService implements RoleUseCase {
                 RelationScope.ROLE_PERMISSION, roleId, desiredPermissions);
         if (!violations.isEmpty()) {
             throw new BusinessException(ErrorCode.RELATION_CONSTRAINT_VIOLATION,
-                    violations.get(0).message());
+                    formatConstraintViolation(violations.get(0), false));
         }
+    }
+
+    /**
+     * 将约束违规中的目标 ID 转换为角色/权限名称，便于前端直接提示。
+     */
+    private String formatConstraintViolation(ConstraintViolation violation, boolean roleScope) {
+        if (roleScope) {
+            Map<Long, String> names = roleRepository.findAllById(violation.relatedItemIds())
+                    .stream()
+                    .collect(Collectors.toMap(IamRole::getId, IamRole::getRoleName));
+            return ConstraintViolationFormatter.format(violation,
+                    id -> "角色「" + names.getOrDefault(id, "#" + id) + "」");
+        }
+        Map<Long, String> names = permissionRepository.findAllById(violation.relatedItemIds())
+                .stream()
+                .collect(Collectors.toMap(IamPermission::getId, IamPermission::getPermissionName));
+        return ConstraintViolationFormatter.format(violation,
+                id -> "权限「" + names.getOrDefault(id, "#" + id) + "」");
     }
 
     /**

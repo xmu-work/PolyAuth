@@ -407,6 +407,34 @@ class RoleServiceTest {
     }
 
     /**
+     * 验证关系约束报错把角色 ID 转换为角色名称，不直接暴露 13/14 等数字代号。
+     */
+    @Test
+    @DisplayName("R15 关系约束报错使用角色名称而非角色 ID")
+    void grantRoleConstraintViolationMessageUsesRoleName() {
+        when(userRepository.findById(1L)).thenReturn(Optional.of(
+                TestFixtures.user(1L, "NORMAL", TestFixtures.crypto(), "p")));
+        when(roleRepository.findById(2L)).thenReturn(Optional.of(TestFixtures.role(2L, "ACTIVE")));
+        when(userRoleRepository.findByUserIdAndRoleId(1L, 2L)).thenReturn(Optional.empty());
+        when(userRoleRepository.findByUserIdAndStatus(1L, "ACTIVE")).thenReturn(List.of());
+        IamRole teacher = TestFixtures.role(13L, "ACTIVE");
+        teacher.setRoleName("教师");
+        when(roleRepository.findAllById(any())).thenReturn(List.of(teacher));
+        when(constraintChecker.check(any(), any(), any())).thenReturn(List.of(
+                new com.polyauth.service.functional.constraint.ConstraintViolation(
+                        1L,
+                        com.polyauth.service.functional.constraint.ConstraintType.COEXISTENCE,
+                        "目标共现：缺少必须同时持有的 [13]",
+                        java.util.Set.of(13L))));
+
+        assertThatThrownBy(() -> roleService.grantRole(1L, 2L, null, null, null))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("角色「教师」")
+                .hasMessageContaining("请补上前置角色，或收回依赖该前置条件的角色")
+                .hasMessageNotContaining("13");
+    }
+
+    /**
      * 验证角色绑定权限时若触发角色-权限关系约束，抛出 3012 且不写入绑定。
      */
     @Test

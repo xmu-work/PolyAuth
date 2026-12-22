@@ -36,6 +36,6 @@ public final class CoexistenceConstraintRule implements ConstraintRule {
         }
         return Optional.of(new ConstraintViolation(
                 fact.constraintId(), type(),
-                "目标共现：缺少必须同时持有的 " + missing.stream().sorted().toList()));
+                "目标共现：缺少必须同时持有的 " + missing.stream().sorted().toList(), missing));
     }
 }

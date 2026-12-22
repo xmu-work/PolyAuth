@@ -24,6 +24,7 @@ import com.polyauth.service.ddd.domain.repository.UserAccountRepository;
 import com.polyauth.service.ddd.domain.service.RoleHierarchy;
 import com.polyauth.service.functional.constraint.ConstraintChecker;
 import com.polyauth.service.functional.constraint.ConstraintViolation;
+import com.polyauth.service.functional.constraint.ConstraintViolationFormatter;
 import com.polyauth.service.functional.constraint.RelationScope;
 
 import java.time.Clock;
@@ -576,7 +577,7 @@ public class RoleManagementUseCase {
         if (!violations.isEmpty()) {
             throw new UseCaseException(
                     ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION,
-                    violations.get(0).message());
+                    formatRoleViolation(violations.get(0)));
         }
     }
 
@@ -589,8 +590,22 @@ public class RoleManagementUseCase {
         if (!violations.isEmpty()) {
             throw new UseCaseException(
                     ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION,
-                    violations.get(0).message());
+                    ConstraintViolationFormatter.format(violations.get(0),
+                            id -> "权限#" + id));
         }
+    }
+
+    /**
+     * 将用户-角色约束违规中的角色 ID 转换为角色名称。
+     */
+    private String formatRoleViolation(ConstraintViolation violation) {
+        Map<Long, String> names = new LinkedHashMap<>();
+        for (Long roleId : violation.relatedItemIds()) {
+            roleRepository.findById(roleId)
+                    .ifPresent(role -> names.put(roleId, role.roleName()));
+        }
+        return ConstraintViolationFormatter.format(violation,
+                id -> "角色「" + names.getOrDefault(id, "#" + id) + "」");
     }
 
     private Role requireRole(Long roleId) {

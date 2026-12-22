@@ -51,6 +51,39 @@ const form = reactive<{
 })
 
 const views = computed(() => constraints.value.map(RelationConstraint.from))
+const roleNameMap = computed(() => new Map(roles.value.map((role) => [role.id, role.roleName])))
+
+/** 将角色 ID 渲染为“角色「名称」”，避免在界面暴露数字代号。 */
+function roleLabel(roleId: number): string {
+  const name = roleNameMap.value.get(roleId)
+  return name ? `角色「${name}」` : '未知角色'
+}
+
+/** 约束成员的可读名称：用户-角色域使用角色名称，角色-权限域使用权限标识。 */
+function memberLabel(row: unknown): string {
+  const view = row as RelationConstraint
+  if (view.itemIds.length === 0) {
+    return '—'
+  }
+  return view.itemIds
+    .map((id) => (view.scope === 'USER_ROLE' ? roleLabel(id) : `权限#${id}`))
+    .join(' / ')
+}
+
+/** 约束描述优先展示用户自定义内容；旧版自动描述中的数字 ID 转换为角色名称。 */
+function descriptionLabel(row: unknown): string {
+  const view = row as RelationConstraint
+  const raw = view.rawDescription
+  if (view.scope === 'USER_ROLE' && (view.type === 'MUTEX' || view.type === 'COEXISTENCE')) {
+    const legacyAuto = !raw || /^(互斥|共现)[：:]\s*角色\s*\d+/.test(raw)
+    if (legacyAuto) {
+      const members = view.itemIds.map(roleLabel).join(' 与 ')
+      const suffix = view.type === 'MUTEX' ? ' 不能同时持有' : ' 必须同时持有'
+      return `${view.typeLabel}：${members}${suffix}`
+    }
+  }
+  return view.description
+}
 const peerRoles = computed(() => roles.value.filter((role) => role.id !== props.roleId))
 
 const typeOptions = Object.entries(CONSTRAINT_TYPE_LABELS).map(([value, label]) => ({
@@ -123,11 +156,12 @@ async function quickBind(type: 'MUTEX' | 'COEXISTENCE'): Promise<void> {
   }
   submitting.value = true
   try {
+    const memberDescription = `${roleLabel(props.roleId)} 与 ${roleLabel(peerRoleId.value)}`
     await createConstraint({
       constraintType: type,
       relationScope: 'USER_ROLE',
       itemIds: [props.roleId, peerRoleId.value],
-      description: `${CONSTRAINT_TYPE_LABELS[type]}：角色 ${props.roleId} 与 ${peerRoleId.value}`,
+      description: `${CONSTRAINT_TYPE_LABELS[type]}：${memberDescription}${type === 'MUTEX' ? ' 不能同时持有' : ' 必须同时持有'}`,
     })
     ElMessage.success('约束已创建')
     peerRoleId.value = undefined
@@ -193,14 +227,14 @@ function resetForm(): void {
       </el-table-column>
       <el-table-column label="成员" min-width="140">
         <template #default="{ row }">
-          {{ row.itemIds.length > 0 ? row.itemIds.join(' / ') : '—' }}
+          {{ memberLabel(row) }}
         </template>
       </el-table-column>
       <el-table-column label="基数" width="100">
         <template #default="{ row }">{{ row.cardinalityLabel }}</template>
       </el-table-column>
       <el-table-column label="描述" min-width="200">
-        <template #default="{ row }">{{ row.description }}</template>
+        <template #default="{ row }">{{ descriptionLabel(row) }}</template>
       </el-table-column>
       <el-table-column label="操作" width="90" fixed="right">
         <template #default="{ row }">
@@ -231,7 +265,7 @@ function resetForm(): void {
         <el-option
           v-for="role in peerRoles"
           :key="role.id"
-          :label="`${role.roleName} (#${role.id})`"
+          :label="role.roleName"
           :value="role.id"
         />
       </el-select>

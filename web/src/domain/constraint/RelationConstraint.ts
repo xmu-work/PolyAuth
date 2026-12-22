@@ -65,8 +65,12 @@ export class RelationConstraint {
     return this.data.maxCount
   }
 
+  get rawDescription(): string {
+    return this.data.description?.trim() ?? ''
+  }
+
   get description(): string {
-    return this.data.description?.trim() || describeConstraint(this.data)
+    return this.rawDescription || describeConstraint(this.data)
   }
 
   get isLegacy(): boolean {
