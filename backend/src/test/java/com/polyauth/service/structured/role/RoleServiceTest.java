@@ -177,28 +177,31 @@ class RoleServiceTest {
     }
 
     @Test
-    @DisplayName("回收角色时若破坏共现约束则拒绝且不改变授权状态")
-    void revokeRejectsWhenRemainingRolesViolateCoexistence() {
+    @DisplayName("回收共现角色时自动级联回收同组剩余角色")
+    void revokeCascadesCoexistingRoles() {
         IamUserRole revokedGrant = TestFixtures.grant(1L, 2L, "ACTIVE");
         IamUserRole remainingGrant = TestFixtures.grant(1L, 3L, "ACTIVE");
         when(userRoleRepository.findByUserIdAndRoleId(1L, 2L))
                 .thenReturn(Optional.of(revokedGrant));
         when(userRoleRepository.findByUserIdAndStatus(1L, "ACTIVE"))
                 .thenReturn(List.of(revokedGrant, remainingGrant));
-        when(constraintChecker.check(
-                com.polyauth.service.functional.constraint.RelationScope.USER_ROLE,
-                1L, Set.of(3L)))
-                .thenReturn(List.of(new com.polyauth.service.functional.constraint.ConstraintViolation(
+        when(constraintChecker.loadFacts(
+                com.polyauth.service.functional.constraint.RelationScope.USER_ROLE))
+                .thenReturn(List.of(new com.polyauth.service.functional.constraint.ConstraintFact(
                         99L,
                         com.polyauth.service.functional.constraint.ConstraintType.COEXISTENCE,
-                        "缺少共现角色", Set.of(2L))));
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE,
+                        null,
+                        List.of(2L, 3L),
+                        null, null, true, "测试与测试2共现")));
+        when(userRoleRepository.save(any(IamUserRole.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
-        assertThatThrownBy(() -> roleService.revokeRole(1L, 2L, 9L))
-                .isInstanceOf(BusinessException.class)
-                .satisfies(e -> assertThat(code(e))
-                        .isEqualTo(ErrorCode.RELATION_CONSTRAINT_VIOLATION.getCode()));
-        assertThat(revokedGrant.getStatus()).isEqualTo("ACTIVE");
-        verify(userRoleRepository, never()).save(any(IamUserRole.class));
+        roleService.revokeRole(1L, 2L, 9L);
+
+        assertThat(revokedGrant.getStatus()).isEqualTo("REVOKED");
+        assertThat(remainingGrant.getStatus()).isEqualTo("REVOKED");
+        verify(userRoleRepository, times(2)).save(any(IamUserRole.class));
     }
 
     @Test

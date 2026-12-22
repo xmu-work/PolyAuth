@@ -29,4 +29,11 @@ public class ConstraintChecker {
                 scope, subjectId, resultingItemIds, Set.of());
         return engine.evaluate(context, store.loadFacts(scope));
     }
+
+    /**
+     * 读取指定关系域的约束事实，供回收级联等变更前分析使用。
+     */
+    public List<ConstraintFact> loadFacts(RelationScope scope) {
+        return store.loadFacts(scope);
+    }
 }

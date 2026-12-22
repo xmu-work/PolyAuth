@@ -23,6 +23,7 @@ import com.polyauth.service.ddd.domain.repository.RoleExclusionRepository;
 import com.polyauth.service.ddd.domain.repository.UserAccountRepository;
 import com.polyauth.service.ddd.domain.service.RoleHierarchy;
 import com.polyauth.service.functional.constraint.ConstraintChecker;
+import com.polyauth.service.functional.constraint.ConstraintRevocationPlanner;
 import com.polyauth.service.functional.constraint.ConstraintViolation;
 import com.polyauth.service.functional.constraint.ConstraintViolationFormatter;
 import com.polyauth.service.functional.constraint.RelationScope;
@@ -374,12 +375,43 @@ public class RoleManagementUseCase {
                 .filter(item -> item.status().name().equals("ACTIVE"))
                 .orElseThrow(() -> new UseCaseException(
                         ApplicationErrorCode.RESOURCE_NOT_FOUND, "用户未被授予该角色"));
-        checkRelationConstraintsAfterRevoke(userId, roleId);
+        List<RoleGrant> activeGrants = roleGrantRepository.findByUserId(userId).stream()
+                .filter(item -> item.status().name().equals("ACTIVE"))
+                .toList();
+        Set<Long> currentRoles = activeGrants.stream()
+                .filter(item -> item.isEffective(clock.instant()))
+                .map(RoleGrant::roleId)
+                .collect(java.util.stream.Collectors.toCollection(HashSet::new));
+        Set<Long> revokeRoleIds = ConstraintRevocationPlanner.plan(
+                RelationScope.USER_ROLE, userId, currentRoles, Set.of(roleId),
+                constraintChecker.loadFacts(RelationScope.USER_ROLE));
+        Set<Long> remainingRoles = new HashSet<>(currentRoles);
+        remainingRoles.removeAll(revokeRoleIds);
+        List<ConstraintViolation> violations = constraintChecker.check(
+                RelationScope.USER_ROLE, userId, remainingRoles);
+        if (!violations.isEmpty()) {
+            throw new UseCaseException(
+                    ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION,
+                    formatRoleViolation(violations.get(0)));
+        }
+        Set<Long> revoked = new HashSet<>();
+        for (RoleGrant activeGrant : activeGrants) {
+            if (revokeRoleIds.contains(activeGrant.roleId())
+                    && revoked.add(activeGrant.roleId())) {
+                revokeGrant(activeGrant, operatorId);
+            }
+        }
+        if (revoked.add(roleId)) {
+            revokeGrant(grant, operatorId);
+        }
+    }
+
+    private void revokeGrant(RoleGrant grant, Long operatorId) {
         Map<String, Object> before = GRANT_SNAPSHOT.apply(grant);
         grant.revoke(clock.instant());
         RoleGrant saved = roleGrantRepository.save(grant);
         auditTrail.recordPermissionChange(operatorId, ADMIN_SYSTEM_CODE,
-                "REVOKE_ROLE", "user:" + userId + "/role:" + roleId,
+                "REVOKE_ROLE", "user:" + grant.userId() + "/role:" + grant.roleId(),
                 before, GRANT_SNAPSHOT.apply(saved));
     }
 
@@ -575,25 +607,6 @@ public class RoleManagementUseCase {
         desired.addAll(proposedRoleIds);
         List<ConstraintViolation> violations = constraintChecker.check(
                 RelationScope.USER_ROLE, userId, desired);
-        if (!violations.isEmpty()) {
-            throw new UseCaseException(
-                    ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION,
-                    formatRoleViolation(violations.get(0)));
-        }
-    }
-
-    /**
-     * 回收单个角色前校验回收后的角色集合，避免共现约束被破坏后只剩部分角色。
-     */
-    private void checkRelationConstraintsAfterRevoke(Long userId, Long roleId) {
-        Set<Long> remaining = roleGrantRepository.findByUserId(userId).stream()
-                .filter(grant -> grant.status().name().equals("ACTIVE"))
-                .filter(grant -> grant.isEffective(clock.instant()))
-                .map(RoleGrant::roleId)
-                .filter(id -> !id.equals(roleId))
-                .collect(java.util.stream.Collectors.toCollection(HashSet::new));
-        List<ConstraintViolation> violations = constraintChecker.check(
-                RelationScope.USER_ROLE, userId, remaining);
         if (!violations.isEmpty()) {
             throw new UseCaseException(
                     ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION,

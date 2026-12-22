@@ -119,8 +119,8 @@ class RoleManagementUseCaseTest {
     }
 
     @Test
-    @DisplayName("回收角色时若破坏共现约束则拒绝且不改变授权状态")
-    void revokeRejectsWhenRemainingRolesViolateCoexistence() {
+    @DisplayName("回收共现角色时自动级联回收同组剩余角色")
+    void revokeCascadesCoexistingRoles() {
         Role roleA = roles.save(Role.create(
                 "COEXIST_A", "共现甲", RoleType.FUNC, null, List.of(), 1L, now()));
         Role roleB = roles.save(Role.create(
@@ -140,12 +140,12 @@ class RoleManagementUseCaseTest {
                         List.of(roleA.id(), roleB.id()),
                         null, null, true, "测试与测试2共现")));
 
-        assertThatThrownBy(() -> useCase.revokeRole(5L, roleB.id(), 1L))
-                .isInstanceOf(UseCaseException.class)
-                .extracting(error -> ((UseCaseException) error).errorCode())
-                .isEqualTo(ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION);
+        useCase.revokeRole(5L, roleB.id(), 1L);
+
+        assertThat(grants.findByUserIdAndRoleId(5L, roleA.id()).orElseThrow().status())
+                .isEqualTo(com.polyauth.service.ddd.domain.model.RoleGrantStatus.REVOKED);
         assertThat(grants.findByUserIdAndRoleId(5L, roleB.id()).orElseThrow().status())
-                .isEqualTo(com.polyauth.service.ddd.domain.model.RoleGrantStatus.ACTIVE);
+                .isEqualTo(com.polyauth.service.ddd.domain.model.RoleGrantStatus.REVOKED);
     }
 
     /**

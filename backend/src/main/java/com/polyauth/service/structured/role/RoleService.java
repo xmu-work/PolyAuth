@@ -28,6 +28,7 @@ import com.polyauth.api.shared.RequestIdFilter;
 import com.polyauth.infrastructure.cache.BusinessLockExecutor;
 import com.polyauth.infrastructure.crypto.RelationSignatureService;
 import com.polyauth.service.functional.constraint.ConstraintChecker;
+import com.polyauth.service.functional.constraint.ConstraintRevocationPlanner;
 import com.polyauth.service.functional.constraint.ConstraintViolation;
 import com.polyauth.service.functional.constraint.ConstraintViolationFormatter;
 import com.polyauth.service.functional.constraint.RelationScope;
@@ -514,8 +515,33 @@ public class RoleService implements RoleUseCase {
         IamUserRole grant = userRoleRepository.findByUserIdAndRoleId(userId, roleId)
                 .filter(g -> GRANT_ACTIVE.equals(g.getStatus()))
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "用户未被授予该角色"));
-        checkRelationConstraintsAfterRevoke(userId, roleId);
-        revokeGrant(grant, operatorId);
+        List<IamUserRole> activeGrants = userRoleRepository.findByUserIdAndStatus(userId, GRANT_ACTIVE);
+        LocalDateTime now = LocalDateTime.now();
+        Set<Long> currentRoles = activeGrants.stream()
+                .filter(item -> isGrantEffective(item, now))
+                .map(IamUserRole::getRoleId)
+                .collect(Collectors.toCollection(HashSet::new));
+        Set<Long> revokeRoleIds = ConstraintRevocationPlanner.plan(
+                RelationScope.USER_ROLE, userId, currentRoles, Set.of(roleId),
+                constraintChecker.loadFacts(RelationScope.USER_ROLE));
+        Set<Long> remainingRoles = new HashSet<>(currentRoles);
+        remainingRoles.removeAll(revokeRoleIds);
+        List<ConstraintViolation> violations = constraintChecker.check(
+                RelationScope.USER_ROLE, userId, remainingRoles);
+        if (!violations.isEmpty()) {
+            throw new BusinessException(ErrorCode.RELATION_CONSTRAINT_VIOLATION,
+                    formatConstraintViolation(violations.get(0), true));
+        }
+        Set<Long> revoked = new HashSet<>();
+        for (IamUserRole activeGrant : activeGrants) {
+            if (revokeRoleIds.contains(activeGrant.getRoleId())
+                    && revoked.add(activeGrant.getRoleId())) {
+                revokeGrant(activeGrant, operatorId);
+            }
+        }
+        if (revoked.add(roleId)) {
+            revokeGrant(grant, operatorId);
+        }
     }
 
     @Transactional
@@ -684,23 +710,6 @@ public class RoleService implements RoleUseCase {
         desired.addAll(proposedRoles);
         List<ConstraintViolation> violations = constraintChecker.check(
                 RelationScope.USER_ROLE, userId, desired);
-        if (!violations.isEmpty()) {
-            throw new BusinessException(ErrorCode.RELATION_CONSTRAINT_VIOLATION,
-                    formatConstraintViolation(violations.get(0), true));
-        }
-    }
-
-    /**
-     * 回收单个角色前校验回收后的角色集合，避免共现约束被破坏后只剩部分角色。
-     */
-    private void checkRelationConstraintsAfterRevoke(Long userId, Long roleId) {
-        Set<Long> remaining = userRoleRepository.findByUserIdAndStatus(userId, GRANT_ACTIVE).stream()
-                .filter(grant -> isGrantEffective(grant, LocalDateTime.now()))
-                .map(IamUserRole::getRoleId)
-                .filter(id -> !id.equals(roleId))
-                .collect(Collectors.toCollection(HashSet::new));
-        List<ConstraintViolation> violations = constraintChecker.check(
-                RelationScope.USER_ROLE, userId, remaining);
         if (!violations.isEmpty()) {
             throw new BusinessException(ErrorCode.RELATION_CONSTRAINT_VIOLATION,
                     formatConstraintViolation(violations.get(0), true));
