@@ -15,7 +15,7 @@
 | BCrypt / AES / HMAC 签名 | 完整 | 已实现 | 单测与启动补签已覆盖 |
 | MongoDB 审计日志 | 完整（LogStore） | 完整（AuditTrail/外部审计适配器） | 生产默认 mongodb，jpa 本地回退 |
 | Redis 读缓存（Spring Cache） | 完整（DecisionService） | 完整（PermissionAccessUseCase） | 生产 CACHE_TYPE=redis |
-| WebFlux + R2DBC 高频只读 API | 不适用（需求限定满血模型） | 已实现（service/ddd/reactive） | ReactivePermissionHandlerTest |
+| WebFlux + R2DBC 高频只读 API | 不适用（需求限定满血模型） | 已实现（service/fullpower） | FullpowerPermissionHandlerTest |
 | 组织管理 | 完整 | 已实现 | 组织树 HTTP 场景已覆盖 |
 | 系统/权限树管理 | 完整 | 已实现 | 列表 HTTP 场景已覆盖 |
 | 统一身份完整 8 接口 | 完整 | 已实现 | `/auth/me` 场景已覆盖 |

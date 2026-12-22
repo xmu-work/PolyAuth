@@ -1,4 +1,4 @@
-package com.polyauth.service.ddd.reactive.repository;
+package com.polyauth.service.fullpower.repository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -15,8 +15,8 @@ import reactor.core.publisher.Mono;
  */
 @Repository
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "app.reactive.enabled", havingValue = "true")
-public class ReactivePermissionReadRepository {
+@ConditionalOnProperty(name = "app.fullpower.enabled", havingValue = "true")
+public class FullpowerPermissionReadRepository {
 
     private static final String ROLE_TREE = """
             WITH RECURSIVE role_tree AS (

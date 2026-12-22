@@ -1,6 +1,6 @@
 # DDD 设计说明书（领域驱动设计）
 
-> 适用代码：`backend/src/main/java/com/polyauth/service/ddd/`（不含 `reactive`）
+> 适用代码：`backend/src/main/java/com/polyauth/service/ddd/`（Fullpower 满血模型独立位于并列的 `service/fullpower/`）
 > 启动策略：`--app.backend-strategy=ddd`
 > 共享契约：`api`、`service.port`、`infrastructure`、`service.functional`
 
@@ -156,3 +156,16 @@ PermissionAccessUseCase.permissions(userId, systemCode)  [@Cacheable]
 | 测试方式 | Service 单测 + 共享契约 | 领域/用例纯单测 + Adapter 集成测试 |
 
 > 可视化图见 `unused_assets/类图_面向对象后端_认证.png`、`unused_assets/类图_面向对象后端_权限决策.png`、`unused_assets/顺序图_面向对象后端_登录.png`、`unused_assets/顺序图_面向对象后端_权限查询.png` 等；结构化/DDD 完整对照见 `结构化与面向对象后端对比.md`。
+
+
+## 8. 七大设计原则分析
+
+| 设计原则 | DDD 设计中的落地 |
+|---|---|
+| 单一职责原则（SRP） | 聚合根负责自身不变量（`UserAccount` 状态、`Role` 多继承）、领域服务负责无状态规则（`RoleHierarchy`、`PermissionResolver`）、用例只做编排、Adapter 只做映射 |
+| 开闭原则（OCP） | 新增写能力通过扩展用例/领域行为完成；新增持久化或外部依赖通过新增端口实现替换，不改领域对象；约束规则由 `ConstraintRule` 扩展点接入 |
+| 里氏替换原则（LSP） | DDD 实现与结构化实现遵循同一 `service.port` 契约，共享 Controller 与 19 个黑盒契约场景；不同仓储/加密/日志 Adapter 可互换而不影响用例 |
+| 接口隔离原则（ISP） | 领域仓储端口按聚合拆分（`RoleRepository`、`RoleGrantRepository`、`RolePermissionRepository` 等）；应用端口只暴露必要能力（`PasswordVerifier`、`NameCipher`、`AuditTrail`） |
+| 依赖倒置原则（DIP） | `application/domain` 只依赖领域仓储端口与应用端口，不依赖 JPA/Spring Data/基础设施；`JpaRoleRepositoryAdapter`、`MongoAuditTrailAdapter` 等在 `infrastructure` 实现端口，架构测试强制检查 |
+| 合成复用原则（CRP） | 复用领域服务 `RoleHierarchy`/`PermissionResolver` 与共享 `service.functional`、`CryptoComponent`、`LogStore`；通过端口组合而非继承实现能力扩展 |
+| 迪米特法则（LoD） | 用例只通过仓储端口访问聚合，不直接接触 JPA Entity；Controller 只看到 `service.port` 模型与 VO；聚合之间通过标识引用而非对象图导航 |

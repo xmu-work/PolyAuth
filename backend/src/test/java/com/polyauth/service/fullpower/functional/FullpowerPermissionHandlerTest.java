@@ -1,6 +1,6 @@
-package com.polyauth.service.ddd.reactive.functional;
+package com.polyauth.service.fullpower.functional;
 
-import com.polyauth.service.ddd.reactive.repository.ReactivePermissionReadRepository;
+import com.polyauth.service.fullpower.repository.FullpowerPermissionReadRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -13,14 +13,14 @@ import static org.mockito.Mockito.when;
 /**
  * 满血模型 WebFlux 高频权限接口测试：覆盖正常查询与非法参数边界。
  */
-class ReactivePermissionHandlerTest {
+class FullpowerPermissionHandlerTest {
 
-    private final ReactivePermissionReadRepository readRepository =
-            mock(ReactivePermissionReadRepository.class);
-    private final ReactivePermissionHandler handler =
-            new ReactivePermissionHandler(readRepository);
+    private final FullpowerPermissionReadRepository readRepository =
+            mock(FullpowerPermissionReadRepository.class);
+    private final FullpowerPermissionHandler handler =
+            new FullpowerPermissionHandler(readRepository);
     private final WebTestClient client = WebTestClient.bindToRouterFunction(
-            new ReactivePermissionRoutes().highFrequencyPermissionRoutes(handler)).build();
+            new FullpowerPermissionRoutes().highFrequencyPermissionRoutes(handler)).build();
 
     /**
      * 验证权限列表接口返回用户在前端权限树中的权限编码。
@@ -29,7 +29,7 @@ class ReactivePermissionHandlerTest {
     @DisplayName("R15 WebFlux 权限列表接口返回 R2DBC 查询结果")
     void permissionsReturnsRepositoryItems() {
         when(readRepository.findPermissions(7L, "ADMIN"))
-                .thenReturn(Flux.just(new ReactivePermissionReadRepository.PermissionView(
+                .thenReturn(Flux.just(new FullpowerPermissionReadRepository.PermissionView(
                         10004L, "MENU_ROLE", "角色管理")));
 
         client.get()

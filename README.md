@@ -243,11 +243,11 @@ xlsx 数据源与导入脚本，详见 [scripts/import-municipal/README.md](scri
 - 无 Redis：保留 `--iam.redis.fail-open=true`，缓存使用 `CACHE_TYPE=simple`；有 Redis 时设置 `CACHE_TYPE=redis`。
 - 历史用户/关系数据启动时由 `SignatureBackfillRunner` 自动补 HMAC 签名。
 
-满血模型（DDD）专享的 WebFlux + R2DBC 高频只读 API（默认端口 8081；Docker Swarm 中作为 `iam_reactive` 服务运行，容器内 `reactive:8081`，Swarm 发布端口 8083）：
+满血模型（Fullpower）独立设计的 WebFlux + R2DBC 高频只读 API（默认端口 8081，位于与 `structured`/`ddd` 并列的 `service/fullpower` 包；Docker Swarm 中作为 `iam_fullpower` 服务运行，网络别名 `fullpower:8081`，Swarm 发布端口 8083）：
 
 ```bash
-./mvnw -Dstart-class=com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication \
-  -Dspring-boot.run.profiles=reactive spring-boot:run
+./mvnw -Dstart-class=com.polyauth.service.fullpower.FullpowerApplication \
+  -Dspring-boot.run.profiles=fullpower spring-boot:run
 ```
 
 | 端点 | 说明 |
@@ -340,7 +340,7 @@ pnpm build
 
 ## 验证状态
 
-合并后的 `backend` 模块共 243 项测试（其中 19 个黑盒契约场景在未指定 `contract.baseUrl` 时跳过，执行 224 项且全部通过），覆盖结构化 Service、DDD 用例与领域模型、RBAC2 约束引擎与双后端约束校验（等价类/边界值）、BCrypt/AES/HMAC、MongoDB 日志适配、WebFlux 高频接口、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过；`StructuredApiSmokeTest` 额外覆盖结构化策略从真实 HTTP 到 Controller、Service、JPA 与 H2 的全链路。
+合并后的 `backend` 模块共 244 项测试（其中 19 个黑盒契约场景在未指定 `contract.baseUrl` 时跳过，执行 225 项且全部通过），覆盖结构化 Service、DDD 用例与领域模型、RBAC2 约束引擎与双后端约束校验（等价类/边界值）、BCrypt/AES/HMAC、MongoDB 日志适配、WebFlux 高频接口、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过；`StructuredApiSmokeTest` 额外覆盖结构化策略从真实 HTTP 到 Controller、Service、JPA 与 H2 的全链路。
 
 GitHub Actions（`.github/workflows/ci.yml`）在每次推送与 PR 时运行后端测试、前端测试/类型检查/构建，并使用真实 MySQL 8.4 与 Redis 依次启动 `structured`、`ddd` 两种策略执行 19 个共享黑盒契约场景。
 

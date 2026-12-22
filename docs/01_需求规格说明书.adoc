@@ -688,11 +688,32 @@ a| 3a. 导出明文敏感信息需授权，导出动作本身记录日志。
 
 | T-4 | 高频 API 采用 Redis 读缓存 | Spring Cache `@Cacheable("permissionIds"/"userRoleCodes")`（`DecisionService`、`PermissionAccessUseCase`）+ `@CacheEvict`（授予/回收/权限绑定/角色更新删除）；生产 `CACHE_TYPE=redis`，`CacheConfiguration` 异常降级 | 已实现（双后端）
 
-| T-5 | WebFlux + R2DBC 实现高频访问 API（仅满血模型） | `service/ddd/reactive`：`ReactivePolyAuthApplication`、`ReactivePermissionRoutes/Handler`、`ReactivePermissionReadRepository`（Spring Data R2DBC 递归 CTE）；接口 `/reactive/permissions`、`/reactive/permissions/check`、`/reactive/users/{userId}/roles` | 已实现（仅 DDD 满血模型）
+| T-5 | WebFlux + R2DBC 实现高频访问 API（仅满血模型） | `service/fullpower`：`FullpowerApplication`、`FullpowerPermissionRoutes/Handler`、`FullpowerPermissionReadRepository`（Spring Data R2DBC 递归 CTE）；接口 `/reactive/permissions`、`/reactive/permissions/check`、`/reactive/users/{userId}/roles` | 已实现（Fullpower 独立设计）
 
 | T-6 | 第 1～4 点需在结构化设计与领域驱动设计中同步实现 | 见上表：约束、密码学、MongoDB 日志、Spring Cache 在 `service/structured` 与 `service/ddd` 均有等价实现 | 已实现
 
-| T-7 | 技术栈限定 Spring MVC / Spring WebFlux / Spring Data JPA / Spring Data MongoDB / Spring Data R2DBC / Spring Cache / Spring Security | `backend/pom.xml` 已引入对应 starter；MVC `SecurityConfiguration`、WebFlux `ReactiveSecurityConfiguration`、JPA 双实体扫描、Mongo Template、R2DBC `DatabaseClient`、Spring Cache、`BCryptPasswordEncoder` | 已实现
+| T-7 | 技术栈限定 Spring MVC / Spring WebFlux / Spring Data JPA / Spring Data MongoDB / Spring Data R2DBC / Spring Cache / Spring Security | `backend/pom.xml` 已引入对应 starter；MVC `SecurityConfiguration`、WebFlux `FullpowerSecurityConfiguration`、JPA 双实体扫描、Mongo Template、R2DBC `DatabaseClient`、Spring Cache、`BCryptPasswordEncoder` | 已实现
+|===
+
+=== 4.6 七大设计原则
+
+[cols="1,3,4"]
+|===
+| 设计原则 | 需求与架构约束 | 系统落地
+
+| 单一职责原则（SRP） | 每个模块、服务、组件只承担一个变化原因，接口职责单一 | Controller 只做 HTTP 适配；structured/ddd Service 按业务能力拆分；`CryptoComponent`、`LogStore`、`ConstraintEngine` 各司其职；前端视觉区块组件独立
+
+| 开闭原则（OCP） | 新增约束规则/新业务系统接入不应修改已有核心代码 | RBAC2 约束通过 `ConstraintRule` 扩展点 + Bean 注册，`ConstraintEngine` 自动收集；新系统接入采用登记数据驱动（NFR-13）
+
+| 里氏替换原则（LSP） | 同一用例接口的多套实现外部行为等价、可替换 | 结构化、DDD 实现同一 `service.port` 契约与 19 个共享黑盒场景；`LogStore` 的 MongoDB/JPA 实现可切换；Fullpower 只读接口保持与主 MVC 相同权限语义
+
+| 接口隔离原则（ISP） | 端口按能力拆分，调用方不依赖无关方法 | `service.port` 按 auth/account/role/permission/identity/log/constraint 拆分；DDD 领域仓储按聚合拆分；Fullpower 只暴露 3 个高频只读接口
+
+| 依赖倒置原则（DIP） | 高层模块不依赖低层实现，业务规则不依赖持久化技术 | Controller 依赖 `service.port`；DDD application/domain 只依赖领域端口，基础设施通过 Adapter 实现；架构测试禁止 application/domain 引用 JPA/infrastructure
+
+| 合成复用原则（CRP） | 优先组合复用已有能力，避免继承耦合 | 两套写后端与 Fullpower 共享同一权限数据模型/表结构；复用 `service.functional` 约束与签名纯函数、`CryptoComponent`、`LogStore`；前端复用 composables 与工作区组件
+
+| 迪米特法则（LoD） | 模块间只通过最小接口通信，不泄漏内部实现 | Controller 不直接访问 Repository，模块间只通过用例端口与值对象；前端页面只通过 API 模块访问后端；对外仅暴露 DTO/VO，不泄漏实体与内部表结构
 |===
 
 == 5 性能需求
@@ -843,7 +864,7 @@ a| 3a. 导出明文敏感信息需授权，导出动作本身记录日志。
 
 === 8.2 需求与自动化测试追溯矩阵
 
-下表将核心验收用例映射至仓库内真实存在的自动化测试类（含结构化后端、面向对象后端、跨后端黑盒契约测试与前端单元测试），用于第二轮检查对照核验；测试用例按等价类（正常/异常/边界）设计，新增技术能力对应 `ConstraintEngineTest`、`CryptoComponentTest`、`RelationSignatureServiceTest`、`MongoLogStoreTest`、`ReactivePermissionHandlerTest`。
+下表将核心验收用例映射至仓库内真实存在的自动化测试类（含结构化后端、面向对象后端、跨后端黑盒契约测试与前端单元测试），用于第二轮检查对照核验；测试用例按等价类（正常/异常/边界）设计，新增技术能力对应 `ConstraintEngineTest`、`CryptoComponentTest`、`RelationSignatureServiceTest`、`MongoLogStoreTest`、`FullpowerPermissionHandlerTest`。
 
 [cols="1,2,3,3,2"]
 |===

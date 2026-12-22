@@ -88,6 +88,29 @@ class CodingConventionArchitectureTest {
                 .isEmpty();
     }
 
+    /**
+     * Fullpower（满血模型）作为独立设计包，不得依赖 DDD/结构化实现或持久化技术。
+     */
+    @Test
+    @DisplayName("Fullpower 独立设计不依赖其他设计实现与 JPA")
+    void fullpowerIsIndependentFromOtherDesigns() throws IOException {
+        Path fullpower = backendRoot().resolve(
+                "src/main/java/com/polyauth/service/fullpower");
+        assertThat(fullpower).isDirectory();
+        List<String> violations = javaFiles(fullpower)
+                .flatMap(path -> readLines(path).stream()
+                        .filter(line -> line.contains("com.polyauth.service.ddd")
+                                || line.contains("com.polyauth.service.structured")
+                                || line.contains("jakarta.persistence")
+                                || line.contains("JpaRepository")
+                                || line.contains("com.polyauth.infrastructure"))
+                        .map(line -> path + ": " + line))
+                .toList();
+        assertThat(violations)
+                .as("Fullpower 独立设计中的跨设计或持久化依赖")
+                .isEmpty();
+    }
+
     private String genericReturnType(Class<?> type, String methodName) {
         Method method = Stream.of(type.getDeclaredMethods())
                 .filter(candidate -> candidate.getName().equals(methodName))

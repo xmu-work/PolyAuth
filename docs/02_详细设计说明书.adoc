@@ -1734,26 +1734,39 @@ S1/S2/S4/S5/S7 已落地：批量查询与版本快照、fail-closed 拦截、�
 
 ==== 7.3.5 WebFlux + R2DBC 高频只读 API（仅满血模型）
 
-* 独立入口 `ReactivePolyAuthApplication`（`spring.main.web-application-type=reactive`，默认端口 8081），排除 JPA/DataSource/Mongo/Redis 自动配置以保留 R2DBC。
-* 函数式路由 `ReactivePermissionRoutes` + `ReactivePermissionHandler` 暴露：
+* 独立入口 `FullpowerApplication`（`spring.main.web-application-type=reactive`，默认端口 8081），排除 JPA/DataSource/Mongo/Redis 自动配置以保留 R2DBC。
+* 函数式路由 `FullpowerPermissionRoutes` + `FullpowerPermissionHandler` 暴露：
   `GET /api/v1/reactive/permissions`、`GET /api/v1/reactive/permissions/check`、`GET /api/v1/reactive/users/{userId}/roles`。
-* `ReactivePermissionReadRepository` 使用 Spring Data R2DBC `DatabaseClient` 与递归 CTE 一次查询角色继承链、权限与角色编码，避免 N+1。
-* `ReactiveSecurityConfiguration` 配置 WebFlux `SecurityWebFilterChain`；主 MVC 应用 `SecurityConfiguration` 配置 Servlet `SecurityFilterChain`
+* `FullpowerPermissionReadRepository` 使用 Spring Data R2DBC `DatabaseClient` 与递归 CTE 一次查询角色继承链、权限与角色编码，避免 N+1。
+* `FullpowerSecurityConfiguration` 配置 WebFlux `SecurityWebFilterChain`；主 MVC 应用 `SecurityConfiguration` 配置 Servlet `SecurityFilterChain`
   （无状态、关闭 CSRF、所有请求交自定义 JWT `AuthInterceptor` 做 fail-closed 判定）并使用 Spring Security `BCryptPasswordEncoder`。
 
 ==== 7.3.6 设计范式对比（结构化 / 领域驱动 / 满血模型 / 函数式）
 
-| 维度 | 结构化（`service/structured`） | 领域驱动（`service/ddd`） | 满血模型（`service/ddd/reactive`） | 函数式（`service/functional`） |
+| 维度 | 结构化（`service/structured`） | 领域驱动（`service/ddd`） | 满血模型（`service/fullpower`） | 函数式（`service/functional`） |
 |---|---|---|---|---|
 | 中心 | Service 事务脚本过程 | 聚合根 + 用例 + 领域端口 | RouterFunction + Handler + R2DBC 仓储 | 不可变 record + 纯函数规则 + 求值引擎 |
 | 规则位置 | Service 内分支与步骤 | 领域对象/领域服务（RoleHierarchy、PermissionResolver）与用例编排 | 只读 SQL（递归 CTE），不承载写规则 | ConstraintRule 实现类，新增类型只加 Bean |
 | 依赖 | JPA Repository/基础设施 | 仓储端口/应用端口，实现留在 infrastructure | DatabaseClient（R2DBC） | 零框架/数据库依赖 |
 | 事务并发 | `@Transactional` + Redis 锁/幂等 | 用例级事务 + 端口适配 | 响应式非阻塞只读，无写事务 | 无状态纯求值 |
 | 扩展点 | 修改 Service 流程 | 新增领域行为/用例或替换适配器 | 追加路由/Handler/查询 | `ConstraintRule` 开闭扩展 |
-| 测试 | Service 单测 + 共享契约 | 领域/用例单测 + Adapter 测试 | `ReactivePermissionHandlerTest`（WebTestClient） | `ConstraintEngineTest` 等价类/边界值 |
+| 测试 | Service 单测 + 共享契约 | 领域/用例单测 + Adapter 测试 | `FullpowerPermissionHandlerTest`（WebTestClient） | `ConstraintEngineTest` 等价类/边界值 |
 
 `service/functional` 不是第三套后端，不暴露 HTTP；结构化与 DDD 两套写后端共用它实现需求 1/2/3/4，
 满血模型仅服务需求 5 的高频只读接口。完整对照与代码位置见 `docs/08_三范式与新技术实现说明.md`。
+
+==== 7.3.7 七大设计原则分析
+
+| 设计原则 | 结构化 / DDD / Fullpower 落地 |
+|---|---|
+| 单一职责原则（SRP） | Controller 仅 HTTP 适配；Service/UseCase 仅业务编排；Repository/Adapter 仅持久化；Fullpower 的 Routes/Handler/Repository 分别为路由、参数校验与 R2DBC 查询 |
+| 开闭原则（OCP） | `ConstraintRule` 扩展点新增约束只需注册 Bean，`ConstraintEngine` 零修改；Fullpower 新增高频查询只需追加 RouterFunction 路由与 Handler/Repository |
+| 里氏替换原则（LSP） | structured 与 ddd 均实现 `service.port` 且共享黑盒契约；`LogStore` 的 `MongoLogStore`/`JpaLogStore` 可替换；Fullpower 查询语义与主 MVC 权限接口一致 |
+| 接口隔离原则（ISP） | `service.port` 按用例能力拆分，DDD 领域仓储按聚合拆分；Fullpower 仅暴露权限列表、权限判定、角色编码三个只读接口 |
+| 依赖倒置原则（DIP） | Controller 依赖端口；DDD application/domain 仅依赖领域仓储/应用端口，基础设施 Adapter 实现；Fullpower 通过 R2DBC `DatabaseClient` 封装查询并隔离 JPA/DataSource |
+| 合成复用原则（CRP） | 三种设计共享权限事实表与权限语义，复用 `service.functional` 约束/签名核心、`CryptoComponent`、`LogStore`；通过组合 RouterFunction/Handler/Repository 或 Adapter 实现能力 |
+| 迪米特法则（LoD） | Controller 不直接访问 Repository，模块通过用例端口/值对象通信；对外只返回 VO/DTO；Fullpower 对外只暴露三个只读端点，不泄漏表结构与内部实现 |
+|===
 
 == 8 附录
 

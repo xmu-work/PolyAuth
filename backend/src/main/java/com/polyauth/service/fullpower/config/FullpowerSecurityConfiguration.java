@@ -1,4 +1,4 @@
-package com.polyauth.service.ddd.reactive.config;
+package com.polyauth.service.fullpower.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -15,8 +15,8 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
  */
 @Configuration
 @EnableWebFluxSecurity
-@ConditionalOnProperty(name = "app.reactive.enabled", havingValue = "true")
-public class ReactiveSecurityConfiguration {
+@ConditionalOnProperty(name = "app.fullpower.enabled", havingValue = "true")
+public class FullpowerSecurityConfiguration {
 
     @Bean
     public SecurityWebFilterChain reactiveSecurityFilterChain(ServerHttpSecurity http) {

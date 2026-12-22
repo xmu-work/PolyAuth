@@ -239,19 +239,19 @@ services:
       retries: 5
       start_period: 120s
 
-  reactive:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261220-fullpower2
+  fullpower:
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261222-fullpower2
     networks:
       iam-net:
-        aliases: [reactive]
+        aliases: [fullpower]
     ports:
       - target: 8081
         published: 8083
         protocol: tcp
     environment:
-      APP_MAIN_CLASS: "com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication"
-      SPRING_PROFILES_ACTIVE: "reactive"
-      REACTIVE_PORT: "8081"
+      APP_MAIN_CLASS: "com.polyauth.service.fullpower.FullpowerApplication"
+      SPRING_PROFILES_ACTIVE: "fullpower"
+      FULLPOWER_PORT: "8081"
       R2DBC_URL: "r2dbc:mysql://mysql:3306/iam_platform"
       DB_USERNAME: "iam_app"
       JAVA_OPTS: "-Xms128m -Xmx256m -XX:MaxMetaspaceSize=192m -XX:+UseG1GC"

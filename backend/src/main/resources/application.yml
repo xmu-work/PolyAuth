@@ -93,8 +93,8 @@ app:
   signature:
     backfill: ${SIGNATURE_BACKFILL:true}
   # 满血模型专用的 WebFlux + R2DBC 只读应用开关；主 MVC 应用保持 false
-  reactive:
-    enabled: ${REACTIVE_ENABLED:false}
+  fullpower:
+    enabled: ${FULLPOWER_ENABLED:false}
 
 # JWT 配置（生产环境通过 JWT_SECRET 环境变量注入）
 jwt:

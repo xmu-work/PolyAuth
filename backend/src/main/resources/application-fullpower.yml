@@ -1,10 +1,9 @@
-# 满血模型（DDD）专用 WebFlux + R2DBC 只读应用
-# 启动：./mvnw spring-boot:run \
-#   -Dspring-boot.run.main-class=com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication \
-#   -Dspring-boot.run.profiles=reactive
+# 满血模型（Fullpower）独立 WebFlux + R2DBC 只读应用
+# 启动：./mvnw -Dstart-class=com.polyauth.service.fullpower.FullpowerApplication \
+#   -Dspring-boot.run.profiles=fullpower spring-boot:run
 
 server:
-  port: ${REACTIVE_PORT:8081}
+  port: ${FULLPOWER_PORT:8081}
 
 spring:
   main:
@@ -35,7 +34,7 @@ spring:
     type: none
 
 app:
-  reactive:
+  fullpower:
     enabled: true
 
 # 新建用户未指定密码时使用的初始密码（远程可用 IAM_DEFAULT_PASSWORD 覆盖）

@@ -1,6 +1,6 @@
-package com.polyauth.service.ddd.reactive.functional;
+package com.polyauth.service.fullpower.functional;
 
-import com.polyauth.service.ddd.reactive.repository.ReactivePermissionReadRepository;
+import com.polyauth.service.fullpower.repository.FullpowerPermissionReadRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
@@ -17,10 +17,10 @@ import java.util.Map;
  */
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "app.reactive.enabled", havingValue = "true")
-public class ReactivePermissionHandler {
+@ConditionalOnProperty(name = "app.fullpower.enabled", havingValue = "true")
+public class FullpowerPermissionHandler {
 
-    private final ReactivePermissionReadRepository readRepository;
+    private final FullpowerPermissionReadRepository readRepository;
 
     /**
      * 查询用户在目标系统内的权限列表。

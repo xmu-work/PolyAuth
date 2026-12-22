@@ -1,6 +1,7 @@
-package com.polyauth.service.ddd.reactive;
+package com.polyauth.service.fullpower;
 
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration;
@@ -14,13 +15,14 @@ import org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration;
 import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
 
 /**
- * 满血模型（DDD）专用的 WebFlux + R2DBC 只读应用。
+ * 满血模型（Fullpower）独立设计的 WebFlux + R2DBC 只读应用。
  *
- * <p>独立进程运行，默认端口 8081，仅暴露高频权限查询 API；
- * 主 MVC 应用通过 {@code app.reactive.enabled=false} 忽略本包。
+ * <p>与 {@code service.structured}、{@code service.ddd} 并列的独立设计实现，
+ * 独立进程运行，默认端口 8081，仅暴露高频权限查询 API；
+ * 主 MVC 应用通过 {@code app.fullpower.enabled=false} 忽略本包。
  */
 @SpringBootApplication(
-        scanBasePackages = "com.polyauth.service.ddd.reactive",
+        scanBasePackages = "com.polyauth.service.fullpower",
         exclude = {
                 DataSourceAutoConfiguration.class,
                 com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure.class,
@@ -33,10 +35,13 @@ import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfigurat
                 RedisAutoConfiguration.class,
                 RedisRepositoriesAutoConfiguration.class
         })
-@ConditionalOnProperty(name = "app.reactive.enabled", havingValue = "true")
-public class ReactivePolyAuthApplication {
+@ConditionalOnProperty(name = "app.fullpower.enabled", havingValue = "true")
+public class FullpowerApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(ReactivePolyAuthApplication.class, args);
+        SpringApplication application = new SpringApplication(FullpowerApplication.class);
+        // 显式声明响应式 Web 类型，避免与主 MVC 应用的类路径推断冲突
+        application.setWebApplicationType(WebApplicationType.REACTIVE);
+        application.run(args);
     }
 }

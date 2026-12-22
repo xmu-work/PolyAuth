@@ -153,7 +153,7 @@
   2. 密码存储为 BCrypt（Spring Security Crypto，强度 12；兼容历史 PBKDF2 并在登录后升级）；姓名/电话为 AES-256-GCM 加解密与 HMAC 检索哈希；用户信息、用户-角色、角色-权限均带 HMAC-SHA256 完整性签名。<br>
   3. 审计日志生产默认写入 MongoDB（<code>LOG_STORE=mongodb</code>，<code>MongoLogStore</code> 与 DDD Mongo 适配器），MySQL <code>iam_log</code> 仅作为 <code>LOG_STORE=jpa</code> 本地回退。<br>
   4. 高频权限读缓存使用 Spring Cache，生产部署 <code>CACHE_TYPE=redis</code>，写操作全量失效；并发控制仍使用 Redis 分布式锁与幂等键。<br>
-  5. 满血模型（<code>service.ddd.reactive</code>）以 WebFlux RouterFunction + Spring Data R2DBC 独立提供高频只读接口（默认 8081）；结构化、领域驱动、满血模型与函数式四范式对比详见 <code>docs/08_三范式与新技术实现说明.md</code> 与 <code>docs/02_详细设计说明书.adoc</code> 第 7.3 节。<br>
+  5. 满血模型（<code>service.fullpower</code>）以 WebFlux RouterFunction + Spring Data R2DBC 独立提供高频只读接口（默认 8081）；结构化、领域驱动、满血模型与函数式四范式对比详见 <code>docs/08_三范式与新技术实现说明.md</code> 与 <code>docs/02_详细设计说明书.adoc</code> 第 7.3 节。<br>
   6. 当前版本仅保留功能权限，通用数据权限（M06 / <code>data-scopes</code> API）已下线，本文相关章节作为历史设计留档；角色支持软删除（<code>DELETE /roles/{roleId}</code>）。
 </div>
 
@@ -238,11 +238,11 @@
 </table>
 
 <h2>1.8　系统体系结构、领域模型与三种设计对比（实现对齐）</h2>
-<p><b>系统体系结构：</b>采用“同应用、同 API、同数据库、双 Service 实现”的分层架构。共享层为 <code>com.polyauth.api</code>、<code>service.port</code>、<code>infrastructure</code>、<code>config</code>；写路径由 <code>service.structured</code>（事务脚本）与 <code>service.ddd</code>（领域驱动）两套等价实现按 <code>app.backend-strategy</code> 装载其一；<code>service.functional</code> 为无状态纯函数核心（约束规则、签名规范）；<code>service.ddd.reactive</code> 为满血模型专用的 WebFlux + R2DBC 高频只读进程；前端 <code>web/</code> 为 Vue 3 + Pinia + Element Plus 管理后台，只依赖统一 HTTP API。</p>
+<p><b>系统体系结构：</b>采用“同应用、同 API、同数据库、双 Service 实现”的分层架构。共享层为 <code>com.polyauth.api</code>、<code>service.port</code>、<code>infrastructure</code>、<code>config</code>；写路径由 <code>service.structured</code>（事务脚本）与 <code>service.ddd</code>（领域驱动）两套等价实现按 <code>app.backend-strategy</code> 装载其一；<code>service.functional</code> 为无状态纯函数核心（约束规则、签名规范）；<code>service.fullpower</code> 为满血模型专用的 WebFlux + R2DBC 高频只读进程；前端 <code>web/</code> 为 Vue 3 + Pinia + Element Plus 管理后台，只依赖统一 HTTP API。</p>
 <p><b>领域模型（DDD）：</b>聚合根包括 <code>UserAccount</code>（账号状态与密码）、<code>Role</code>（角色与多继承）、<code>RoleGrant</code>（用户-角色授权）、<code>RolePermissionGrant</code>（角色-权限授权）、<code>RoleExclusion</code>（互斥关系）、<code>Organization</code>（组织树）、<code>TokenSession</code>（令牌会话）；领域服务为 <code>RoleHierarchy</code>（继承展开/防环）与 <code>PermissionResolver</code>（权限聚合/覆盖判定）；值对象/记录包括 <code>PermissionFact</code>、<code>ExternalAuditRecord</code> 等；持久化与外部能力通过领域仓储端口与基础设施 Adapter 解耦。核心业务模型同时见 <code>docs/05_ER图实体说明.adoc</code> 与详细设计 7.3 节。</p>
 <p class="tcap">表 1-4　三种核心设计对比（结构化 / DDD / 满血模型）</p>
 <table>
-  <thead><tr><th style="width:14%">维度</th><th style="width:29%">结构化设计（service.structured）</th><th style="width:29%">DDD 设计（service.ddd）</th><th style="width:28%">满血模型设计（service.ddd.reactive）</th></tr></thead>
+  <thead><tr><th style="width:14%">维度</th><th style="width:29%">结构化设计（service.structured）</th><th style="width:29%">DDD 设计（service.ddd）</th><th style="width:28%">满血模型设计（service.fullpower）</th></tr></thead>
   <tbody>
     <tr><td>核心抽象</td><td>Service 事务脚本过程</td><td>聚合根 + 领域服务 + 用例 + 端口/适配器</td><td>函数式 RouterFunction + 无阻塞 Handler + R2DBC 仓储</td></tr>
     <tr><td>规则位置</td><td>Service 方法内分支与步骤</td><td>领域对象/领域服务/用例编排</td><td>只读 SQL（递归 CTE），不承载写规则</td></tr>

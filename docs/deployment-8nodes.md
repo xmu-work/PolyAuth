@@ -312,6 +312,6 @@ docker node ps "$(docker node ls -q)"
   `CACHE_TYPE: "redis"`、`LOG_STORE: "mongodb"`、`MONGO_URI` 与 `SPRING_DATA_REDIS_*`；
   Redis 作为 Spring Cache 读缓存后端，MongoDB 承载审计日志。若手工 `docker service update`
   更新过服务，请确认环境变量仍包含 `CACHE_TYPE=redis` 与 `LOG_STORE=mongodb`。
-- 满血模型高频只读 API 独立运行（默认端口 8081；Swarm 中服务名为 `iam_reactive`，网络别名 `reactive`、容器端口 8081、发布端口 8083，复用 `iam-oop-app` 镜像并通过 `APP_MAIN_CLASS` + `PropertiesLauncher` 启动 `ReactivePolyAuthApplication`）：
-  `./mvnw -Dstart-class=com.polyauth.service.ddd.reactive.ReactivePolyAuthApplication -Dspring-boot.run.profiles=reactive spring-boot:run`，
+- 满血模型高频只读 API 独立运行（默认端口 8081；Swarm 中服务名为 `iam_fullpower`，网络别名 `reactive`、容器端口 8081、发布端口 8083，复用 `iam-oop-app` 镜像并通过 `APP_MAIN_CLASS` + `PropertiesLauncher` 启动 `FullpowerApplication`）：
+  `./mvnw -Dstart-class=com.polyauth.service.fullpower.FullpowerApplication -Dspring-boot.run.profiles=fullpower spring-boot:run`，
   部署时同样需注入 `R2DBC_URL` / `DB_USERNAME` / `DB_PASSWORD` 并仅内网暴露 8081。
