@@ -341,7 +341,7 @@ pnpm build
 
 ## 验证状态
 
-合并后的 `backend` 模块共 246 项测试（其中 19 个黑盒契约场景在未指定 `contract.baseUrl` 时跳过，执行 227 项且全部通过），覆盖结构化 Service、DDD 用例与领域模型、RBAC2 约束引擎与双后端约束校验（等价类/边界值）、BCrypt/AES/HMAC、MongoDB 日志适配、WebFlux 高频接口、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过；`StructuredApiSmokeTest` 额外覆盖结构化策略从真实 HTTP 到 Controller、Service、JPA 与 H2 的全链路。
+合并后的 `backend` 模块共 252 项测试（其中 19 个黑盒契约场景在未指定 `contract.baseUrl` 时跳过，执行 233 项且全部通过），覆盖结构化 Service、DDD 用例与领域模型、RBAC2 约束引擎与双后端约束校验（等价类/边界值）、BCrypt/AES/HMAC、MongoDB 日志适配、WebFlux 高频接口、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过；`StructuredApiSmokeTest` 额外覆盖结构化策略从真实 HTTP 到 Controller、Service、JPA 与 H2 的全链路。
 
 GitHub Actions（`.github/workflows/ci.yml`）在每次推送与 PR 时运行后端测试、前端测试/类型检查/构建，并使用真实 MySQL 8.4 与 Redis 依次启动 `structured`、`ddd` 两种策略执行 19 个共享黑盒契约场景。
 
