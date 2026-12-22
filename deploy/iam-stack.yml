@@ -108,7 +108,7 @@ services:
       retries: 5
 
   app:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-app:rel-20261223-revoke
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-app:rel-20261223-cascade
     networks:
       iam-net:
         aliases: [app]
@@ -170,7 +170,7 @@ services:
       start_period: 120s
 
   oop:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261223-revoke
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261223-cascade
     networks:
       iam-net:
         aliases: [oop]
@@ -236,7 +236,7 @@ services:
       start_period: 120s
 
   fullpower:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261223-revoke
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261223-cascade
     networks:
       iam-net:
         aliases: [fullpower]
