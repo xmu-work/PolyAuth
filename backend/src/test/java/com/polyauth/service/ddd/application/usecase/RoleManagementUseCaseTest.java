@@ -118,6 +118,36 @@ class RoleManagementUseCaseTest {
         assertThat(grants.findByUserIdAndRoleId(5L, role.id())).contains(grant);
     }
 
+    @Test
+    @DisplayName("回收角色时若破坏共现约束则拒绝且不改变授权状态")
+    void revokeRejectsWhenRemainingRolesViolateCoexistence() {
+        Role roleA = roles.save(Role.create(
+                "COEXIST_A", "共现甲", RoleType.FUNC, null, List.of(), 1L, now()));
+        Role roleB = roles.save(Role.create(
+                "COEXIST_B", "共现乙", RoleType.FUNC, null, List.of(), 1L, now()));
+        users.save(UserAccount.restore(
+                5L, "zhangsan", "hash", "cipher", AccountStatus.NORMAL,
+                false, now(), now(), 0L));
+        useCase.grantRole(new GrantRoleCommand(5L, roleA.id(), null, 1L, "共现授权"));
+        useCase.grantRole(new GrantRoleCommand(5L, roleB.id(), null, 1L, "共现授权"));
+        org.mockito.Mockito.when(constraintStore.loadFacts(
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE))
+                .thenReturn(List.of(new com.polyauth.service.functional.constraint.ConstraintFact(
+                        99L,
+                        com.polyauth.service.functional.constraint.ConstraintType.COEXISTENCE,
+                        com.polyauth.service.functional.constraint.RelationScope.USER_ROLE,
+                        null,
+                        List.of(roleA.id(), roleB.id()),
+                        null, null, true, "测试与测试2共现")));
+
+        assertThatThrownBy(() -> useCase.revokeRole(5L, roleB.id(), 1L))
+                .isInstanceOf(UseCaseException.class)
+                .extracting(error -> ((UseCaseException) error).errorCode())
+                .isEqualTo(ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION);
+        assertThat(grants.findByUserIdAndRoleId(5L, roleB.id()).orElseThrow().status())
+                .isEqualTo(com.polyauth.service.ddd.domain.model.RoleGrantStatus.ACTIVE);
+    }
+
     /**
      * 验证 DDD 策略下授予角色不因操作人未持有目标角色权限而抛 403。
      */

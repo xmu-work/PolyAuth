@@ -374,6 +374,7 @@ public class RoleManagementUseCase {
                 .filter(item -> item.status().name().equals("ACTIVE"))
                 .orElseThrow(() -> new UseCaseException(
                         ApplicationErrorCode.RESOURCE_NOT_FOUND, "用户未被授予该角色"));
+        checkRelationConstraintsAfterRevoke(userId, roleId);
         Map<String, Object> before = GRANT_SNAPSHOT.apply(grant);
         grant.revoke(clock.instant());
         RoleGrant saved = roleGrantRepository.save(grant);
@@ -574,6 +575,25 @@ public class RoleManagementUseCase {
         desired.addAll(proposedRoleIds);
         List<ConstraintViolation> violations = constraintChecker.check(
                 RelationScope.USER_ROLE, userId, desired);
+        if (!violations.isEmpty()) {
+            throw new UseCaseException(
+                    ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION,
+                    formatRoleViolation(violations.get(0)));
+        }
+    }
+
+    /**
+     * 回收单个角色前校验回收后的角色集合，避免共现约束被破坏后只剩部分角色。
+     */
+    private void checkRelationConstraintsAfterRevoke(Long userId, Long roleId) {
+        Set<Long> remaining = roleGrantRepository.findByUserId(userId).stream()
+                .filter(grant -> grant.status().name().equals("ACTIVE"))
+                .filter(grant -> grant.isEffective(clock.instant()))
+                .map(RoleGrant::roleId)
+                .filter(id -> !id.equals(roleId))
+                .collect(java.util.stream.Collectors.toCollection(HashSet::new));
+        List<ConstraintViolation> violations = constraintChecker.check(
+                RelationScope.USER_ROLE, userId, remaining);
         if (!violations.isEmpty()) {
             throw new UseCaseException(
                     ApplicationErrorCode.RELATION_CONSTRAINT_VIOLATION,
