@@ -14,9 +14,7 @@ import com.polyauth.infrastructure.persistence.structured.entity.IamToken;
 import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
 import com.polyauth.infrastructure.persistence.structured.repository.IamTokenRepository;
 import com.polyauth.infrastructure.persistence.structured.repository.IamUserRepository;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import com.polyauth.infrastructure.security.JwtTokenCodec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,9 +24,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
-import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -123,17 +121,12 @@ class AuthServiceTest {
         request.setSystems(List.of("course-project-management"));
 
         LoginResponse response = authService.login(request);
-        Claims claims = Jwts.parser()
-                .verifyWith(Keys.hmacShaKeyFor(
-                        "test-secret-key-at-least-256-bits-long-0123456789"
-                                .getBytes(StandardCharsets.UTF_8)))
-                .requireIssuer("polyauth")
-                .build()
-                .parseSignedClaims(response.getAccessToken())
-                .getPayload();
+        JwtTokenCodec.Claims claims = new JwtTokenCodec(
+                "test-secret-key-at-least-256-bits-long-0123456789", "polyauth")
+                .read(response.getAccessToken(), Clock.systemUTC());
 
-        assertThat(claims.getSubject()).isEqualTo("u7");
-        assertThat(claims.getAudience()).containsExactly("course-project-management");
+        assertThat(claims.subject()).isEqualTo("u7");
+        assertThat(claims.audiences()).containsExactly("course-project-management");
         verify(tokenRepository).save(any(IamToken.class));
     }
 

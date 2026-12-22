@@ -6,7 +6,6 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.polyauth.service.port.identity.IdentityUseCase;
 import com.polyauth.service.port.auth.AuthUseCase;
-import com.polyauth.infrastructure.crypto.AesNameCipher;
 import com.polyauth.api.identity.IdentityAuthController;
 import com.polyauth.api.shared.RequestIdFilter;
 import com.polyauth.api.shared.AuthInterceptor;
@@ -15,7 +14,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
-import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
@@ -27,7 +25,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * 验证 OOP 后端菜单切换时的 HTTP 摘要、权限码判定与分层 Logger 解析日志。
+ * 验证 OOP 后端菜单切换时的 HTTP 摘要与权限码判定日志。
  */
 class MenuSwitchLoggingTest {
 
@@ -114,52 +112,6 @@ class MenuSwitchLoggingTest {
                 .isEqualTo("permission-check system=ADMIN userId=1 permission=MENU_HOME allowed=true");
         assertThat(appender.list.get(1).getFormattedMessage())
                 .isEqualTo("permission-check system=ADMIN userId=1 permission=MENU_LOG allowed=false");
-    }
-
-    @Test
-    @DisplayName("DddLayerLoggingAspect 按目标业务类解析 Logger 且消息体不含重复 requestId")
-    void layerLoggingAspectUsesTargetLoggerWithoutDuplicateRequestId() {
-        ListAppender<ILoggingEvent> controllerAppender = attachAppender(IdentityAuthController.class, Level.DEBUG);
-        ListAppender<ILoggingEvent> aspectAppender = attachAppender(DddLayerLoggingAspect.class, Level.DEBUG);
-        ListAppender<ILoggingEvent> infraAppender = attachAppender(AesNameCipher.class, Level.DEBUG);
-
-        IdentityUseCase useCase = mock(IdentityUseCase.class);
-        when(useCase.hasPermissionCode(1L, "ADMIN", "MENU_USER")).thenReturn(true);
-
-        AspectJProxyFactory controllerFactory = new AspectJProxyFactory(
-                new IdentityAuthController(useCase, mock(AuthUseCase.class)));
-        controllerFactory.addAspect(new DddLayerLoggingAspect());
-        IdentityAuthController proxiedController = controllerFactory.getProxy();
-
-        proxiedController.checkPermission(1L, "ADMIN", "MENU_USER");
-
-        assertThat(aspectAppender.list).isEmpty();
-        assertThat(controllerAppender.list)
-                .extracting(ILoggingEvent::getLoggerName)
-                .containsOnly(IdentityAuthController.class.getName());
-        assertThat(controllerAppender.list)
-                .extracting(ILoggingEvent::getFormattedMessage)
-                .anySatisfy(msg -> assertThat(msg)
-                        .contains("layer=interface target=IdentityAuthController.checkPermission success=true")
-                        .doesNotContain("requestId="))
-                .anySatisfy(msg -> assertThat(msg)
-                        .isEqualTo("permission-check system=ADMIN userId=1 permission=MENU_USER allowed=true"));
-
-        AspectJProxyFactory infraFactory = new AspectJProxyFactory(new AesNameCipher());
-        infraFactory.setProxyTargetClass(true);
-        infraFactory.addAspect(new DddLayerLoggingAspect());
-        AesNameCipher proxiedCipher = infraFactory.getProxy();
-
-        assertThat(proxiedCipher.maskName("张三")).isEqualTo("张*");
-        assertThat(aspectAppender.list).isEmpty();
-        assertThat(infraAppender.list)
-                .extracting(ILoggingEvent::getLoggerName)
-                .containsOnly(AesNameCipher.class.getName());
-        assertThat(infraAppender.list)
-                .extracting(ILoggingEvent::getFormattedMessage)
-                .anySatisfy(msg -> assertThat(msg)
-                        .contains("layer=infrastructure target=AesNameCipher.maskName success=true")
-                        .doesNotContain("requestId="));
     }
 
     private ListAppender<ILoggingEvent> attachAppender(Class<?> loggerClass, Level level) {

@@ -17,22 +17,15 @@ import com.polyauth.infrastructure.persistence.structured.entity.IamUser;
 import com.polyauth.infrastructure.persistence.structured.repository.IamTokenRepository;
 import com.polyauth.infrastructure.persistence.structured.repository.IamUserRepository;
 import com.polyauth.api.shared.RequestIdFilter;
-import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.JwtException;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import com.polyauth.infrastructure.security.JwtTokenCodec;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.crypto.SecretKey;
-import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.Date;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -194,7 +187,7 @@ public class AuthService implements AuthUseCase {
      * 一次完成令牌解析与数据库有效性校验，并返回本地用户和目标系统。
      */
     public AuthenticatedSession authenticateSession(String token) {
-        Claims claims = parseClaims(token);
+        JwtTokenCodec.Claims claims = parseClaims(token);
         IamToken record = tokenRepository.findByTokenHash(cryptoComponent.hash(token))
                 .orElseThrow(() -> new BusinessException(ErrorCode.TOKEN_INVALID));
         if (record.getRevoked() == 1) {
@@ -202,7 +195,7 @@ public class AuthService implements AuthUseCase {
         }
         String systemCode = record.getSystemCode();
         if (systemCode == null || systemCode.isBlank()) {
-            Set<String> audiences = claims.getAudience();
+            List<String> audiences = claims.audiences();
             if (audiences == null || audiences.isEmpty()) {
                 throw new BusinessException(ErrorCode.TOKEN_INVALID, "令牌缺少目标系统");
             }
@@ -265,17 +258,7 @@ public class AuthService implements AuthUseCase {
      * 根据登录目标系统签发 JWT。{@code sub} 使用统一身份用户标识，{@code aud} 使用目标系统编码。
      */
     private String generateToken(String userNo, List<String> systems, long expireSeconds) {
-        long now = System.currentTimeMillis();
-        return Jwts.builder()
-                .id(UUID.randomUUID().toString())
-                .subject(userNo)
-                .claim("userNo", userNo)
-                .claim("aud", systems)
-                .issuer(issuer)
-                .issuedAt(new Date(now))
-                .expiration(new Date(now + expireSeconds * 1000))
-                .signWith(signingKey())
-                .compact();
+        return codec().issue(userNo, userNo, systems, Clock.systemUTC(), expireSeconds);
     }
 
     private void saveToken(Long userId, String accessToken, String clientIp, String systemCode) {
@@ -301,17 +284,16 @@ public class AuthService implements AuthUseCase {
         tokenRepository.save(token);
     }
 
-    private SecretKey signingKey() {
-        return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
+    private JwtTokenCodec codec() {
+        return new JwtTokenCodec(jwtSecret, issuer);
     }
 
-    private Claims parseClaims(String token) {
+    private JwtTokenCodec.Claims parseClaims(String token) {
         try {
-            return Jwts.parser().verifyWith(signingKey()).requireIssuer(issuer).build()
-                    .parseSignedClaims(token).getPayload();
-        } catch (ExpiredJwtException exception) {
+            return codec().read(token, Clock.systemUTC());
+        } catch (JwtTokenCodec.TokenExpiredException exception) {
             throw new BusinessException(ErrorCode.TOKEN_EXPIRED);
-        } catch (JwtException | IllegalArgumentException exception) {
+        } catch (JwtTokenCodec.TokenInvalidException exception) {
             throw new BusinessException(ErrorCode.TOKEN_INVALID);
         }
     }

@@ -25,9 +25,9 @@ PolyAuth 是面向多业务系统的统一身份与功能权限平台，集中�
 | --- | --- |
 | 后端 | Java 17、Spring Boot 3.4.5、Spring MVC、WebFlux（满血模型高频只读 API）、Spring Security、Maven 单模块 |
 | 持久层 | Spring Data JPA + MySQL 8.0、Spring Data MongoDB（审计日志）、Spring Data R2DBC（满血模型高频查询） |
-| 缓存与幂等 | Redis、Spring Data Redis、Spring Cache（生产 `CACHE_TYPE=redis`，本地可回落 `simple`） |
-| 安全 | JWT、BCrypt（Spring Security Crypto，兼容历史 PBKDF2 并在登录成功后升级）、AES-256-GCM、HMAC-SHA256 |
-| 数据源 | Druid |
+| 缓存与幂等 | Spring Cache（生产 `CACHE_TYPE=redis` 以 Redis 为缓存后端，本地可回落 `simple`；锁、幂等、防重放统一通过 Spring Cache 抽象实现） |
+| 安全 | Spring Security（过滤器链 + `BCryptPasswordEncoder`）、HS256 JWT（`JwtTokenCodec`）、AES-256-GCM、HMAC-SHA256 |
+| 数据源 | HikariCP（Spring Boot 默认连接池） |
 | 校验与工具 | Spring Validation、Lombok |
 | 对象映射 | CloneFactory 编译期注解处理器 |
 | 构建 | Maven |
@@ -83,7 +83,7 @@ PolyAuth 是面向多业务系统的统一身份与功能权限平台，集中�
 - 统一日志分页查询，支持用户、用户名、系统、类型、动作、成功状态和时间范围过滤。
 - 审计日志 CSV 导出，包含公式注入防护；登录成败和只读鉴权请求均留痕。
 - 数据库触发器拒绝修改和删除 `iam_log`，保证只追加。
-- 前端每次通过侧栏、顶栏标签页或浏览器历史切换业务菜单时，路由守卫统一调用 `GET /auth/permissions/{permission}`，后端经 `RequestIdFilter`、`AuthInterceptor`、`IdentityAuthController` 与 `LayerLoggingAspect` 输出包含菜单权限码与请求路径的 Logback 日志（控制台 + 滚动文件）及审计记录。
+- 前端每次通过侧栏、顶栏标签页或浏览器历史切换业务菜单时，路由守卫统一调用 `GET /auth/permissions/{permission}`，后端经 `RequestIdFilter`、`AuthInterceptor` 与 `IdentityAuthController` 输出包含菜单权限码与请求路径的 Logback 日志（控制台 + 滚动文件）及审计记录。
 - 权限缓存使用版本号失效，不使用 Redis `KEYS` 扫描。
 - 分布式锁使用 owner token 与原子解锁。
 
@@ -341,7 +341,7 @@ pnpm build
 
 ## 验证状态
 
-合并后的 `backend` 模块共 257 项测试（其中 19 个黑盒契约场景在未指定 `contract.baseUrl` 时跳过，执行 238 项且全部通过），覆盖结构化 Service、DDD 用例与领域模型、RBAC2 约束引擎与双后端约束校验（等价类/边界值）、BCrypt/AES/HMAC、MongoDB 日志适配、WebFlux 高频接口、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过；`StructuredApiSmokeTest` 额外覆盖结构化策略从真实 HTTP 到 Controller、Service、JPA 与 H2 的全链路。
+合并后的 `backend` 模块共 255 项测试（其中 19 个黑盒契约场景在未指定 `contract.baseUrl` 时跳过，执行 236 项且全部通过），覆盖结构化 Service、DDD 用例与领域模型、RBAC2 约束引擎与双后端约束校验（等价类/边界值）、BCrypt/AES/HMAC、MongoDB 日志适配、WebFlux 高频接口、共享 API 层、JWT/统一身份、Controller 契约、JPA Adapter、日志与架构约束。`structured` 与 `ddd` 两种策略分别启动的真实 HTTP 烟测均通过；`StructuredApiSmokeTest` 额外覆盖结构化策略从真实 HTTP 到 Controller、Service、JPA 与 H2 的全链路。
 
 GitHub Actions（`.github/workflows/ci.yml`）在每次推送与 PR 时运行后端测试、前端测试/类型检查/构建，并使用真实 MySQL 8.4 与 Redis 依次启动 `structured`、`ddd` 两种策略执行 19 个共享黑盒契约场景。
 

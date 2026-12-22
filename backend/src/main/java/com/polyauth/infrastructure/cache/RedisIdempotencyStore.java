@@ -2,65 +2,71 @@ package com.polyauth.infrastructure.cache;
 
 import com.polyauth.service.structured.idempotency.IdempotencyStore;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
-import java.util.List;
-
 /**
- * 基于 Redis 的幂等键存储。
+ * 基于 Spring Cache 抽象的幂等键存储。
+ *
+ * <p>缓存后端由 {@code spring.cache.type} 决定（生产为 Redis），通过
+ * {@code putIfAbsent} 的原子语义占用幂等键，并通过独立缓存保存首次响应。
+ * 幂等键与响应的过期时间统一由 Spring Cache TTL 配置管理。
  */
 @Component
 @RequiredArgsConstructor
 public class RedisIdempotencyStore implements IdempotencyStore {
 
-    private static final String FP_PREFIX = "iam:idem:fp:";
-    private static final String RESP_PREFIX = "iam:idem:resp:";
+    private static final String FP_CACHE_NAME = "idempotencyFingerprint";
+    private static final String RESP_CACHE_NAME = "idempotencyResponse";
 
-    private final StringRedisTemplate redisTemplate;
+    private final CacheManager cacheManager;
 
     @Override
     public Status acquire(String key, String fingerprint, long ttlSeconds) {
-        String fpKey = FP_PREFIX + key;
-        Duration ttl = Duration.ofSeconds(ttlSeconds);
-        Boolean created = redisTemplate.opsForValue().setIfAbsent(fpKey, fingerprint, ttl);
-        if (Boolean.TRUE.equals(created)) {
-            // 指纹过期后可能留下旧响应；新的执行必须先清除，避免误重放上一轮结果。
-            redisTemplate.delete(RESP_PREFIX + key);
+        Cache fingerprintCache = cache(FP_CACHE_NAME);
+        Cache responseCache = cache(RESP_CACHE_NAME);
+        Cache.ValueWrapper existing = fingerprintCache.putIfAbsent(key, fingerprint);
+        if (existing == null) {
+            responseCache.evict(key);
             return Status.ACQUIRED;
         }
-        String existing = redisTemplate.opsForValue().get(fpKey);
-        if (existing == null) {
-            // 占用记录恰好过期，重试一次
-            Boolean retry = redisTemplate.opsForValue().setIfAbsent(fpKey, fingerprint, ttl);
-            if (Boolean.TRUE.equals(retry)) {
-                redisTemplate.delete(RESP_PREFIX + key);
-                return Status.ACQUIRED;
-            }
-            return Status.IN_PROGRESS;
-        }
-        if (!existing.equals(fingerprint)) {
+        Object existingFingerprint = existing.get();
+        if (!fingerprint.equals(existingFingerprint)) {
             return Status.CONFLICT;
         }
-        return Boolean.TRUE.equals(redisTemplate.hasKey(RESP_PREFIX + key)) ? Status.COMPLETED : Status.IN_PROGRESS;
+        return responseCache.get(key) != null ? Status.COMPLETED : Status.IN_PROGRESS;
     }
 
     @Override
     public String getResponse(String key) {
-        return redisTemplate.opsForValue().get(RESP_PREFIX + key);
+        Cache.ValueWrapper wrapper = cache(RESP_CACHE_NAME).get(key);
+        return wrapper == null ? null : String.valueOf(wrapper.get());
     }
 
     @Override
     public void complete(String key, int status, String body, long ttlSeconds) {
-        Duration ttl = Duration.ofSeconds(ttlSeconds);
-        redisTemplate.opsForValue().set(RESP_PREFIX + key,
-                status + "\n" + (body == null ? "" : body), ttl);
-        redisTemplate.expire(FP_PREFIX + key, ttl);
+        Cache fingerprintCache = cache(FP_CACHE_NAME);
+        Cache responseCache = cache(RESP_CACHE_NAME);
+        Cache.ValueWrapper fingerprint = fingerprintCache.get(key);
+        if (fingerprint != null) {
+            // 刷新占用记录，使其与首次响应保持同一过期窗口。
+            fingerprintCache.put(key, fingerprint.get());
+        }
+        responseCache.put(key, status + "\n" + (body == null ? "" : body));
     }
 
     @Override
     public void release(String key) {
-        redisTemplate.delete(List.of(FP_PREFIX + key, RESP_PREFIX + key));
+        cache(FP_CACHE_NAME).evict(key);
+        cache(RESP_CACHE_NAME).evict(key);
+    }
+
+    private Cache cache(String name) {
+        Cache cache = cacheManager.getCache(name);
+        if (cache == null) {
+            throw new IllegalStateException("未配置幂等缓存: " + name);
+        }
+        return cache;
     }
 }

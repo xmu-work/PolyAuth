@@ -25,7 +25,6 @@ import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfigurat
         scanBasePackages = "com.polyauth.service.fullpower",
         exclude = {
                 DataSourceAutoConfiguration.class,
-                com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure.class,
                 DataSourceHealthContributorAutoConfiguration.class,
                 HibernateJpaAutoConfiguration.class,
                 JpaRepositoriesAutoConfiguration.class,

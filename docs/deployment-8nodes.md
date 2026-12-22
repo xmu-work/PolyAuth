@@ -248,7 +248,7 @@ http://<oop-01-IP>:8082/api/v1
 GET /api/v1/auth/permissions/{permissionCode}
 ```
 
-后端由 `RequestIdFilter`（`INFO` HTTP 摘要）、`IdentityAuthController.checkPermission`（`INFO` 菜单权限码判定）与 `LayerLoggingAspect`（按目标类记录分层调用耗时）产出 Logback 日志，并同时写入控制台与滚动日志文件（`/app/logs/polyauth-structured.log` / `/app/logs/polyauth-oop.log`）。
+后端由 `RequestIdFilter`（`INFO` HTTP 摘要）与 `IdentityAuthController.checkPermission`（`INFO` 菜单权限码判定）产出 Logback 日志，并同时写入控制台与滚动日志文件（`/app/logs/polyauth-structured.log` / `/app/logs/polyauth-oop.log`）。
 
 - **多副本聚合查看**（推荐在 Manager 节点执行，勿只看单台 App 节点的 `docker logs`）：
 

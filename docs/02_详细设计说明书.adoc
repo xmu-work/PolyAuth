@@ -150,7 +150,7 @@ image::详设_类图_M01_认证.png[M01 统一认证核心类图,width=100%]
 |===
 | 类名 | 类型 | 职责 | 关键属性 | 关键方法 | 需求
 
-| `AuthenticationUseCase` | 控制 | 认证用例编排；只依赖端口，不依赖 JPA/JJWT 实现 | `userRepository`、`tokenRepository`、`passwordVerifier`、`nameCipher`、`tokenSecretHasher`、`tokenIssuer`、`accountCrypto`、`auditTrail`、`clock` | `login(LoginCommand)`、`authenticate(String)`、`logout(String)`、`validate(String)`、`changePassword(Long,String,String)` | FR-31～FR-34
+| `AuthenticationUseCase` | 控制 | 认证用例编排；只依赖端口，不依赖 JPA/JWT 实现 | `userRepository`、`tokenRepository`、`passwordVerifier`、`nameCipher`、`tokenSecretHasher`、`tokenIssuer`、`accountCrypto`、`auditTrail`、`clock` | `login(LoginCommand)`、`authenticate(String)`、`logout(String)`、`validate(String)`、`changePassword(Long,String,String)` | FR-31～FR-34
 | `IdentityAccessUseCase` | 控制 | 统一身份查询用例编排；只读账号/组织/权限事实 | `userRepository`、`organizationRepository`、`permissionAccessUseCase`、`auditTrail` | `getCurrentUser(Long,String)`、`hasPermissionCode(Long,String,String)`、`hasApiOperation(Long,String,String)`、`pageDepartments(...)`、`lookupUser(...)` | FR-33
 | `UserAccount` | 实体 | 账号状态与登录时间的行为归属 | `id`、`userNo`、`passwordHash`、`nameEnc`、`orgId`、`status`、`deleted`、`version` | `canAuthenticate()`、`recordLogin(LocalDateTime)`、`changePassword(String,Long,LocalDateTime)` | FR-01、FR-31
 | `TokenSession` | 实体 | 令牌会话生命周期 | `tokenId`、`userId`、`systemCode`、`tokenHash`、`issuedAt`、`expireAt`、`revoked`、`clientIp` | `issue(String, Long, String, String, Instant, Instant, String)`、`restore(...)`、`isActive(Instant)`、`revoke(Instant)` | FR-32、FR-34
@@ -651,7 +651,7 @@ image::详设_时序_M05_权限登记.png[M05 前端权限登记正常流,width=
 
 *对应*：概要设计 M08；需求 FR-42、FR-44～FR-47、NFR-09。虽对应 ATAM S5（可审计性，H/H），但按模板“日志为辅助功能”列为非核心，仍给出类图、正常流时序图、异常文字说明与只追加机制。
 
-*实现对照*：DDD 为 `AuditQueryUseCase + JpaAuditTrailAdapter`；结构化为 `LogService`。AOP 层 `LayerLoggingAspect` 输出分层日志，不写入只追加的 `iam_log` 审计事实。
+*实现对照*：DDD 为 `AuditQueryUseCase + JpaAuditTrailAdapter`；结构化为 `LogService`。HTTP 摘要与权限码判定日志由 `RequestIdFilter`、`IdentityAuthController` 输出，不写入只追加的 `iam_log` 审计事实。
 
 ==== 2.7.2 类设计
 
@@ -780,11 +780,11 @@ image::详设_类图_M10_缓存并发.png[M10 缓存与并发控制核心类图,
 | `RedisReplayGuard` | 适配器 | Redis 实现 | `redisTemplate` | `tryUse` | NFR-04
 |===
 
-关系说明：`BusinessLockExecutor` 关联 `PermissionCacheComponent`（1:1），锁值保存随机 owner token，释放时用 Lua 原子比较并删除；`IdempotencyFilter` 依赖 `IdempotencyStore` 端口；`RedisIdempotencyStore`/`RedisReplayGuard` 实现端口并共用 `StringRedisTemplate`。
+关系说明：`BusinessLockExecutor` 关联 `PermissionCacheComponent`（1:1），通过 Spring Cache 的 `putIfAbsent` 获取锁并保存随机 owner token，释放时校验 token 后删除；`IdempotencyFilter` 依赖 `IdempotencyStore` 端口；`RedisIdempotencyStore`/`RedisReplayGuard` 实现端口并共用 `CacheManager`（生产后端为 Redis，本地为 simple）。
 
 ⚠️ *边界声明*：类图不画方法体；锁超时、Lua 脚本、幂等状态机在 2.9.4。
 
-*完整类清单*：`PermissionCacheComponent`（版本缓存/锁）、`BusinessLockExecutor`（锁执行）、`IdempotencyFilter`（幂等入口）、`IdempotencyStore`/`RedisIdempotencyStore`（幂等端口/实现）、`ReplayGuard`/`RedisReplayGuard`（防重放）、`StringRedisTemplate`（Redis 访问）。
+*完整类清单*：`PermissionCacheComponent`（业务锁）、`BusinessLockExecutor`（锁执行）、`IdempotencyFilter`（幂等入口）、`IdempotencyStore`/`RedisIdempotencyStore`（幂等端口/实现）、`ReplayGuard`/`RedisReplayGuard`（防重放）、`CacheManager`/`Cache`（Spring Cache 访问）。
 
 ==== 2.9.3 方法级时序图
 

@@ -37,7 +37,7 @@ backend/src/main/java/com/polyauth/service/
 
 | 文件 | 职责 |
 |---|---|
-| `FullpowerApplication` | 独立启动入口；`scanBasePackages=com.polyauth.service.fullpower`；排除 JDBC/DataSource/Druid/JPA/Mongo/Redis 自动配置，只保留 WebFlux + R2DBC |
+| `FullpowerApplication` | 独立启动入口；`scanBasePackages=com.polyauth.service.fullpower`；排除 JDBC/DataSource/JPA/Mongo/Redis 自动配置，只保留 WebFlux + R2DBC |
 | `config/FullpowerSecurityConfiguration` | `@EnableWebFluxSecurity`，`SecurityWebFilterChain` 关闭 CSRF，声明内网只读接口放行策略 |
 | `functional/FullpowerPermissionRoutes` | `RouterFunction<ServerResponse>` 函数式路由声明 |
 | `functional/FullpowerPermissionHandler` | 参数校验、调用 R2DBC 仓储、组装 JSON 响应 |
@@ -54,7 +54,6 @@ spring:
   autoconfigure:
     exclude:
       - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-      - com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure
       - org.springframework.boot.actuate.autoconfigure.jdbc.DataSourceHealthContributorAutoConfiguration
       - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
       - org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration

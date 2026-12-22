@@ -16,8 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Spring MVC、Spring WebFlux、Spring Data JPA、Spring Data MongoDB、
  * Spring Data R2DBC、Spring Cache、Spring Security。
  *
- * <p>Redis、Druid、JJWT、Lombok、CloneFactory 仅作为支撑组件，
- * 不引入其他 Web 框架、ORM 框架或持久化技术。
+ * <p>Redis 仅作为 Spring Cache 的运行时缓存后端；Lombok、CloneFactory、Jackson
+ * 仅作为编译期/序列化支撑组件，不引入其他 Web 框架、ORM、持久化或安全框架。
  */
 class TechStackConstraintTest {
 
@@ -43,7 +43,11 @@ class TechStackConstraintTest {
             "spring-boot-starter-graphql",
             "hibernate-reactive",
             "quarkus",
-            "micronaut"
+            "micronaut",
+            "jjwt",
+            "druid",
+            "spring-boot-starter-aop",
+            "aspectjweaver"
     );
 
     @Test
@@ -67,8 +71,16 @@ class TechStackConstraintTest {
     }
 
     @Test
-    @DisplayName("源码不直接使用 Spring JDBC API")
-    void sourceCodeDoesNotUseSpringJdbc() throws IOException {
+    @DisplayName("源码不直接使用限定技术栈之外的 API")
+    void sourceCodeUsesOnlyAllowedTechnologies() throws IOException {
+        List<String> forbiddenImports = List.of(
+                "import org.springframework.jdbc",
+                "import java.sql",
+                "import org.springframework.data.redis",
+                "import io.jsonwebtoken",
+                "import org.aspectj",
+                "import com.alibaba.druid"
+        );
         Path sourceRoot = backendRoot().resolve("src");
         List<String> violations;
         try (var paths = Files.walk(sourceRoot)) {
@@ -79,8 +91,7 @@ class TechStackConstraintTest {
                     .filter(path -> {
                         try {
                             String content = Files.readString(path, StandardCharsets.UTF_8);
-                            return content.contains("import org.springframework.jdbc")
-                                    || content.contains("import java.sql");
+                            return forbiddenImports.stream().anyMatch(content::contains);
                         } catch (IOException exception) {
                             throw new IllegalStateException(exception);
                         }
@@ -89,7 +100,7 @@ class TechStackConstraintTest {
                     .toList();
         }
         assertThat(violations)
-                .as("直接使用 Spring JDBC 的源码文件")
+                .as("直接使用限定技术栈之外 API 的源码文件")
                 .isEmpty();
     }
 
