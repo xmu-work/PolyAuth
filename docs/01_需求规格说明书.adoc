@@ -692,7 +692,7 @@ a| 3a. 导出明文敏感信息需授权，导出动作本身记录日志。
 
 | T-6 | 第 1～4 点需在结构化设计与领域驱动设计中同步实现 | 见上表：约束、密码学、MongoDB 日志、Spring Cache 在 `service/structured` 与 `service/ddd` 均有等价实现 | 已实现
 
-| T-7 | 技术栈限定 Spring MVC / Spring WebFlux / Spring Data JPA / Spring Data MongoDB / Spring Data R2DBC / Spring Cache / Spring Security | `backend/pom.xml` 已引入对应 starter；MVC `SecurityConfiguration`、WebFlux `FullpowerSecurityConfiguration`、JPA 双实体扫描、Mongo Template、R2DBC `DatabaseClient`、Spring Cache、`BCryptPasswordEncoder` | 已实现
+| T-7 | 技术栈限定 Spring MVC / Spring WebFlux / Spring Data JPA / Spring Data MongoDB / Spring Data R2DBC / Spring Cache / Spring Security | `backend/pom.xml` 已引入对应 starter；MVC `SecurityConfiguration`、WebFlux `FullpowerSecurityConfiguration`、JPA 双实体扫描、Mongo Template、R2DBC `DatabaseClient`、Spring Cache、`BCryptPasswordEncoder`；`TechStackConstraintTest` 校验必需 starter、禁止替代框架并确认七项技术均有落地代码 | 已实现
 |===
 
 === 4.6 七大设计原则
