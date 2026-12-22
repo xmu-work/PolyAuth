@@ -108,7 +108,7 @@ services:
       retries: 5
 
   app:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-app:rel-20261222-batchgrant
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-app:rel-20261223-stack1
     networks:
       iam-net:
         aliases: [app]
@@ -170,7 +170,7 @@ services:
       start_period: 120s
 
   oop:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261222-batchgrant
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261223-stack1
     networks:
       iam-net:
         aliases: [oop]
@@ -236,7 +236,7 @@ services:
       start_period: 120s
 
   fullpower:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261222-fullpower2
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-oop-app:rel-20261223-stack1
     networks:
       iam-net:
         aliases: [fullpower]
@@ -279,7 +279,7 @@ services:
       start_period: 60s
 
   web:
-    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-web:rel-20261222-batchgrant
+    image: swr.cn-north-4.myhuaweicloud.com/ooad-mytx/iam-web:rel-20261222-namefix
     networks:
       iam-net:
         aliases: [web]
