@@ -1,3 +1,5 @@
+/* 文件说明：TokenSessionMapper 属于基础设施实现，负责TokenSessionMapper相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.ddd.mapper;
 
 import com.polyauth.service.ddd.domain.model.TokenSession;
@@ -8,6 +10,9 @@ import com.polyauth.infrastructure.persistence.ddd.entity.TokenEntity;
  */
 public final class TokenSessionMapper {
 
+    /**
+     * 创建 TokenSessionMapper 实例并完成对象初始化。
+     */
     private TokenSessionMapper() {
     }
 

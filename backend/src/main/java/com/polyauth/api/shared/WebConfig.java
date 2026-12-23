@@ -1,3 +1,5 @@
+/* 文件说明：WebConfig 负责WebConfig相关职责。 */
+
 package com.polyauth.api.shared;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -46,6 +48,9 @@ public class WebConfig implements WebMvcConfigurer {
                 .toArray(String[]::new);
     }
 
+    /**
+     * 新增一个业务对象并返回新增结果。
+     */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(authInterceptor)
@@ -72,6 +77,9 @@ public class WebConfig implements WebMvcConfigurer {
         }
     }
 
+    /**
+     * 规范化输入数据并返回统一形式。
+     */
     private static String normalizeOrigin(String raw) {
         String normalized = raw.endsWith("/") ? raw.substring(0, raw.length() - 1) : raw;
         URI uri = URI.create(normalized);

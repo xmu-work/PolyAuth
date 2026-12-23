@@ -1,3 +1,5 @@
+/* 文件说明：封装 IdentityDepartmentUser 用例向调用方返回的业务结果。 */
+
 package com.polyauth.service.ddd.application.result;
 
 /**

@@ -1,3 +1,5 @@
+/* 文件说明：OpenApi控制器，提供管理端 HTTP 接口适配、输入校验和统一响应封装。 */
+
 package com.polyauth.api.openapi;
 
 import com.polyauth.service.port.decision.DecisionUseCase;
@@ -26,6 +28,9 @@ public class OpenApiController {
 
     private final DecisionUseCase decisionService;
 
+    /**
+     * 封装与权限相关的辅助处理能力。
+     */
     @GetMapping("/permissions")
     public Result<Set<Long>> permissions(HttpServletRequest request,
                                          @RequestParam

@@ -1,3 +1,5 @@
+<!-- 文件说明：AppHeader 组件，负责对应界面的展示、状态和用户交互。 -->
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -15,6 +17,7 @@ const changePasswordVisible = ref(false)
 
 const displayName = computed(() => authStore.displayName || '当前用户')
 
+/** 通知后端注销当前会话并清理本地登录状态。 */
 async function logout(): Promise<void> {
   try {
     await ElMessageBox.confirm('确定退出当前账号吗？', '退出登录', {
@@ -37,6 +40,7 @@ async function logout(): Promise<void> {
   }
 }
 
+/** 处理密码变更。 */
 async function handlePasswordChanged(): Promise<void> {
   authStore.clearSession()
   resetAccessState()

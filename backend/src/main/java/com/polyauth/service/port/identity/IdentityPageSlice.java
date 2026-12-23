@@ -1,3 +1,5 @@
+/* 文件说明：IdentityPageSlice 负责IdentityPageSlice相关职责。 */
+
 package com.polyauth.service.port.identity;
 
 import java.util.List;

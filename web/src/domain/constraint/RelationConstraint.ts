@@ -1,3 +1,5 @@
+/* 文件说明：RelationConstraint模块，负责该文件所对应功能的实现与对外协作。 */
+
 import type {
   ConstraintType,
   RelationConstraint as RelationConstraintData,
@@ -18,6 +20,7 @@ import {
 export class RelationConstraint {
   private constructor(private readonly data: RelationConstraintData) {}
 
+  /** 封装 from 对应的辅助计算、转换或状态操作。 */
   static from(data: RelationConstraintData): RelationConstraint {
     return new RelationConstraint(data)
   }

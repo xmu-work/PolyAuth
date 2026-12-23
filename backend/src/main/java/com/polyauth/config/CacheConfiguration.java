@@ -1,3 +1,5 @@
+/* 文件说明：CacheConfiguration 负责应用运行所需的相关配置与组件装配。 */
+
 package com.polyauth.config;
 
 import org.slf4j.Logger;
@@ -26,12 +28,18 @@ public class CacheConfiguration implements CachingConfigurer {
     @Override
     public CacheErrorHandler errorHandler() {
         return new CacheErrorHandler() {
+            /**
+             * 处理缓存读取异常并记录降级日志。
+             */
             @Override
             public void handleCacheGetError(RuntimeException exception, Cache cache, Object key) {
                 LOGGER.warn("缓存读取失败，回退数据库 cache={} key={}: {}",
                         cache.getName(), key, exception.getMessage());
             }
 
+            /**
+             * 处理缓存写入异常并记录告警，保持数据库写路径继续执行。
+             */
             @Override
             public void handleCachePutError(RuntimeException exception, Cache cache,
                                             Object key, Object value) {
@@ -39,6 +47,9 @@ public class CacheConfiguration implements CachingConfigurer {
                         cache.getName(), key, exception.getMessage());
             }
 
+            /**
+             * 处理缓存失效异常并记录告警，避免清理失败中断业务。
+             */
             @Override
             public void handleCacheEvictError(RuntimeException exception, Cache cache,
                                               Object key) {
@@ -46,6 +57,9 @@ public class CacheConfiguration implements CachingConfigurer {
                         cache.getName(), key, exception.getMessage());
             }
 
+            /**
+             * 处理缓存清空异常并记录告警，避免清空失败中断业务。
+             */
             @Override
             public void handleCacheClearError(RuntimeException exception, Cache cache) {
                 LOGGER.warn("缓存清空失败 cache={}: {}",

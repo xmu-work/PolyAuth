@@ -1,3 +1,5 @@
+/* 文件说明：SignatureSpec 负责SignatureSpec相关职责。 */
+
 package com.polyauth.service.functional.signature;
 
 import java.time.LocalDateTime;
@@ -14,6 +16,9 @@ public final class SignatureSpec {
 
     private static final String SEPARATOR = "\u001F";
 
+    /**
+     * 创建 SignatureSpec 实例并完成对象初始化。
+     */
     private SignatureSpec() {
     }
 
@@ -49,6 +54,9 @@ public final class SignatureSpec {
                 truncateToSeconds(expireTime));
     }
 
+    /**
+     * 封装 truncateToSeconds 对应的辅助计算、转换或状态操作。
+     */
     private static LocalDateTime truncateToSeconds(LocalDateTime value) {
         return value == null ? null : value.truncatedTo(ChronoUnit.SECONDS);
     }
@@ -64,6 +72,9 @@ public final class SignatureSpec {
                 allowedAction);
     }
 
+    /**
+     * 按固定字段顺序拼接规范化字符串。
+     */
     private static String canonical(Object... parts) {
         StringBuilder builder = new StringBuilder();
         for (Object part : parts) {

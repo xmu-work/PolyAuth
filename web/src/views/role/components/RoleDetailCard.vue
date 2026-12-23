@@ -1,3 +1,5 @@
+<!-- 文件说明：角色详情卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { getRole } from '@/api/role.api'
@@ -23,6 +25,7 @@ watch(
   { immediate: true },
 )
 
+/** 加载详情。 */
 async function loadDetail(): Promise<void> {
   const roleId = props.roleId
   if (roleId === null) {

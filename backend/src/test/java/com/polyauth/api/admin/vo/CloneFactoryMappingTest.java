@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证CloneFactoryMapping相关行为与边界约束。 */
+
 package com.polyauth.api.admin.vo;
 
 import com.polyauth.service.port.account.UserView;

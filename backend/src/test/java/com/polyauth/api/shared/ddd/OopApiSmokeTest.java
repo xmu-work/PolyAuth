@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证OopApiSmoke相关行为与边界约束。 */
+
 package com.polyauth.api.shared.ddd;
 
 import com.polyauth.service.ddd.application.port.AccountCrypto;
@@ -99,6 +101,9 @@ class OopApiSmokeTest {
     private Long userId;
     private String token;
 
+    /**
+     * 封装与初始化数据相关的辅助处理能力。
+     */
     @BeforeEach
     void seed() {
         auditLogs.deleteAll();
@@ -208,6 +213,9 @@ class OopApiSmokeTest {
         token = String.valueOf(login.getBody().get("accessToken"));
     }
 
+    /**
+     * 验证“FR-38 真实 HTTP 登录后可查询统一身份”场景。
+     */
     @Test
     @DisplayName("FR-38 真实 HTTP 登录后可查询统一身份")
     void currentUserWorksThroughRealHttp() {
@@ -221,6 +229,9 @@ class OopApiSmokeTest {
                 .contains("admin");
     }
 
+    /**
+     * 验证“FR-37 已登记且有权限的组织 API 可调用”场景。
+     */
     @Test
     @DisplayName("FR-37 已登记且有权限的组织 API 可调用")
     void organizationApiPassesDefaultDenyGuard() {
@@ -233,6 +244,9 @@ class OopApiSmokeTest {
         assertThat((List<?>) response.getBody().get("data")).isNotEmpty();
     }
 
+    /**
+     * 验证“未登记的 HTTP 方法按默认拒绝返回 403”场景。
+     */
     @Test
     @DisplayName("未登记的 HTTP 方法按默认拒绝返回 403")
     void unregisteredHttpMethodIsDeniedByDefault() {
@@ -244,6 +258,9 @@ class OopApiSmokeTest {
         assertThat(response.getBody().get("code")).isEqualTo(2007);
     }
 
+    /**
+     * 验证“组织更新支持 Query/Form 参数绑定”场景。
+     */
     @Test
     @DisplayName("组织更新支持 Query/Form 参数绑定")
     void updateOrganizationAcceptsQueryFormParameters() {
@@ -259,6 +276,9 @@ class OopApiSmokeTest {
         assertThat(((Number) data.get("sortNo")).intValue()).isEqualTo(2);
     }
 
+    /**
+     * 验证“员工调岗支持 Query/Form 参数绑定”场景。
+     */
     @Test
     @DisplayName("员工调岗支持 Query/Form 参数绑定")
     void transferUserAcceptsQueryFormParameters() {
@@ -274,6 +294,9 @@ class OopApiSmokeTest {
         assertThat(data.get("post")).isEqualTo("架构师");
     }
 
+    /**
+     * 验证“自助改密成功后会吊销旧访问令牌”场景。
+     */
     @Test
     @DisplayName("自助改密成功后会吊销旧访问令牌")
     void changePasswordRevokesExistingToken() {
@@ -291,6 +314,9 @@ class OopApiSmokeTest {
         assertThat(after.getBody().get("code")).isEqualTo("UNAUTHORIZED");
     }
 
+    /**
+     * 验证“HTTP 方法不匹配返回 405/1006”场景。
+     */
     @Test
     @DisplayName("HTTP 方法不匹配返回 405/1006")
     void wrongHttpMethodReturnsMethodNotAllowed() {
@@ -302,6 +328,9 @@ class OopApiSmokeTest {
         assertThat(response.getBody().get("code")).isEqualTo(1006);
     }
 
+    /**
+     * 验证“非 ADMIN 系统令牌访问管理端接口仍按 ADMIN 系统校验权限”场景。
+     */
     @Test
     @DisplayName("非 ADMIN 系统令牌访问管理端接口仍按 ADMIN 系统校验权限")
     void managementGuardChecksAdminPermissionRegardlessOfTokenSystem() {
@@ -335,6 +364,9 @@ class OopApiSmokeTest {
         assertThat(response.getBody().get("code")).isEqualTo(0);
     }
 
+    /**
+     * 验证“统一身份部门分页 hasChildren 仅统计未删除的启用子部门”场景。
+     */
     @Test
     @DisplayName("统一身份部门分页 hasChildren 仅统计未删除的启用子部门")
     void identityDepartmentsHasChildrenIgnoresDisabledChildren() {
@@ -384,6 +416,9 @@ class OopApiSmokeTest {
         assertThat(((Map<?, ?>) itemsWithActive.get(0)).get("hasChildren")).isEqualTo(true);
     }
 
+    /**
+     * 验证“FR-45 外部统一身份审计日志写入幂等且查询不混入访问日志”场景。
+     */
     @Test
     @DisplayName("FR-45 外部统一身份审计日志写入幂等且查询不混入访问日志")
     void externalAuditLogsSupportIdempotentWriteAndFilteredQuery() {
@@ -447,6 +482,9 @@ class OopApiSmokeTest {
         assertThat(invalid.getBody().get("code")).isEqualTo("BAD_REQUEST");
     }
 
+    /**
+     * 封装 authorizedJson 对应的辅助计算、转换或状态操作。
+     */
     private HttpEntity<Map<String, Object>> authorizedJson(Map<String, Object> body) {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);
@@ -455,6 +493,9 @@ class OopApiSmokeTest {
         return new HttpEntity<>(body, headers);
     }
 
+    /**
+     * 注册接口。
+     */
     private void registerApi(Long systemId, Long permissionId, String code,
                              String name, String path, String method,
                              LocalDateTime now) {
@@ -472,6 +513,9 @@ class OopApiSmokeTest {
         apis.saveAndFlush(api);
     }
 
+    /**
+     * 封装与已授权相关的辅助处理能力。
+     */
     private HttpEntity<Void> authorized() {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);

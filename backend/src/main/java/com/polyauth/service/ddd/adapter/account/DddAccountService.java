@@ -1,3 +1,5 @@
+/* 文件说明：DddAccountService 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.service.ddd.adapter.account;
 
 import com.polyauth.infrastructure.crypto.CryptoComponent;
@@ -27,17 +29,26 @@ public class DddAccountService implements AccountUseCase {
     private final AccountManagementUseCase useCase;
     private final CryptoComponent crypto;
 
+    /**
+     * 创建用户。
+     */
     @Override
     public IamUser createUser(String userNo, String password, String realName, String phone,
                               Long orgId, String post) {
         return toEntity(useCase.create(userNo, password, realName, phone, orgId, post, null));
     }
 
+    /**
+     * 查询用户。
+     */
     @Override
     public Page<IamUser> listUsers(Pageable pageable, Long orgId, String accountStatus) {
         return listUsers(pageable, orgId, accountStatus, null);
     }
 
+    /**
+     * 查询用户。
+     */
     @Override
     public Page<IamUser> listUsers(Pageable pageable, Long orgId, String accountStatus, String keyword) {
         DomainPage<UserAccount> page = useCase.page(
@@ -47,26 +58,41 @@ public class DddAccountService implements AccountUseCase {
                 pageable, page.total());
     }
 
+    /**
+     * 获取用户。
+     */
     @Override
     public IamUser getUser(Long userId) {
         return toEntity(useCase.get(userId));
     }
 
+    /**
+     * 修改状态。
+     */
     @Override
     public IamUser changeStatus(Long userId, String targetStatus, String reason) {
         return changeStatus(userId, targetStatus, reason, null);
     }
 
+    /**
+     * 修改状态。
+     */
     @Override
     public IamUser changeStatus(Long userId, String targetStatus, String reason, Long operatorId) {
         return toEntity(useCase.changeStatus(userId, targetStatus, reason, operatorId));
     }
 
+    /**
+     * 转移用户。
+     */
     @Override
     public IamUser transferUser(Long userId, Long orgId, String post, Long operatorId) {
         return toEntity(useCase.transfer(userId, orgId, post, operatorId));
     }
 
+    /**
+     * 转换为视图。
+     */
     @Override
     public UserView toView(UserAccountData user) {
         UserView view = new UserView();
@@ -86,6 +112,9 @@ public class DddAccountService implements AccountUseCase {
         return view;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     @Override
     public SensitiveUserView getSensitiveView(Long userId) {
         com.polyauth.api.admin.vo.SensitiveUserVO sensitive = useCase.sensitive(userId);
@@ -97,6 +126,9 @@ public class DddAccountService implements AccountUseCase {
         return view;
     }
 
+    /**
+     * 转换为entity。
+     */
     private IamUser toEntity(UserAccount user) {
         IamUser entity = new IamUser();
         entity.setId(user.id());

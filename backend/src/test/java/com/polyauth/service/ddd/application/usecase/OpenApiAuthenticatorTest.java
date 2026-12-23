@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证OpenApiAuthenticator相关行为与边界约束。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
@@ -29,6 +31,9 @@ class OpenApiAuthenticatorTest {
     private final AccountCrypto crypto = mock(AccountCrypto.class);
     private OpenApiAuthenticator authenticator;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         authenticator = new OpenApiAuthenticator(systems, replayGuard, crypto);
@@ -40,6 +45,9 @@ class OpenApiAuthenticatorTest {
                         LocalDateTime.now(), LocalDateTime.now(), 0L)));
     }
 
+    /**
+     * 验证“FR-35 合法接入方签名通过认证”场景。
+     */
     @Test
     @DisplayName("FR-35 合法接入方签名通过认证")
     void acceptsValidSignature() {
@@ -51,6 +59,9 @@ class OpenApiAuthenticatorTest {
         authenticator.verify("COURSE", timestamp, "nonce-1", "signature");
     }
 
+    /**
+     * 验证“FR-35 重复 nonce 返回 2010”场景。
+     */
     @Test
     @DisplayName("FR-35 重复 nonce 返回 2010")
     void rejectsReplayedNonce() {

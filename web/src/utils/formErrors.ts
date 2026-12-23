@@ -1,9 +1,12 @@
+/* 文件说明：表单错误工具模块，集中实现可复用且与页面解耦的处理逻辑。 */
+
 /**
  * 契约 4.6：code=1001 的「字段: 原因; …」分号串解析为字段级错误，
  * 供表单页回填到对应 el-form-item（:error），非表单页由拦截器统一 toast。
  */
 import type { BusinessError } from './request'
 
+/** 解析字段错误。 */
 export function parseFieldErrors(message: string): Record<string, string> {
   const fieldErrors: Record<string, string> = {}
   for (const part of message.split(';')) {

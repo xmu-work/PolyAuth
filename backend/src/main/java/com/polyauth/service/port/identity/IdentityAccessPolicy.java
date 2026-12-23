@@ -1,3 +1,5 @@
+/* 文件说明：IdentityAccessPolicy 负责身份访问策略相关职责。 */
+
 package com.polyauth.service.port.identity;
 
 import java.util.Set;
@@ -25,6 +27,9 @@ public final class IdentityAccessPolicy {
     /** 无审计日志查询权限时对调用方的提示。 */
     public static final String AUDIT_QUERY_DENIED = "你没有查看课程日志的权限。";
 
+    /**
+     * 创建 IdentityAccessPolicy 实例并完成对象初始化。
+     */
     private IdentityAccessPolicy() {
     }
 }

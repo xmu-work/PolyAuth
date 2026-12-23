@@ -1,3 +1,5 @@
+/* 文件说明：IdentityAuditActorData 负责IdentityAuditActor相关职责。 */
+
 package com.polyauth.service.port.identity;
 
 import java.util.List;

@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证变更密码对话框模块的交互、分支和边界行为。 */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ElementPlus from 'element-plus'

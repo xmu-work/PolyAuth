@@ -1,3 +1,5 @@
+/* 文件说明：FullpowerApplication 是 Fullpower 反应式后端启动入口，负责初始化对应的 Spring Boot 运行环境。 */
+
 package com.polyauth.service.fullpower;
 
 import org.springframework.boot.SpringApplication;
@@ -37,6 +39,9 @@ import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfigurat
 @ConditionalOnProperty(name = "app.fullpower.enabled", havingValue = "true")
 public class FullpowerApplication {
 
+    /**
+     * 启动应用并完成框架初始化。
+     */
     public static void main(String[] args) {
         SpringApplication application = new SpringApplication(FullpowerApplication.class);
         // 显式声明响应式 Web 类型，避免与主 MVC 应用的类路径推断冲突

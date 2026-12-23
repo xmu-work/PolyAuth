@@ -1,3 +1,5 @@
+<!-- 文件说明：OrgEdit对话框组件，负责表单展示、校验和提交交互。 -->
+
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -38,6 +40,7 @@ watch(visible, (open) => {
   formRef.value?.clearValidate()
 })
 
+/** 处理当前表单的提交，并协调校验、请求和结果通知。 */
 async function submit(): Promise<void> {
   if (!props.org) {
     return

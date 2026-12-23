@@ -1,3 +1,5 @@
+/* 文件说明：MongoAuditQueryRepositoryAdapter 属于基础设施实现，负责MongoAuditQueryRepository相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.mongo;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamLog;
@@ -26,6 +28,9 @@ public class MongoAuditQueryRepositoryAdapter implements AuditQueryRepository {
 
     private final LogStore logStore;
 
+    /**
+     * 查找页面。
+     */
     @Override
     public DomainPage<AuditEntry> findPage(AuditQuery query, int page, int pageSize) {
         Page<IamLog> result = logStore.queryLogs(
@@ -36,6 +41,9 @@ public class MongoAuditQueryRepositoryAdapter implements AuditQueryRepository {
                 result.getContent().stream().map(this::toEntry).toList());
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<AuditEntry> findForExport(AuditQuery query, int maxRows) {
         return logStore.exportLogs(query.userId(), query.systemCode(), query.logType(),
@@ -47,6 +55,9 @@ public class MongoAuditQueryRepositoryAdapter implements AuditQueryRepository {
                 .toList();
     }
 
+    /**
+     * 转换为entry。
+     */
     private AuditEntry toEntry(IamLog log) {
         return new AuditEntry(log.getLogId(), log.getLogType(), log.getUserId(),
                 log.getUsername(), log.getAction(), log.getOperateTime(), log.getSuccess(),

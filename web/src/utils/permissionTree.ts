@@ -1,3 +1,5 @@
+/* 文件说明：权限工具模块，集中实现可复用且与页面解耦的处理逻辑。 */
+
 import type { Permission } from '@/types/system.types'
 
 export interface PermissionTreeNode extends Permission {
@@ -21,9 +23,11 @@ export function buildPermissionTree(permissions: Permission[]): PermissionTreeNo
     }
   })
 
+  /** 按排序字段比较两个条目，供列表稳定排序。 */
   const bySort = (left: PermissionTreeNode, right: PermissionTreeNode): number =>
     left.sortNo - right.sortNo || left.id - right.id
 
+  /** 按指定规则排列目标数据。 */
   const sortBranch = (branch: PermissionTreeNode[]): void => {
     branch.sort(bySort)
     branch.forEach((node) => sortBranch(node.children))

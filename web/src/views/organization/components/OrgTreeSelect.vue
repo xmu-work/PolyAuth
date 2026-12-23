@@ -1,3 +1,5 @@
+<!-- 文件说明：OrgTreeSelect 组件，负责对应界面的展示、状态和用户交互。 -->
+
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import {

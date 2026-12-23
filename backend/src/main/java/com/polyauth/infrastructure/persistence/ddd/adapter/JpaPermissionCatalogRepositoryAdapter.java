@@ -1,3 +1,5 @@
+/* 文件说明：JpaPermissionCatalogRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.model.OperationAction;
@@ -36,11 +38,17 @@ public class JpaPermissionCatalogRepositoryAdapter implements PermissionCatalogR
         this.systemRepository = systemRepository;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<PermissionFact> findFact(Long permissionId) {
         return permissionRepository.findById(permissionId).flatMap(this::toFact);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<PermissionFact> findFacts(Collection<Long> permissionIds) {
         if (permissionIds == null || permissionIds.isEmpty()) {
@@ -57,6 +65,9 @@ public class JpaPermissionCatalogRepositoryAdapter implements PermissionCatalogR
                 .toList();
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<PermissionFact> findViewFacts(String systemCode) {
         return systemRepository.findBySystemCodeAndIsDeleted(systemCode, 0)
@@ -70,11 +81,17 @@ public class JpaPermissionCatalogRepositoryAdapter implements PermissionCatalogR
                 .orElse(List.of());
     }
 
+    /**
+     * 转换为fact。
+     */
     private Optional<PermissionFact> toFact(PermissionEntity permission) {
         return systemRepository.findById(permission.getSystemId())
                 .flatMap(system -> toFact(permission, system));
     }
 
+    /**
+     * 转换为fact。
+     */
     private Optional<PermissionFact> toFact(PermissionEntity permission, SystemEntity system) {
         if (system == null || system.getIsDeleted() != 0
                 || !"ACTIVE".equals(system.getStatus())

@@ -1,3 +1,5 @@
+/* 文件说明：RequestIdFilter 负责请求标识筛选相关职责。 */
+
 package com.polyauth.api.shared;
 
 import jakarta.servlet.FilterChain;
@@ -36,6 +38,9 @@ public class RequestIdFilter extends OncePerRequestFilter {
     private static final int MAX_LOG_VALUE_LENGTH = 160;
     private static final Pattern SAFE_REQUEST_ID = Pattern.compile("[A-Za-z0-9._:-]+");
 
+    /**
+     * 封装 doFilterInternal 对应的辅助计算、转换或状态操作。
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -75,6 +80,9 @@ public class RequestIdFilter extends OncePerRequestFilter {
         return value == null ? null : value.toString();
     }
 
+    /**
+     * 规范化输入数据并返回统一形式。
+     */
     private static String normalize(String candidate) {
         if (candidate == null || candidate.isBlank()
                 || candidate.length() > MAX_REQUEST_ID_LENGTH
@@ -84,6 +92,9 @@ public class RequestIdFilter extends OncePerRequestFilter {
         return candidate;
     }
 
+    /**
+     * 封装与日志请求相关的辅助处理能力。
+     */
     private void logRequest(HttpServletRequest request, HttpServletResponse response, long startedAt) {
         if (shouldSkipLog(request)) {
             return;
@@ -106,6 +117,9 @@ public class RequestIdFilter extends OncePerRequestFilter {
                 attributeOrDash(request, AuthInterceptor.ATTR_SYSTEM_CODE));
     }
 
+    /**
+     * 判断当前对象是否满足 shouldSkipLog 所描述的条件。
+     */
     private boolean shouldSkipLog(HttpServletRequest request) {
         String uri = request.getRequestURI();
         if (uri == null || uri.isBlank()) {
@@ -118,6 +132,9 @@ public class RequestIdFilter extends OncePerRequestFilter {
                 || uri.endsWith("/favicon.ico");
     }
 
+    /**
+     * 封装 relativePath 对应的辅助计算、转换或状态操作。
+     */
     private String relativePath(HttpServletRequest request) {
         String uri = request.getRequestURI();
         if (uri == null) {
@@ -130,11 +147,17 @@ public class RequestIdFilter extends OncePerRequestFilter {
         return uri;
     }
 
+    /**
+     * 封装 attributeOrDash 对应的辅助计算、转换或状态操作。
+     */
     private String attributeOrDash(HttpServletRequest request, String attributeName) {
         Object value = request.getAttribute(attributeName);
         return value == null ? "-" : sanitizeLogValue(value.toString());
     }
 
+    /**
+     * 封装 sanitizeLogValue 对应的辅助计算、转换或状态操作。
+     */
     private String sanitizeLogValue(String value) {
         if (value == null || value.isBlank()) {
             return "-";
@@ -148,6 +171,9 @@ public class RequestIdFilter extends OncePerRequestFilter {
                 : sanitized.substring(0, MAX_LOG_VALUE_LENGTH);
     }
 
+    /**
+     * 封装 elapsedMillis 对应的辅助计算、转换或状态操作。
+     */
     private long elapsedMillis(long startedAt) {
         return (System.nanoTime() - startedAt) / 1_000_000L;
     }

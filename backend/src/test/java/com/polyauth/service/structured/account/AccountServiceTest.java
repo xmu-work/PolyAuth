@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证AccountService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.account;
 
 import com.polyauth.service.port.account.SensitiveUserView;
@@ -54,6 +56,9 @@ class AccountServiceTest {
     private final CryptoComponent crypto = TestFixtures.crypto();
     private AccountService accountService;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         accountService = new AccountService(
@@ -62,10 +67,16 @@ class AccountServiceTest {
         ReflectionTestUtils.setField(accountService, "defaultPassword", "Init@123");
     }
 
+    /**
+     * 从业务异常中读取稳定的业务错误码。
+     */
     private static int code(Throwable e) {
         return ((BusinessException) e).getCode();
     }
 
+    /**
+     * 验证“createUserEncryptsSensitiveFieldsAndHashesPassword”所描述的业务场景。
+     */
     @Test
     void createUserEncryptsSensitiveFieldsAndHashesPassword() {
         when(userRepository.findByUserNo("zhang")).thenReturn(Optional.empty());
@@ -80,6 +91,9 @@ class AccountServiceTest {
         assertThat(crypto.verifyPassword("Pwd@1", user.getPasswordHash())).isTrue();
     }
 
+    /**
+     * 验证“createUserWithoutPasswordOrPhoneUsesDefaultPassword”所描述的业务场景。
+     */
     @Test
     void createUserWithoutPasswordOrPhoneUsesDefaultPassword() {
         when(userRepository.findByUserNo("li")).thenReturn(Optional.empty());
@@ -91,6 +105,9 @@ class AccountServiceTest {
         assertThat(user.getPhoneEnc()).isNull();
     }
 
+    /**
+     * 验证“createUserRejectsDuplicateUserNo”所描述的业务场景。
+     */
     @Test
     void createUserRejectsDuplicateUserNo() {
         when(userRepository.findByUserNo("zhang")).thenReturn(Optional.of(new IamUser()));
@@ -100,6 +117,9 @@ class AccountServiceTest {
         verify(userRepository, never()).save(any());
     }
 
+    /**
+     * 验证“listUsersFiltersByGivenConditionsAndExcludesDeleted”所描述的业务场景。
+     */
     @Test
     @SuppressWarnings("unchecked")
     void listUsersFiltersByGivenConditionsAndExcludesDeleted() {
@@ -148,6 +168,9 @@ class AccountServiceTest {
                 .containsExactly("SG00001", "0000719");
     }
 
+    /**
+     * 验证“getUserThrowsNotFoundForMissingOrDeleted”所描述的业务场景。
+     */
     @Test
     void getUserThrowsNotFoundForMissingOrDeleted() {
         IamUser deleted = TestFixtures.user(2L, "NORMAL", crypto, "p");
@@ -161,6 +184,9 @@ class AccountServiceTest {
                 .satisfies(e -> assertThat(code(e)).isEqualTo(ErrorCode.RESOURCE_NOT_FOUND.getCode()));
     }
 
+    /**
+     * 验证“sealingRevokesTokensAndRoles”所描述的业务场景。
+     */
     @Test
     void sealingRevokesTokensAndRoles() {
         IamUser user = TestFixtures.user(5L, "NORMAL", crypto, "p");
@@ -175,6 +201,9 @@ class AccountServiceTest {
         verify(roleService).revokeAllRoles(5L, null);
     }
 
+    /**
+     * 验证“disablingRevokesTokensButKeepsRoles”所描述的业务场景。
+     */
     @Test
     void disablingRevokesTokensButKeepsRoles() {
         IamUser user = TestFixtures.user(5L, "NORMAL", crypto, "p");
@@ -187,6 +216,9 @@ class AccountServiceTest {
         verifyNoInteractions(roleService);
     }
 
+    /**
+     * 验证“enablingDoesNotRevokeAnything”所描述的业务场景。
+     */
     @Test
     void enablingDoesNotRevokeAnything() {
         IamUser user = TestFixtures.user(5L, "DISABLED", crypto, "p");
@@ -199,6 +231,9 @@ class AccountServiceTest {
         verifyNoInteractions(authService, roleService);
     }
 
+    /**
+     * 验证“changeStatusRejectsSealedUserAndUnknownStatus”所描述的业务场景。
+     */
     @Test
     void changeStatusRejectsSealedUserAndUnknownStatus() {
         when(userRepository.findById(5L)).thenReturn(Optional.of(TestFixtures.user(5L, "SEALED", crypto, "p")));
@@ -209,6 +244,9 @@ class AccountServiceTest {
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
+    /**
+     * 验证“toViewDecryptsNameAndMasksPhone”所描述的业务场景。
+     */
     @Test
     void toViewDecryptsNameAndMasksPhone() {
         IamUser user = TestFixtures.user(5L, "NORMAL", crypto, "p");

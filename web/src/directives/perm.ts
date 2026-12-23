@@ -1,14 +1,18 @@
+/* 文件说明：perm指令模块，负责在 DOM 层执行对应的权限或交互行为。 */
+
 import type { Directive, DirectiveBinding } from 'vue'
 import { usePermissionStore } from '@/stores/permission.store'
 
 type PermissionValue = number | number[]
 
+/** 判断权限条件是否成立。 */
 function hasPermission(value: PermissionValue): boolean {
   const permissionStore = usePermissionStore()
   const required = Array.isArray(value) ? value : [value]
   return required.every((id) => permissionStore.canAccess(id))
 }
 
+/** 更新目标属性并保持状态一致。 */
 function setDisabledState(element: HTMLElement, binding: DirectiveBinding<PermissionValue>): void {
   if (hasPermission(binding.value)) {
     return

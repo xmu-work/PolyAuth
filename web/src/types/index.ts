@@ -1,3 +1,5 @@
+/* 文件说明：定义index相关的前端 TypeScript 数据契约。 */
+
 export type * from './auth.types'
 export type * from './user.types'
 export type * from './org.types'

@@ -1,3 +1,5 @@
+/* 文件说明：IdentityErrorResponse 负责身份错误响应相关职责。 */
+
 package com.polyauth.api.identity.vo;
 
 /**

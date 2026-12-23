@@ -1,3 +1,5 @@
+<!-- 文件说明：审计详情抽屉组件，负责展示详情并提供相关操作。 -->
+
 <script setup lang="ts">
 import ResizableDrawer from '@/components/workspace/ResizableDrawer.vue'
 import type { LogEntry } from '@/types/log.types'
@@ -8,6 +10,7 @@ defineProps<{ log: LogEntry | null }>()
 
 const visible = defineModel<boolean>({ default: false })
 
+/** 将空值转换为界面统一使用的短横线占位符。 */
 function dash(value: string | number | null | undefined): string {
   return value === null || value === undefined || value === '' ? '—' : String(value)
 }

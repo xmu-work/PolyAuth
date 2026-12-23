@@ -1,3 +1,5 @@
+/* 文件说明：GrantExpiration业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.expiration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 

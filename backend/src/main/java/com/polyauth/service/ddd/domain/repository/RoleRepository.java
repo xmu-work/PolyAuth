@@ -1,3 +1,5 @@
+/* 文件说明：声明 RoleRepository 领域仓储端口，为业务层提供领域对象存取能力。 */
+
 package com.polyauth.service.ddd.domain.repository;
 
 import com.polyauth.service.ddd.domain.model.Role;
@@ -11,12 +13,24 @@ import java.util.Optional;
  */
 public interface RoleRepository {
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     Optional<Role> findById(Long roleId);
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     Optional<Role> findByCode(String roleCode);
 
+    /**
+     * 查找全部。
+     */
     List<Role> findAll();
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     Role save(Role role);
 
     /**

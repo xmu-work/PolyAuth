@@ -1,3 +1,5 @@
+/* 文件说明：封装 GrantRoleCommand 用例所需的输入参数。 */
+
 package com.polyauth.service.ddd.application.command;
 
 import java.time.Instant;

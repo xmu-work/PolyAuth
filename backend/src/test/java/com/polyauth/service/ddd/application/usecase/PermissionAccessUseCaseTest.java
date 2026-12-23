@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证PermissionAccessUseCase相关行为与边界约束。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.domain.model.AccountStatus;
@@ -51,12 +53,18 @@ class PermissionAccessUseCaseTest {
 
     private PermissionAccessUseCase useCase;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         useCase = new PermissionAccessUseCase(userRepository, roleGrantRepository,
                 roleRepository, rolePermissionRepository, permissionCatalogRepository, CLOCK);
     }
 
+    /**
+     * 验证“dataViewExpandsToAllViewFacts”所描述的业务场景。
+     */
     @Test
     void dataViewExpandsToAllViewFacts() {
         LocalDateTime now = LocalDateTime.of(2026, 11, 22, 20, 0);
@@ -84,6 +92,9 @@ class PermissionAccessUseCaseTest {
         assertThat(permissions).containsExactlyInAnyOrder(10009L, 10001L);
     }
 
+    /**
+     * 验证“resolvesPermissionFromActiveParentRole”所描述的业务场景。
+     */
     @Test
     void resolvesPermissionFromActiveParentRole() {
         LocalDateTime now = LocalDateTime.of(2026, 11, 22, 20, 0);

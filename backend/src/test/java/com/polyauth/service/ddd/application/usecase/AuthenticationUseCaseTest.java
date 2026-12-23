@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证AuthenticationUseCase相关行为与边界约束。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.command.LoginCommand;
@@ -61,6 +63,9 @@ class AuthenticationUseCaseTest {
 
     private AuthenticationUseCase useCase;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         useCase = new AuthenticationUseCase(userRepository, tokenRepository, passwordVerifier,
@@ -68,6 +73,9 @@ class AuthenticationUseCaseTest {
                 auditTrail, CLOCK);
     }
 
+    /**
+     * 验证“successfulLoginIssuesAndStoresToken”所描述的业务场景。
+     */
     @Test
     void successfulLoginIssuesAndStoresToken() {
         UserAccount user = activeUser();
@@ -92,6 +100,9 @@ class AuthenticationUseCaseTest {
                 any(), anyString(), anyString(), anyBoolean(), any(), anyString(), anyString());
     }
 
+    /**
+     * 验证“wrongPasswordUsesSameErrorAsMissingAccount”所描述的业务场景。
+     */
     @Test
     void wrongPasswordUsesSameErrorAsMissingAccount() {
         when(userRepository.findByUserNo("T1008")).thenReturn(Optional.of(activeUser()));
@@ -104,6 +115,9 @@ class AuthenticationUseCaseTest {
                 .isEqualTo(ApplicationErrorCode.UNAUTHENTICATED);
     }
 
+    /**
+     * 验证“changePasswordRejectsWeakPassword”所描述的业务场景。
+     */
     @Test
     void changePasswordRejectsWeakPassword() {
         assertThatThrownBy(() -> useCase.changePassword(1L, "Admin@123", "12345678"))
@@ -119,6 +133,9 @@ class AuthenticationUseCaseTest {
         verify(tokenRepository, never()).revokeAllForUser(any(), any());
     }
 
+    /**
+     * 验证“changePasswordUpdatesHashAndRevokesAllTokens”所描述的业务场景。
+     */
     @Test
     void changePasswordUpdatesHashAndRevokesAllTokens() {
         UserAccount user = activeUser();
@@ -134,6 +151,9 @@ class AuthenticationUseCaseTest {
         verify(tokenRepository).revokeAllForUser(1L, CLOCK.instant());
     }
 
+    /**
+     * 封装与有效用户相关的辅助处理能力。
+     */
     private static UserAccount activeUser() {
         LocalDateTime now = LocalDateTime.of(2026, 11, 22, 20, 0);
         return UserAccount.restore(1L, "T1008", "hash", "cipher",

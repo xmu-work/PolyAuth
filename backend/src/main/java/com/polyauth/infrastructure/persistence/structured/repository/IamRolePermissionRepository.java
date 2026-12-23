@@ -1,3 +1,5 @@
+/* 文件说明：IamRolePermission持久化模型或仓储，负责数据库映射与查询能力。 */
+
 package com.polyauth.infrastructure.persistence.structured.repository;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamRolePermission;
@@ -10,11 +12,23 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 角色与前端权限绑定关系 {@code iam_role_permission} 的 JPA 仓储。
+ *
+ * <p>既保存角色授权关系，也为权限决策提供一次性联表查询，返回权限要求的操作、
+ * 角色实际授予的操作以及权限是否满足系统和状态过滤条件。
+ */
 @Repository
 public interface IamRolePermissionRepository extends JpaRepository<IamRolePermission, Long> {
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     List<IamRolePermission> findByRoleId(Long roleId);
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     Optional<IamRolePermission> findByRoleIdAndPermissionId(Long roleId, Long permissionId);
 
     /**

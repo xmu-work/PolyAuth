@@ -1,3 +1,5 @@
+/* 文件说明：ConstraintType 负责约束类型相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 /**

@@ -1,3 +1,5 @@
+/* 文件说明：JpaOperationCatalogRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.repository.ApiPermissionLookup;
@@ -31,6 +33,9 @@ public class JpaOperationCatalogRepositoryAdapter implements OperationCatalogRep
         this.apiRepository = apiRepository;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<ApiPermissionLookup> findByRequest(
             String apiPath, String httpMethod) {
@@ -44,6 +49,9 @@ public class JpaOperationCatalogRepositoryAdapter implements OperationCatalogRep
                 .map(this::lookup);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<ApiPermissionLookup> findByOperation(
             String systemCode, String operationId) {
@@ -55,11 +63,17 @@ public class JpaOperationCatalogRepositoryAdapter implements OperationCatalogRep
                 .map(this::lookup);
     }
 
+    /**
+     * 封装与有效系统相关的辅助处理能力。
+     */
     private Optional<SystemEntity> activeSystem(String systemCode) {
         return systemRepository.findBySystemCodeAndIsDeleted(systemCode, 0)
                 .filter(system -> "ACTIVE".equals(system.getStatus()));
     }
 
+    /**
+     * 查找并返回匹配的业务对象。
+     */
     private ApiPermissionLookup lookup(ApiEntity api) {
         return new ApiPermissionLookup(api.getPermissionId());
     }

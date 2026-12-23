@@ -1,3 +1,5 @@
+/* 文件说明：PermissionCacheComponent 属于基础设施实现，负责PermissionCacheComponent相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.cache;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -24,6 +26,9 @@ public class PermissionCacheComponent {
     @Value("${permission.lock-prefix:iam:lock}")
     private String lockPrefix;
 
+    /**
+     * 创建 PermissionCacheComponent 实例并完成对象初始化。
+     */
     public PermissionCacheComponent(CacheManager cacheManager) {
         this.cacheManager = cacheManager;
     }
@@ -62,6 +67,9 @@ public class PermissionCacheComponent {
         return true;
     }
 
+    /**
+     * 获取业务锁所使用的 Spring Cache。
+     */
     private Cache lockCache() {
         Cache cache = cacheManager.getCache(LOCK_CACHE_NAME);
         if (cache == null) {

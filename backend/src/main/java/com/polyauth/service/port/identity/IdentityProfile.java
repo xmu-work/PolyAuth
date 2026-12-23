@@ -1,3 +1,5 @@
+/* 文件说明：IdentityProfile 负责身份档案相关职责。 */
+
 package com.polyauth.service.port.identity;
 
 import java.util.List;

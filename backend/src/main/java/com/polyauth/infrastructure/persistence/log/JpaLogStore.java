@@ -1,3 +1,5 @@
+/* 文件说明：JpaLogStore 属于基础设施实现，负责JpaLogStore相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.log;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -44,6 +46,9 @@ public class JpaLogStore implements LogStore {
     private final IamLogRepository logRepository;
     private final ObjectMapper objectMapper;
 
+    /**
+     * 封装与记录相关的辅助处理能力。
+     */
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(Long userId, String username, String systemCode, String action,
@@ -64,6 +69,9 @@ public class JpaLogStore implements LogStore {
         logRepository.save(entry);
     }
 
+    /**
+     * 封装与记录权限变更相关的辅助处理能力。
+     */
     @Override
     @Transactional
     public void recordPermissionChange(Long operatorId, String systemCode, String action,
@@ -84,6 +92,9 @@ public class JpaLogStore implements LogStore {
         logRepository.save(entry);
     }
 
+    /**
+     * 查询日志。
+     */
     @Override
     public Page<IamLog> queryLogs(Pageable pageable, Long userId, String systemCode,
                                   String logType, LocalDateTime startTime,
@@ -92,6 +103,9 @@ public class JpaLogStore implements LogStore {
                 null, null, null, startTime, endTime);
     }
 
+    /**
+     * 查询日志。
+     */
     @Override
     public Page<IamLog> queryLogs(Pageable pageable, Long userId, String systemCode,
                                   String logType, String username, String action,
@@ -102,6 +116,9 @@ public class JpaLogStore implements LogStore {
                 startTime, endTime), pageable);
     }
 
+    /**
+     * 封装与导出日志相关的辅助处理能力。
+     */
     @Override
     public List<IamLog> exportLogs(Long userId, String systemCode, String logType,
                                    String username, String action, Integer success,
@@ -119,11 +136,17 @@ public class JpaLogStore implements LogStore {
         return firstPage.getContent();
     }
 
+    /**
+     * 获取用户历史。
+     */
     @Override
     public Page<IamLog> getUserHistory(Long userId, Pageable pageable) {
         return logRepository.findByUserId(userId, pageable);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<IamLog> findBySystemAndDecisionAndRequestId(String systemCode,
                                                                String decisionId,
@@ -132,12 +155,18 @@ public class JpaLogStore implements LogStore {
                 systemCode, decisionId, requestId);
     }
 
+    /**
+     * 保存外部审计。
+     */
     @Override
     @Transactional
     public IamLog saveExternalAudit(IamLog entry) {
         return logRepository.save(entry);
     }
 
+    /**
+     * 查找外部审计。
+     */
     @Override
     public List<IamLog> findExternalAudits(String systemCode, String decisionId,
                                            Long actorId, LocalDateTime fromTime,
@@ -161,6 +190,9 @@ public class JpaLogStore implements LogStore {
                 Sort.by(Sort.Direction.DESC, "operateTime", "logId"));
     }
 
+    /**
+     * 构建详情。
+     */
     private String buildDetail(String detail, String errorMsg) {
         Map<String, String> map = new LinkedHashMap<>();
         if (detail != null && !detail.isBlank()) {
@@ -172,6 +204,9 @@ public class JpaLogStore implements LogStore {
         return map.isEmpty() ? null : toJson(map);
     }
 
+    /**
+     * 转换为json。
+     */
     private String toJson(Object value) {
         if (value == null) {
             return null;
@@ -183,6 +218,9 @@ public class JpaLogStore implements LogStore {
         }
     }
 
+    /**
+     * 构建并返回目标对象。
+     */
     private Specification<IamLog> buildSpecification(
             Long userId, String systemCode, String logType, String username,
             String action, Integer success, LocalDateTime startTime,
@@ -237,6 +275,9 @@ public class JpaLogStore implements LogStore {
         };
     }
 
+    /**
+     * 规范化输入数据并返回统一形式。
+     */
     private String normalize(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }

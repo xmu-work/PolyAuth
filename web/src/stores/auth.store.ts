@@ -1,3 +1,5 @@
+/* 文件说明：认证 Pinia 状态仓库，维护共享状态及可修改这些状态的操作。 */
+
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { authApi } from '@/api'
@@ -16,6 +18,7 @@ export const useAuthStore = defineStore('auth', () => {
     () => Boolean(accessToken.value) && expiresAt.value !== null && expiresAt.value > Date.now(),
   )
 
+  /** 恢复已保存的数据或运行状态。 */
   function restore(): void {
     const stored = tokenStorage.snapshot()
     accessToken.value = stored.accessToken
@@ -24,6 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
     expiresAt.value = stored.expiresAt
   }
 
+  /** 清理会话。 */
   function clearSession(): void {
     tokenStorage.clear()
     accessToken.value = null
@@ -32,6 +36,7 @@ export const useAuthStore = defineStore('auth', () => {
     expiresAt.value = null
   }
 
+  /** 提交登录凭证并建立访问会话。 */
   async function login(payload: LoginPayload): Promise<LoginResponse> {
     const response = await authApi.login(payload)
     if (response.accountStatus !== AccountStatus.NORMAL) {
@@ -55,6 +60,7 @@ export const useAuthStore = defineStore('auth', () => {
     return response
   }
 
+  /** 校验输入或业务条件并返回校验结果。 */
   async function validateRemote(): Promise<boolean> {
     if (!hasValidSession.value) {
       return false
@@ -62,6 +68,7 @@ export const useAuthStore = defineStore('auth', () => {
     return authApi.validateSession()
   }
 
+  /** 通知后端注销当前会话并清理本地登录状态。 */
   async function logout(): Promise<void> {
     try {
       if (hasValidSession.value) {

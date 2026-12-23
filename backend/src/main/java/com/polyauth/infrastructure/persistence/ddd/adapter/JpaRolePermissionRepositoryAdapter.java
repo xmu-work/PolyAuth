@@ -1,3 +1,5 @@
+/* 文件说明：JpaRolePermissionRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.model.OperationAction;
@@ -32,6 +34,9 @@ public class JpaRolePermissionRepositoryAdapter implements RolePermissionReposit
         this.signatureService = signatureService;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<RolePermissionGrant> findByRoleId(Long roleId) {
         return repository.findByRoleIdOrderByIdAsc(roleId).stream()
@@ -39,6 +44,9 @@ public class JpaRolePermissionRepositoryAdapter implements RolePermissionReposit
                 .toList();
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<RolePermissionGrant> findByRoleIds(Collection<Long> roleIds) {
         if (roleIds == null || roleIds.isEmpty()) {
@@ -49,6 +57,9 @@ public class JpaRolePermissionRepositoryAdapter implements RolePermissionReposit
                 .toList();
     }
 
+    /**
+     * 绑定并返回处理结果。
+     */
     @Override
     public void bind(Long roleId, Long permissionId,
                      OperationAction allowedAction, Long operatorId) {
@@ -66,12 +77,18 @@ public class JpaRolePermissionRepositoryAdapter implements RolePermissionReposit
         repository.save(entity);
     }
 
+    /**
+     * 解绑并返回处理结果。
+     */
     @Override
     public void unbind(Long roleId, Long permissionId) {
         repository.findByRoleIdAndPermissionId(roleId, permissionId)
                 .ifPresent(repository::delete);
     }
 
+    /**
+     * 转换为domain。
+     */
     private RolePermissionGrant toDomain(RolePermissionEntity entity) {
         boolean trusted = signatureService.verifyRolePermission(
                 entity.getSignature(), entity.getRoleId(), entity.getPermissionId(),

@@ -1,3 +1,5 @@
+<!-- 文件说明：UserSeal对话框组件，负责表单展示、校验和提交交互。 -->
+
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -31,6 +33,7 @@ const rules: FormRules = {
   ],
 }
 
+/** 处理确认。 */
 async function handleConfirm(): Promise<void> {
   const valid = await formRef.value
     ?.validate()

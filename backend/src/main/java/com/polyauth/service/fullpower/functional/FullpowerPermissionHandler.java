@@ -1,3 +1,5 @@
+/* 文件说明：FullpowerPermissionHandler 负责处理 Fullpower 权限查询接口的请求与响应。 */
+
 package com.polyauth.service.fullpower.functional;
 
 import com.polyauth.service.fullpower.repository.FullpowerPermissionReadRepository;
@@ -81,12 +83,18 @@ public class FullpowerPermissionHandler {
                                 "roles", roles)));
     }
 
+    /**
+     * 封装 badRequest 对应的辅助计算、转换或状态操作。
+     */
     private Mono<ServerResponse> badRequest(String message) {
         return ServerResponse.badRequest()
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue(Map.of("message", message));
     }
 
+    /**
+     * 解析输入内容并转换为结构化结果。
+     */
     private Long parseLong(String value) {
         if (value == null || value.isBlank()) {
             return null;

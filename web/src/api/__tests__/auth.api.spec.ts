@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证认证接口模块的交互、分支和边界行为。 */
+
 import { afterEach, describe, expect, it } from 'vitest'
 import type { InternalAxiosRequestConfig } from 'axios'
 import request from '@/utils/request'

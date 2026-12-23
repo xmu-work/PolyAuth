@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证约束接口模块的交互、分支和边界行为。 */
+
 import { afterEach, describe, expect, it } from 'vitest'
 import type { InternalAxiosRequestConfig } from 'axios'
 import request from '@/utils/request'
@@ -13,6 +15,7 @@ afterEach(() => {
   request.defaults.adapter = originalAdapter
 })
 
+/** 构造测试用接口响应并交给断言。 */
 function respond(config: InternalAxiosRequestConfig, data: unknown) {
   return {
     data: { code: 0, message: 'success', data, timestamp: '2026-12-13T10:00:00' },

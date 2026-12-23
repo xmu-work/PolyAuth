@@ -1,3 +1,5 @@
+/* 文件说明：DddPermissionService 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.service.ddd.adapter.permission;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamApi;
@@ -21,6 +23,9 @@ public class DddPermissionService implements PermissionUseCase {
 
     private final com.polyauth.service.ddd.application.usecase.PermissionCatalogUseCase useCase;
 
+    /**
+     * 创建权限。
+     */
     @Override
     public IamPermission createPermission(Long systemId, Long parentId, String permissionCode,
                                           String permissionName, String permissionType,
@@ -29,31 +34,49 @@ public class DddPermissionService implements PermissionUseCase {
                 permissionType, routePath, action, sortNo));
     }
 
+    /**
+     * 获取权限。
+     */
     @Override
     public IamPermission getPermission(Long permissionId) {
         throw new UnsupportedOperationException("DDD 未提供权限详情端点的独立用例");
     }
 
+    /**
+     * 查询权限。
+     */
     @Override
     public List<IamPermission> listPermissions(Long systemId) {
         return useCase.list(systemId).stream().map(this::toPermission).toList();
     }
 
+    /**
+     * 绑定接口。
+     */
     @Override
     public IamApi bindApi(Long permissionId, Long apiId) {
         return toApi(useCase.bindApi(permissionId, apiId));
     }
 
+    /**
+     * 解绑接口。
+     */
     @Override
     public void unbindApi(Long permissionId, Long apiId) {
         useCase.unbindApi(permissionId, apiId);
     }
 
+    /**
+     * 获取权限接口。
+     */
     @Override
     public List<IamApi> getPermissionApis(Long permissionId) {
         return useCase.permissionApis(permissionId).stream().map(this::toApi).toList();
     }
 
+    /**
+     * 转换为权限。
+     */
     private IamPermission toPermission(PermissionNode node) {
         IamPermission entity = new IamPermission();
         entity.setId(node.id());
@@ -72,6 +95,9 @@ public class DddPermissionService implements PermissionUseCase {
         return entity;
     }
 
+    /**
+     * 转换为接口。
+     */
     private IamApi toApi(ApiEndpoint endpoint) {
         IamApi entity = new IamApi();
         entity.setId(endpoint.id());

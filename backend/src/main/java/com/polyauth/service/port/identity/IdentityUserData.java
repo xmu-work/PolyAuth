@@ -1,3 +1,5 @@
+/* 文件说明：IdentityUserData 负责身份用户相关职责。 */
+
 package com.polyauth.service.port.identity;
 
 /**

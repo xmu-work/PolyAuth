@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证SystemService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.system;
 
 import com.polyauth.service.common.enums.ErrorCode;
@@ -26,6 +28,9 @@ class SystemServiceTest {
     @InjectMocks
     private SystemService systemService;
 
+    /**
+     * 验证“registerAndListActiveSystems”所描述的业务场景。
+     */
     @Test
     void registerAndListActiveSystems() {
         when(systemRepository.findBySystemCode("OA")).thenReturn(Optional.empty());
@@ -37,6 +42,9 @@ class SystemServiceTest {
         assertThat(created.getIsDeleted()).isZero();
     }
 
+    /**
+     * 验证“duplicateSystemCodeIsRejected”所描述的业务场景。
+     */
     @Test
     void duplicateSystemCodeIsRejected() {
         when(systemRepository.findBySystemCode("OA")).thenReturn(Optional.of(new IamSystem()));
@@ -47,6 +55,9 @@ class SystemServiceTest {
         verify(systemRepository, never()).save(any());
     }
 
+    /**
+     * 验证“listFiltersDeletedSystems”所描述的业务场景。
+     */
     @Test
     void listFiltersDeletedSystems() {
         IamSystem active = new IamSystem();

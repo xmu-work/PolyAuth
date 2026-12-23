@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证ConstraintEngine相关行为与边界约束。 */
+
 package com.polyauth.service.functional.constraint;
 
 import org.junit.jupiter.api.DisplayName;
@@ -19,6 +21,9 @@ class ConstraintEngineTest {
             new MutualExclusionConstraintRule(),
             new CoexistenceConstraintRule()));
 
+    /**
+     * 验证“基数约束：超过上限与低于下限均被拒绝”场景。
+     */
     @Test
     @DisplayName("基数约束：超过上限与低于下限均被拒绝")
     void cardinalityRejectsOutOfRange() {
@@ -37,6 +42,9 @@ class ConstraintEngineTest {
         assertThat(tooFew).hasSize(1);
     }
 
+    /**
+     * 验证“互斥约束：同时持有互斥集合中的两个目标被拒绝”场景。
+     */
     @Test
     @DisplayName("互斥约束：同时持有互斥集合中的两个目标被拒绝")
     void mutualExclusionRejectsCoheldItems() {
@@ -49,6 +57,9 @@ class ConstraintEngineTest {
                 .isEmpty();
     }
 
+    /**
+     * 验证“共现约束：出现任一目标时必须同时持有全部目标”场景。
+     */
     @Test
     @DisplayName("共现约束：出现任一目标时必须同时持有全部目标")
     void coexistenceRequiresAllItems() {
@@ -61,15 +72,24 @@ class ConstraintEngineTest {
                 .isEmpty();
     }
 
+    /**
+     * 验证“开闭原则：新增规则 Bean 无需修改引擎”场景。
+     */
     @Test
     @DisplayName("开闭原则：新增规则 Bean 无需修改引擎")
     void newRuleCanBeRegisteredWithoutChangingEngine() {
         ConstraintRule forbidden = new ConstraintRule() {
+            /**
+             * 返回匿名约束规则声明的约束类型。
+             */
             @Override
             public ConstraintType type() {
                 return ConstraintType.MUTEX;
             }
 
+            /**
+             * 判断匿名约束规则是否应禁止当前事实中的目标。
+             */
             @Override
             public Optional<ConstraintViolation> evaluate(ConstraintContext context,
                                                           ConstraintFact fact) {
@@ -89,6 +109,9 @@ class ConstraintEngineTest {
                 .containsExactly("禁止目标 99");
     }
 
+    /**
+     * 验证“主体范围：指定主体的约束不影响其他主体”场景。
+     */
     @Test
     @DisplayName("主体范围：指定主体的约束不影响其他主体")
     void subjectScopedFactsOnlyApplyToThatSubject() {
@@ -168,12 +191,18 @@ class ConstraintEngineTest {
         assertThat(engine.evaluate(context(Set.of(1L, 2L)), List.of(disabled))).isEmpty();
     }
 
+    /**
+     * 验证“停用约束不生效”场景。
+     */
     private ConstraintFact fact(Long id, ConstraintType type, Long subjectId,
                                 List<Long> itemIds, Integer min, Integer max) {
         return new ConstraintFact(id, type, RelationScope.USER_ROLE, subjectId,
                 itemIds, min, max, true, null);
     }
 
+    /**
+     * 封装与上下文相关的辅助处理能力。
+     */
     private ConstraintContext context(Set<Long> resulting) {
         return new ConstraintContext(RelationScope.USER_ROLE, 7L, resulting, Set.of());
     }

@@ -1,3 +1,5 @@
+/* 文件说明：定义用户账号领域模型及其承载的业务规则。 */
+
 package com.polyauth.service.ddd.domain.model;
 
 import java.time.LocalDateTime;
@@ -26,6 +28,9 @@ public final class UserAccount {
     private final Long createdBy;
     private final Long updatedBy;
 
+    /**
+     * 创建 UserAccount 实例并完成对象初始化。
+     */
     private UserAccount(Long id, String userNo, String passwordHash, String nameEnc,
                         String nameHash, String phoneEnc, String phoneHash, Long orgId,
                         String post, AccountStatus status, LocalDateTime leaveTime,
@@ -148,74 +153,128 @@ public final class UserAccount {
         return !deleted && status == AccountStatus.NORMAL;
     }
 
+    /**
+     * 封装与标识相关的辅助处理能力。
+     */
     public Long id() {
         return id;
     }
 
+    /**
+     * 封装 userNo 对应的辅助计算、转换或状态操作。
+     */
     public String userNo() {
         return userNo;
     }
 
+    /**
+     * 封装与密码hash相关的辅助处理能力。
+     */
     public String passwordHash() {
         return passwordHash;
     }
 
+    /**
+     * 封装 nameEnc 对应的辅助计算、转换或状态操作。
+     */
     public String nameEnc() {
         return nameEnc;
     }
 
+    /**
+     * 封装与名称hash相关的辅助处理能力。
+     */
     public String nameHash() {
         return nameHash;
     }
 
+    /**
+     * 封装 phoneEnc 对应的辅助计算、转换或状态操作。
+     */
     public String phoneEnc() {
         return phoneEnc;
     }
 
+    /**
+     * 封装与电话hash相关的辅助处理能力。
+     */
     public String phoneHash() {
         return phoneHash;
     }
 
+    /**
+     * 封装与组织标识相关的辅助处理能力。
+     */
     public Long orgId() {
         return orgId;
     }
 
+    /**
+     * 封装 post 对应的辅助计算、转换或状态操作。
+     */
     public String post() {
         return post;
     }
 
+    /**
+     * 封装与状态相关的辅助处理能力。
+     */
     public AccountStatus status() {
         return status;
     }
 
+    /**
+     * 封装 leaveTime 对应的辅助计算、转换或状态操作。
+     */
     public LocalDateTime leaveTime() {
         return leaveTime;
     }
 
+    /**
+     * 封装 lastLoginAt 对应的辅助计算、转换或状态操作。
+     */
     public LocalDateTime lastLoginAt() {
         return lastLoginAt;
     }
 
+    /**
+     * 删除目标对象或解除对应关系。
+     */
     public boolean deleted() {
         return deleted;
     }
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     public LocalDateTime createdAt() {
         return createdAt;
     }
 
+    /**
+     * 修改目标对象并返回更新后的结果。
+     */
     public LocalDateTime updatedAt() {
         return updatedAt;
     }
 
+    /**
+     * 封装 version 对应的辅助计算、转换或状态操作。
+     */
     public Long version() {
         return version;
     }
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     public Long createdBy() {
         return createdBy;
     }
 
+    /**
+     * 修改目标对象并返回更新后的结果。
+     */
     public Long updatedBy() {
         return updatedBy;
     }

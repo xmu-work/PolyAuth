@@ -1,3 +1,5 @@
+/* 文件说明：身份认证控制器，提供管理端 HTTP 接口适配、输入校验和统一响应封装。 */
+
 package com.polyauth.api.identity;
 
 import com.polyauth.service.port.auth.AuthUseCase;
@@ -243,6 +245,9 @@ public class IdentityAuthController {
                 servletRequest.getRemoteAddr()));
     }
 
+    /**
+     * 封装 sanitizeLogValue 对应的辅助计算、转换或状态操作。
+     */
     private String sanitizeLogValue(String value) {
         if (value == null || value.isBlank()) {
             return "-";

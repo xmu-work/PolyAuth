@@ -1,3 +1,5 @@
+/* 文件说明：JpaRoleRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.infrastructure.persistence.ddd.entity.RoleEntity;
@@ -37,6 +39,9 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
         this.parentRepository = parentRepository;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<Role> findById(Long roleId) {
         return repository.findById(roleId)
@@ -44,12 +49,18 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
                 .map(entity -> RoleMapper.toDomain(entity, parentIdsOf(entity)));
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<Role> findByCode(String roleCode) {
         return repository.findByRoleCodeAndIsDeleted(roleCode, 0)
                 .map(entity -> RoleMapper.toDomain(entity, parentIdsOf(entity)));
     }
 
+    /**
+     * 查找全部。
+     */
     @Override
     public List<Role> findAll() {
         List<RoleEntity> entities = repository.findByIsDeletedOrderByIdAsc(0);
@@ -60,6 +71,9 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
                 .toList();
     }
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     @Override
     @Transactional
     public Role save(Role role) {
@@ -80,6 +94,9 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
         return RoleMapper.toDomain(saved, role.parentIds());
     }
 
+    /**
+     * 删除目标对象或解除对应关系。
+     */
     @Override
     @Transactional
     public void delete(Long roleId, Long operatorId, LocalDateTime now) {
@@ -111,6 +128,9 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
         return base + suffix;
     }
 
+    /**
+     * 封装 parentIdsOf 对应的辅助计算、转换或状态操作。
+     */
     private List<Long> parentIdsOf(RoleEntity entity) {
         List<Long> edges = parentRepository.findByRoleId(entity.getId()).stream()
                 .map(RoleParentEntity::getParentId)
@@ -119,6 +139,9 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
         return edges.isEmpty() ? legacyParentIds(entity) : edges;
     }
 
+    /**
+     * 封装 parentIdsOf 对应的辅助计算、转换或状态操作。
+     */
     private Map<Long, List<Long>> parentIdsOf(List<RoleEntity> entities) {
         if (entities.isEmpty()) {
             return Map.of();
@@ -133,6 +156,9 @@ public class JpaRoleRepositoryAdapter implements RoleRepository {
         return result;
     }
 
+    /**
+     * 封装 legacyParentIds 对应的辅助计算、转换或状态操作。
+     */
     private List<Long> legacyParentIds(RoleEntity entity) {
         return entity.getParentId() == null ? List.of() : List.of(entity.getParentId());
     }

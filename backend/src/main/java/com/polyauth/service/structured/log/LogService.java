@@ -1,3 +1,5 @@
+/* 文件说明：日志业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.log;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamLog;
@@ -80,6 +82,9 @@ public class LogService implements LogUseCase {
                 success, startTime, endTime);
     }
 
+    /**
+     * 获取用户历史。
+     */
     public Page<IamLog> getUserHistory(Long userId, Pageable pageable) {
         return logStore.getUserHistory(userId, pageable);
     }

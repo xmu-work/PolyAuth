@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证MongoLogStore相关行为与边界约束。 */
+
 package com.polyauth.infrastructure.persistence.mongo;
 
 import com.fasterxml.jackson.databind.ObjectMapper;

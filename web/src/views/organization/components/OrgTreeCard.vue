@@ -1,3 +1,5 @@
+<!-- 文件说明：组织树卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -67,6 +69,7 @@ async function loadTreeData(): Promise<void> {
   }
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handleNodeClick(data: OrgTreeNode): void {
   emit('select', data.id)
 }
@@ -82,6 +85,7 @@ function handleNodeExpand(data: unknown, node: TreeNodeLike): void {
   }
 }
 
+/** 移除目标对象或解除对应关系。 */
 function removeSubtreeExpandedIds(node: TreeNodeLike): void {
   const id = node.data?.id
   if (id !== undefined) {
@@ -90,6 +94,7 @@ function removeSubtreeExpandedIds(node: TreeNodeLike): void {
   node.childNodes?.forEach((child) => removeSubtreeExpandedIds(child))
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handleNodeCollapse(data: unknown, node: TreeNodeLike): void {
   const id = node.data?.id ?? (data as Partial<OrgTreeNode> | null)?.id
   if (id !== undefined) {
@@ -129,6 +134,7 @@ function handleAllowDrag(node: TreeNodeLike): boolean {
   return node.level > 1
 }
 
+/** 判断当前对象是否满足 isDescendantNode 所描述的条件。 */
 function isDescendantNode(
   node: TreeNodeLike | null | undefined,
   ancestorId: number | undefined,
@@ -143,6 +149,7 @@ function isDescendantNode(
   return false
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handleAllowDrop(
   dragging: TreeNodeLike,
   target: TreeNodeLike,
@@ -165,6 +172,7 @@ function handleAllowDrop(
   )
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handleNodeDrop(dragging: TreeNodeLike, target: TreeNodeLike, dropType: string): void {
   const newParent = dropType === 'inner' ? target : (target.parent ?? null)
   if (!newParent || newParent.level === 0) {
@@ -181,6 +189,7 @@ function handleNodeDrop(dragging: TreeNodeLike, target: TreeNodeLike, dropType: 
   moveDialogVisible.value = true
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 async function handleMoveConfirm(): Promise<void> {
   if (!moveSource.value || !moveTarget.value) {
     return

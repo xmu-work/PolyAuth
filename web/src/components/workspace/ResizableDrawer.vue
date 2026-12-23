@@ -1,3 +1,5 @@
+<!-- 文件说明：Resizable抽屉组件，负责展示详情并提供相关操作。 -->
+
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
@@ -37,10 +39,12 @@ const maximumSize = computed(() =>
 )
 const drawerSize = computed(() => `${clampSize(size.value)}px`)
 
+/** 将目标尺寸限制在组件允许的最小值与最大值之间。 */
 function clampSize(value: number): number {
   return Math.round(Math.min(Math.max(value, props.minSize), maximumSize.value))
 }
 
+/** 应用经过约束计算后的尺寸。 */
 function applySize(value: number, persist = false): void {
   size.value = clampSize(value)
   if (persist) {
@@ -48,11 +52,13 @@ function applySize(value: number, persist = false): void {
   }
 }
 
+/** 重置当前状态并恢复初始值。 */
 function resetSize(): void {
   removeWorkspaceValue(`${props.storageKey}.drawer.size`)
   applySize(props.initialSize)
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handlePointerDown(event: PointerEvent): void {
   if (event.button !== 0) {
     return
@@ -64,10 +70,12 @@ function handlePointerDown(event: PointerEvent): void {
   dragging.value = true
   handle.setPointerCapture?.(event.pointerId)
 
+  /** 处理当前交互或业务事件并同步相关状态。 */
   const handlePointerMove = (moveEvent: PointerEvent): void => {
     applySize(startSize + startCoordinate - moveEvent.clientX)
   }
 
+  /** 结束本次拖动并提交最终尺寸或位置。 */
   const finish = (): void => {
     dragging.value = false
     handle.releasePointerCapture?.(event.pointerId)
@@ -82,6 +90,7 @@ function handlePointerDown(event: PointerEvent): void {
   handle.addEventListener('pointercancel', finish)
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handleKeydown(event: KeyboardEvent): void {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
     return
@@ -91,11 +100,13 @@ function handleKeydown(event: KeyboardEvent): void {
   applySize(size.value + (event.key === 'ArrowLeft' ? step : -step), true)
 }
 
+/** 修改目标对象并返回更新后的结果。 */
 function updateViewportWidth(): void {
   viewportWidth.value = window.innerWidth
   applySize(size.value)
 }
 
+/** 同步目标数据并保持多处状态一致。 */
 async function syncHandleLayer(): Promise<void> {
   if (!visible.value) {
     return

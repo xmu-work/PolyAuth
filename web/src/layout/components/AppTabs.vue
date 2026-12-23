@@ -1,3 +1,5 @@
+<!-- 文件说明：AppTabs 组件，负责对应界面的展示、状态和用户交互。 -->
+
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 import { Close } from '@element-plus/icons-vue'
@@ -7,6 +9,7 @@ const route = useRoute()
 const router = useRouter()
 const appStore = useAppStore()
 
+/** 关闭页签。 */
 function closeTab(path: string): void {
   const nextPath = appStore.removeTab(path)
   if (route.path === path && nextPath) {

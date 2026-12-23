@@ -1,3 +1,5 @@
+/* 文件说明：IdentityDepartmentUserPageVO 接口数据模型，用于在 HTTP 边界传递身份部门用户页面相关字段。 */
+
 package com.polyauth.api.identity.vo;
 
 import com.polyauth.service.port.identity.IdentityDepartmentUserData;

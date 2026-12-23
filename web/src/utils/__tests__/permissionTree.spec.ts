@@ -1,7 +1,10 @@
+/* 文件说明：自动化测试：验证权限树模块的交互、分支和边界行为。 */
+
 import { describe, expect, it } from 'vitest'
 import { buildPermissionTree } from '@/utils/permissionTree'
 import type { Permission } from '@/types/system.types'
 
+/** 封装与权限相关的辅助处理能力。 */
 function permission(
   id: number,
   parentId: number | undefined,

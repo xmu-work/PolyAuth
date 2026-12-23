@@ -1,3 +1,5 @@
+/* 文件说明：PolyAuthApplication 是应用启动入口，负责初始化对应的 Spring Boot 运行环境。 */
+
 package com.polyauth;
 
 import org.springframework.boot.SpringApplication;
@@ -16,6 +18,9 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableTransactionManagement
 public class PolyAuthApplication {
 
+    /**
+     * 启动应用并完成框架初始化。
+     */
     public static void main(String[] args) {
         SpringApplication.run(PolyAuthApplication.class, args);
     }

@@ -1,3 +1,5 @@
+/* 文件说明：UpdateOrganizationDTO 接口数据模型，用于在 HTTP 边界传递UpdateOrganization相关字段。 */
+
 package com.polyauth.api.admin.dto;
 
 import jakarta.validation.constraints.Min;

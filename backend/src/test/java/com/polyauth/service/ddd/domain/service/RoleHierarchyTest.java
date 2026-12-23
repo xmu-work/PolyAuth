@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证RoleHierarchy相关行为与边界约束。 */
+
 package com.polyauth.service.ddd.domain.service;
 
 import com.polyauth.service.ddd.domain.model.Role;
@@ -19,6 +21,9 @@ class RoleHierarchyTest {
 
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 22, 20, 0);
 
+    /**
+     * 验证“expandsActiveAncestorsAndStopsAtDisabledRole”所描述的业务场景。
+     */
     @Test
     void expandsActiveAncestorsAndStopsAtDisabledRole() {
         Role child = role(3L, 2L, RoleStatus.ACTIVE);
@@ -32,6 +37,9 @@ class RoleHierarchyTest {
         assertThat(result).containsExactlyInAnyOrder(2L, 3L);
     }
 
+    /**
+     * 验证“多继承：展开全部父角色分支”场景。
+     */
     @Test
     @DisplayName("多继承：展开全部父角色分支")
     void expandsAllParentBranches() {
@@ -50,6 +58,9 @@ class RoleHierarchyTest {
         assertThat(result).containsExactlyInAnyOrder(1L, 2L, 3L, 4L, 5L);
     }
 
+    /**
+     * 验证“cycleIsTraversedOnlyOnce”所描述的业务场景。
+     */
     @Test
     void cycleIsTraversedOnlyOnce() {
         Role first = role(1L, 2L, RoleStatus.ACTIVE);
@@ -62,6 +73,9 @@ class RoleHierarchyTest {
         assertThat(result).containsExactlyInAnyOrder(1L, 2L);
     }
 
+    /**
+     * 验证“changingParentRejectsCycle”所描述的业务场景。
+     */
     @Test
     void changingParentRejectsCycle() {
         Role child = role(2L, null, RoleStatus.ACTIVE);
@@ -73,6 +87,9 @@ class RoleHierarchyTest {
                 .isInstanceOf(DomainRuleException.class);
     }
 
+    /**
+     * 验证“role”所描述的业务场景。
+     */
     private static Role role(Long id, Long parentId, RoleStatus status) {
         return Role.restore(id, "R" + id, "角色" + id, RoleType.FUNC,
                 parentId, status, null, NOW, NOW, 0L, 1L, 1L);

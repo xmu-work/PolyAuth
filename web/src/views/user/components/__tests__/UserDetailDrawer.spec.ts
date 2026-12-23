@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证用户详情抽屉模块的交互、分支和边界行为。 */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'

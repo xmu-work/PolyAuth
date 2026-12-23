@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证约束评估器模块的交互、分支和边界行为。 */
+
 import { describe, expect, it } from 'vitest'
 import {
   describeConstraint,

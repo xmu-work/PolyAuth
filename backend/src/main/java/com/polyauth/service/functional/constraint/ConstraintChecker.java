@@ -1,3 +1,5 @@
+/* 文件说明：ConstraintChecker 负责ConstraintChecker相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 import com.polyauth.infrastructure.persistence.constraint.RelationConstraintStore;

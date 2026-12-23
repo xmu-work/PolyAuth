@@ -1,3 +1,5 @@
+/* 文件说明：接口业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.api;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.api.ApiUseCase;
@@ -28,6 +30,9 @@ public class ApiService implements ApiUseCase {
     private final IamApiRepository apiRepository;
     private final SystemService systemService;
 
+    /**
+     * 注册接口。
+     */
     @Transactional
     public IamApi registerApi(Long systemId, String apiCode, String apiName,
                               String apiPath, String httpMethod) {
@@ -58,15 +63,24 @@ public class ApiService implements ApiUseCase {
         return apiRepository.save(api);
     }
 
+    /**
+     * 查询接口。
+     */
     public List<IamApi> listApis(Long systemId) {
         return apiRepository.findBySystemIdAndIsDeleted(systemId, 0);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     public Optional<IamApi> findByRequest(String apiPath, String httpMethod) {
         return apiRepository.findByApiPathAndHttpMethod(apiPath, httpMethod.toUpperCase())
                 .filter(api -> api.getIsDeleted() == 0 && STATUS_ACTIVE.equals(api.getStatus()));
     }
 
+    /**
+     * 获取接口。
+     */
     public IamApi getApi(Long apiId) {
         return apiRepository.findById(apiId)
                 .filter(api -> api.getIsDeleted() == 0)

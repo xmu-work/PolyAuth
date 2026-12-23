@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证StructuredApiSmoke相关行为与边界约束。 */
+
 package com.polyauth.api.shared.structured;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamApi;
@@ -84,6 +86,9 @@ class StructuredApiSmokeTest {
     private Long seededUserId;
     private String token;
 
+    /**
+     * 封装 seedThroughStructuredServices 对应的辅助计算、转换或状态操作。
+     */
     @BeforeEach
     void seedThroughStructuredServices() {
         clearDatabase();
@@ -114,6 +119,9 @@ class StructuredApiSmokeTest {
         token = String.valueOf(login.getBody().get("accessToken"));
     }
 
+    /**
+     * 验证“结构化策略：登录后已登记的 GET 接口可穿透到数据库”场景。
+     */
     @Test
     @DisplayName("结构化策略：登录后已登记的 GET 接口可穿透到数据库")
     void registeredReadEndpointReachesDatabase() {
@@ -130,6 +138,9 @@ class StructuredApiSmokeTest {
                         .isEqualTo(seededUserId));
     }
 
+    /**
+     * 验证“结构化策略：未登记的同路径写方法按默认拒绝返回 403/2007”场景。
+     */
     @Test
     @DisplayName("结构化策略：未登记的同路径写方法按默认拒绝返回 403/2007")
     void unregisteredWriteMethodIsDenied() {
@@ -158,6 +169,9 @@ class StructuredApiSmokeTest {
         });
     }
 
+    /**
+     * 封装与已授权相关的辅助处理能力。
+     */
     private HttpEntity<Void> authorized() {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);
@@ -165,6 +179,9 @@ class StructuredApiSmokeTest {
         return new HttpEntity<>(headers);
     }
 
+    /**
+     * 封装 authorizedJson 对应的辅助计算、转换或状态操作。
+     */
     private HttpEntity<Map<String, Object>> authorizedJson(Map<String, Object> body) {
         HttpHeaders headers = new HttpHeaders();
         headers.setBearerAuth(token);

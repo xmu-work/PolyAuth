@@ -1,3 +1,5 @@
+<!-- 文件说明：ResizableSplit 组件，负责对应界面的展示、状态和用户交互。 -->
+
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 import {
@@ -46,10 +48,12 @@ const layoutStyle = computed(() => {
     : { gridTemplateRows: tracks }
 })
 
+/** 将目标尺寸限制在组件允许的最小值与最大值之间。 */
 function clampSize(value: number, minimum: number, maximum: number): number {
   return Math.min(Math.max(value, minimum), maximum)
 }
 
+/** 读取拖动容器的可用长度并扣除边界占位。 */
 function getContainerLength(): number {
   const element = container.value
   if (!element) {
@@ -59,6 +63,7 @@ function getContainerLength(): number {
   return props.direction === 'horizontal' ? rect.width : rect.height
 }
 
+/** 应用经过约束计算后的尺寸。 */
 function applySize(value: number, persist = false): void {
   const available = getContainerLength()
   const availableMaximum =
@@ -73,15 +78,18 @@ function applySize(value: number, persist = false): void {
   }
 }
 
+/** 把拖动位置限制在当前容器边界内。 */
 function clampToContainer(): void {
   applySize(size.value)
 }
 
+/** 重置当前状态并恢复初始值。 */
 function resetSize(): void {
   removeWorkspaceValue(splitStorageKey.value)
   applySize(props.initialSize, false)
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handlePointerDown(event: PointerEvent): void {
   if (event.button !== 0) {
     return
@@ -97,11 +105,13 @@ function handlePointerDown(event: PointerEvent): void {
   const startCoordinate = props.direction === 'horizontal' ? event.clientX : event.clientY
   const startSize = size.value
 
+  /** 处理当前交互或业务事件并同步相关状态。 */
   const handlePointerMove = (moveEvent: PointerEvent): void => {
     const coordinate = props.direction === 'horizontal' ? moveEvent.clientX : moveEvent.clientY
     applySize(startSize + coordinate - startCoordinate)
   }
 
+  /** 结束本次拖动并提交最终尺寸或位置。 */
   const finish = (): void => {
     dragging.value = false
     element.releasePointerCapture?.(event.pointerId)
@@ -116,6 +126,7 @@ function handlePointerDown(event: PointerEvent): void {
   element.addEventListener('pointercancel', finish)
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handleKeydown(event: KeyboardEvent): void {
   const decreaseKey = props.direction === 'horizontal' ? 'ArrowLeft' : 'ArrowUp'
   const increaseKey = props.direction === 'horizontal' ? 'ArrowRight' : 'ArrowDown'

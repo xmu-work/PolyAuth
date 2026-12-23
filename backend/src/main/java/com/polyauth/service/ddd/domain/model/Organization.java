@@ -1,3 +1,5 @@
+/* 文件说明：定义组织领域模型及其承载的业务规则。 */
+
 package com.polyauth.service.ddd.domain.model;
 
 import com.polyauth.service.ddd.domain.exception.DomainErrorCode;
@@ -26,6 +28,9 @@ public final class Organization {
     private final Long createdBy;
     private final Long updatedBy;
 
+    /**
+     * 创建 Organization 实例并完成对象初始化。
+     */
     private Organization(Long id, Long parentId, String ancestors, String orgCode,
                          String orgName, OrganizationType orgType, Long leaderUserId,
                          Integer sortNo, OrganizationStatus status, boolean deleted,
@@ -136,82 +141,142 @@ public final class Organization {
                 version, createdBy, operatorId);
     }
 
+    /**
+     * 判断目标是否匹配。
+     */
     public boolean contains(Long ancestorId) {
         return ("," + ancestors + ",").contains("," + ancestorId + ",");
     }
 
+    /**
+     * 封装 selfPath 对应的辅助计算、转换或状态操作。
+     */
     public String selfPath() {
         return ancestors + "," + id;
     }
 
+    /**
+     * 判断当前对象是否满足 isDeleted 所描述的条件。
+     */
     public boolean isDeleted() {
         return deleted;
     }
 
+    /**
+     * 判断有效条件是否成立。
+     */
     public boolean isActive() {
         return status == OrganizationStatus.ACTIVE;
     }
 
+    /**
+     * 封装与标识相关的辅助处理能力。
+     */
     public Long id() {
         return id;
     }
 
+    /**
+     * 封装与上级标识相关的辅助处理能力。
+     */
     public Long parentId() {
         return parentId;
     }
 
+    /**
+     * 封装 ancestors 对应的辅助计算、转换或状态操作。
+     */
     public String ancestors() {
         return ancestors;
     }
 
+    /**
+     * 封装与组织编码相关的辅助处理能力。
+     */
     public String orgCode() {
         return orgCode;
     }
 
+    /**
+     * 封装与组织名称相关的辅助处理能力。
+     */
     public String orgName() {
         return orgName;
     }
 
+    /**
+     * 封装与组织类型相关的辅助处理能力。
+     */
     public OrganizationType orgType() {
         return orgType;
     }
 
+    /**
+     * 封装 level 对应的辅助计算、转换或状态操作。
+     */
     public int level() {
         return orgType.level();
     }
 
+    /**
+     * 封装 leaderUserId 对应的辅助计算、转换或状态操作。
+     */
     public Long leaderUserId() {
         return leaderUserId;
     }
 
+    /**
+     * 按指定规则排列目标数据。
+     */
     public Integer sortNo() {
         return sortNo;
     }
 
+    /**
+     * 封装与状态相关的辅助处理能力。
+     */
     public OrganizationStatus status() {
         return status;
     }
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     public LocalDateTime createdAt() {
         return createdAt;
     }
 
+    /**
+     * 修改目标对象并返回更新后的结果。
+     */
     public LocalDateTime updatedAt() {
         return updatedAt;
     }
 
+    /**
+     * 封装 version 对应的辅助计算、转换或状态操作。
+     */
     public Long version() {
         return version;
     }
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     public Long createdBy() {
         return createdBy;
     }
 
+    /**
+     * 修改目标对象并返回更新后的结果。
+     */
     public Long updatedBy() {
         return updatedBy;
     }
 
+    /**
+     * 校验目标前提，不满足时抛出业务错误。
+     */
     private static void requireText(String value, String message) {
         if (value == null || value.isBlank()) {
             throw new DomainRuleException(DomainErrorCode.ORGANIZATION_INVALID, message);

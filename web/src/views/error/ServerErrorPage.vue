@@ -1,3 +1,5 @@
+<!-- 文件说明：ServerError页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import ResultPage from './ResultPage.vue'

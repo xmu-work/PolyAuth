@@ -1,3 +1,5 @@
+/* 文件说明：LoginRequest 负责登录请求相关职责。 */
+
 package com.polyauth.service.port.auth;
 
 import jakarta.validation.constraints.NotBlank;

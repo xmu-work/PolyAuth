@@ -1,3 +1,5 @@
+/* 文件说明：日志控制器，提供管理端 HTTP 接口适配、输入校验和统一响应封装。 */
+
 package com.polyauth.api.admin;
 
 import com.polyauth.service.port.log.LogUseCase;
@@ -40,6 +42,9 @@ public class LogController {
 
     private final LogUseCase logService;
 
+    /**
+     * 查询并返回符合条件的业务数据。
+     */
     @GetMapping
     public Result<PageResult<LogVO>> list(
             @RequestParam(defaultValue = "1")

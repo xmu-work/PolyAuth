@@ -1,3 +1,5 @@
+/* 文件说明：CryptoComponent 属于基础设施实现，负责CryptoComponent相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.crypto;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -185,6 +187,9 @@ public class CryptoComponent {
         return MessageDigest.isEqual(expected, pbkdf2(password, salt, LEGACY_PWD_ITERATIONS));
     }
 
+    /**
+     * 封装 pbkdf2 对应的辅助计算、转换或状态操作。
+     */
     private byte[] pbkdf2(String password, byte[] salt, int iterations) {
         try {
             javax.crypto.SecretKeyFactory factory = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");
@@ -233,6 +238,9 @@ public class CryptoComponent {
         return new SecretKeySpec(padKey(aesKey), "AES");
     }
 
+    /**
+     * 转换为hex。
+     */
     private String toHex(byte[] bytes) {
         StringBuilder sb = new StringBuilder();
         for (byte b : bytes) {
@@ -241,6 +249,9 @@ public class CryptoComponent {
         return sb.toString();
     }
 
+    /**
+     * 封装 padKey 对应的辅助计算、转换或状态操作。
+     */
     private byte[] padKey(String key) {
         byte[] keyBytes = new byte[32];
         byte[] raw = key.getBytes(StandardCharsets.UTF_8);

@@ -1,3 +1,5 @@
+/* 文件说明：组织控制器，提供管理端 HTTP 接口适配、输入校验和统一响应封装。 */
+
 package com.polyauth.api.admin;
 
 import com.polyauth.service.port.organization.OrganizationUseCase;
@@ -30,6 +32,9 @@ public class OrganizationController {
 
     private final OrganizationUseCase organizationService;
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     @PostMapping
     public Result<OrganizationVO> create(
             @RequestParam
@@ -60,6 +65,9 @@ public class OrganizationController {
                 orgCode, orgName, orgType, orgLevel, parentId, sortNo)));
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     @GetMapping("/{orgId}")
     public Result<OrganizationVO> get(
             @PathVariable
@@ -68,6 +76,9 @@ public class OrganizationController {
         return Result.success(OrganizationVO.from(organizationService.getOrg(orgId)));
     }
 
+    /**
+     * 封装与树相关的辅助处理能力。
+     */
     @GetMapping
     public Result<List<OrganizationVO>> tree(
             @RequestParam(required = false)
@@ -78,6 +89,9 @@ public class OrganizationController {
                 .toList());
     }
 
+    /**
+     * 封装 children 对应的辅助计算、转换或状态操作。
+     */
     @GetMapping("/{orgId}/children")
     public Result<List<OrganizationVO>> children(
             @PathVariable
@@ -88,6 +102,9 @@ public class OrganizationController {
                 .toList());
     }
 
+    /**
+     * 封装 move 对应的辅助计算、转换或状态操作。
+     */
     @PutMapping("/{orgId}/parent")
     public Result<OrganizationVO> move(
             @PathVariable

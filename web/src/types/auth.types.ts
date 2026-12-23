@@ -1,3 +1,5 @@
+/* 文件说明：定义认证相关的前端 TypeScript 数据契约。 */
+
 import type { AccountStatusCode } from '@/constants/enums'
 
 export interface LoginPayload {

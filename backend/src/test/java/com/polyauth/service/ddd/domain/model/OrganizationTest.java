@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证组织相关行为与边界约束。 */
+
 package com.polyauth.service.ddd.domain.model;
 
 import com.polyauth.service.ddd.domain.exception.DomainRuleException;
@@ -17,6 +19,9 @@ class OrganizationTest {
     private static final LocalDateTime NOW =
             LocalDateTime.of(2026, 11, 22, 20, 0);
 
+    /**
+     * 验证“FR-08 组织类型必须与层级一致”场景。
+     */
     @Test
     @DisplayName("FR-08 组织类型必须与层级一致")
     void rejectsMismatchedOrganizationLevel() {
@@ -27,6 +32,9 @@ class OrganizationTest {
                 .hasMessageContaining("层级");
     }
 
+    /**
+     * 验证“FR-09 组织不能移动到自身或更低层级节点下”场景。
+     */
     @Test
     @DisplayName("FR-09 组织不能移动到自身或更低层级节点下")
     void rejectsInvalidReparent() {
@@ -40,6 +48,9 @@ class OrganizationTest {
                 .hasMessageContaining("层级");
     }
 
+    /**
+     * 验证“FR-09 移动到新父节点后祖先路径同步更新”场景。
+     */
     @Test
     @DisplayName("FR-09 移动到新父节点后祖先路径同步更新")
     void computesNewAncestorsPath() {
@@ -55,6 +66,9 @@ class OrganizationTest {
         assertThat(moved.updatedBy()).isEqualTo(9L);
     }
 
+    /**
+     * 持久化业务对象并返回保存结果。
+     */
     private Organization persisted(Long id, Long parentId, String ancestors,
                                    String code, OrganizationType type,
                                    LocalDateTime now) {

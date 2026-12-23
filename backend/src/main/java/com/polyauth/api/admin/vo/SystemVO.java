@@ -1,3 +1,5 @@
+/* 文件说明：SystemVO 接口数据模型，用于在 HTTP 边界传递系统相关字段。 */
+
 package com.polyauth.api.admin.vo;
 
 import com.polyauth.service.port.system.SystemData;

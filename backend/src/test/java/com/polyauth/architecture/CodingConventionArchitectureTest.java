@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证CodingConventionArchitecture相关行为与边界约束。 */
+
 package com.polyauth.architecture;
 
 import com.polyauth.api.admin.LogController;
@@ -111,6 +113,9 @@ class CodingConventionArchitectureTest {
                 .isEmpty();
     }
 
+    /**
+     * 读取目标控制器方法的泛型分页返回类型名称。
+     */
     private String genericReturnType(Class<?> type, String methodName) {
         Method method = Stream.of(type.getDeclaredMethods())
                 .filter(candidate -> candidate.getName().equals(methodName))
@@ -124,6 +129,9 @@ class CodingConventionArchitectureTest {
         return ((Class<?>) pageType).getSimpleName();
     }
 
+    /**
+     * 封装 backendRoot 对应的辅助计算、转换或状态操作。
+     */
     private Path backendRoot() {
         Path workingDirectory = Path.of(System.getProperty("user.dir"));
         if (Files.isDirectory(workingDirectory.resolve("src/main/java"))) {
@@ -132,6 +140,9 @@ class CodingConventionArchitectureTest {
         return workingDirectory.resolve("backend");
     }
 
+    /**
+     * 封装 javaFiles 对应的辅助计算、转换或状态操作。
+     */
     private Stream<Path> javaFiles(Path... roots) throws IOException {
         List<Path> files = new java.util.ArrayList<>();
         for (Path root : roots) {
@@ -142,6 +153,9 @@ class CodingConventionArchitectureTest {
         return files.stream();
     }
 
+    /**
+     * 读取目标数据并返回给调用方。
+     */
     private List<String> readLines(Path path) {
         try {
             return Files.readAllLines(path, StandardCharsets.UTF_8);

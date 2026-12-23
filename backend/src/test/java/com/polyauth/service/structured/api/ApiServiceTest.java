@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证ApiService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.api;
 
 import com.polyauth.service.structured.system.SystemService;
@@ -29,6 +31,9 @@ class ApiServiceTest {
     @InjectMocks
     private ApiService apiService;
 
+    /**
+     * 验证“registerNormalizesMethodAndLeavesPermissionUnmapped”所描述的业务场景。
+     */
     @Test
     void registerNormalizesMethodAndLeavesPermissionUnmapped() {
         when(systemService.getSystem(1L)).thenReturn(new IamSystem());
@@ -42,6 +47,9 @@ class ApiServiceTest {
         assertThat(api.getPermissionId()).isNull();
     }
 
+    /**
+     * 验证“duplicateApiCodeOrRequestIsRejected”所描述的业务场景。
+     */
     @Test
     void duplicateApiCodeOrRequestIsRejected() {
         when(systemService.getSystem(1L)).thenReturn(new IamSystem());
@@ -52,6 +60,9 @@ class ApiServiceTest {
                         .isEqualTo(ErrorCode.RESOURCE_DUPLICATE.getCode()));
     }
 
+    /**
+     * 验证“findRequestUsesPathAndMethod”所描述的业务场景。
+     */
     @Test
     void findRequestUsesPathAndMethod() {
         IamApi api = new IamApi();

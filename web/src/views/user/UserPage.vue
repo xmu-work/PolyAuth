@@ -1,3 +1,5 @@
+<!-- 文件说明：用户页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -31,19 +33,23 @@ const transferringUser = ref<User | null>(null)
 const roleGrantDialogVisible = ref(false)
 const roleGrantUser = ref<User | null>(null)
 
+/** 处理选择。 */
 function handleSelect(orgId: number | null): void {
   selectedOrgId.value = orgId
 }
 
+/** 处理创建。 */
 function handleCreated(): void {
   tableReloadSignal.value += 1
 }
 
+/** 处理封存。 */
 function handleSeal(user: User): void {
   sealingUser.value = user
   sealDialogVisible.value = true
 }
 
+/** 处理封存确认。 */
 async function handleSealConfirm(reason: string): Promise<void> {
   if (!sealingUser.value) {
     return
@@ -62,25 +68,30 @@ async function handleSealConfirm(reason: string): Promise<void> {
   }
 }
 
+/** 处理详情。 */
 function handleDetail(user: User): void {
   detailUserId.value = user.id
   detailDrawerVisible.value = true
 }
 
+/** 处理转移。 */
 function handleTransfer(user: User): void {
   transferringUser.value = user
   transferDialogVisible.value = true
 }
 
+/** 处理转移。 */
 function handleTransferred(): void {
   tableReloadSignal.value += 1
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handleManageRoles(user: User): void {
   roleGrantUser.value = user
   roleGrantDialogVisible.value = true
 }
 
+/** 处理角色变更。 */
 function handleRolesChanged(): void {
   tableReloadSignal.value += 1
   detailReloadSignal.value += 1

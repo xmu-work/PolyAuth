@@ -1,3 +1,5 @@
+/* 文件说明：ApiRegistrationAudit 负责ApiRegistrationAudit相关职责。 */
+
 package com.polyauth.api.shared;
 
 import com.polyauth.service.port.api.ApiUseCase;
@@ -35,6 +37,9 @@ public class ApiRegistrationAudit {
     @Value("${iam.api-registration.fail-fast:false}")
     private boolean failFast;
 
+    /**
+     * 封装与审计未登记接口相关的辅助处理能力。
+     */
     @EventListener(ContextRefreshedEvent.class)
     public void auditUnregisteredApis() {
         RequestMappingHandlerMapping mapping;
@@ -63,6 +68,9 @@ public class ApiRegistrationAudit {
         }
     }
 
+    /**
+     * 封装 patternsOf 对应的辅助计算、转换或状态操作。
+     */
     private Set<String> patternsOf(RequestMappingInfo info) {
         if (info.getPathPatternsCondition() == null) {
             return Set.of();
@@ -70,6 +78,9 @@ public class ApiRegistrationAudit {
         return info.getPathPatternsCondition().getPatternValues();
     }
 
+    /**
+     * 封装 methodsOf 对应的辅助计算、转换或状态操作。
+     */
     private Set<String> methodsOf(RequestMappingInfo info) {
         Set<String> methods = new HashSet<>();
         for (RequestMethod method : info.getMethodsCondition().getMethods()) {
@@ -78,6 +89,9 @@ public class ApiRegistrationAudit {
         return methods;
     }
 
+    /**
+     * 判断当前对象是否满足 isIgnored 所描述的条件。
+     */
     private boolean isIgnored(String pattern) {
         return IGNORED_PREFIXES.stream().anyMatch(pattern::startsWith);
     }

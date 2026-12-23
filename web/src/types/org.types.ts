@@ -1,3 +1,5 @@
+/* 文件说明：定义组织相关的前端 TypeScript 数据契约。 */
+
 import type { CommonStatusCode, OrgTypeCode } from '@/constants/enums'
 
 export interface Org {

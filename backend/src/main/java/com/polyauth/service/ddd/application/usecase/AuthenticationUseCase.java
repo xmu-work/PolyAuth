@@ -1,3 +1,5 @@
+/* 文件说明：Authentication用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.command.LoginCommand;
@@ -221,6 +223,9 @@ public class AuthenticationUseCase {
         tokenRepository.revokeAllForUser(userId, now);
     }
 
+    /**
+     * 校验输入或业务条件并返回校验结果。
+     */
     private void validatePasswordStrength(String password) {
         boolean strong = password.length() >= 8 && password.length() <= 64
                 && password.matches(".*[A-Za-z].*") && password.matches(".*\\d.*");
@@ -231,6 +236,9 @@ public class AuthenticationUseCase {
         }
     }
 
+    /**
+     * 校验账号。
+     */
     private void validateAccount(UserAccount user) {
         if (user.status() == AccountStatus.SEALED) {
             throw new UseCaseException(ApplicationErrorCode.ACCOUNT_SEALED, "账号已封存");

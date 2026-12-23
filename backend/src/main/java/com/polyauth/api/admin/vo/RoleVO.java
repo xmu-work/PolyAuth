@@ -1,3 +1,5 @@
+/* 文件说明：RoleVO 接口数据模型，用于在 HTTP 边界传递角色相关字段。 */
+
 package com.polyauth.api.admin.vo;
 
 import com.polyauth.service.port.role.RoleData;

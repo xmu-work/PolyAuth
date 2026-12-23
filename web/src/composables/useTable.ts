@@ -1,3 +1,5 @@
+/* 文件说明：useTable组合式函数，封装该业务域可复用的状态与交互逻辑。 */
+
 import { ref } from 'vue'
 import { DEFAULT_PAGE_SIZE } from '@/constants'
 import type { PageResult } from '@/types/common'
@@ -5,6 +7,7 @@ import type { PageResult } from '@/types/common'
 type QueryParams = Record<string, unknown>
 type PageFetcher<T> = (params: QueryParams) => Promise<PageResult<T>>
 
+/** 创建分页表格的响应式状态，并提供数据加载与重置能力。 */
 export function useTable<T>(fetcher: PageFetcher<T>, initialQuery: QueryParams = {}) {
   // 保持 Ref 类型：模板自动解包 :data="rows"，脚本侧 rows.value 均可用
   const rows = ref<T[]>([])
@@ -15,6 +18,7 @@ export function useTable<T>(fetcher: PageFetcher<T>, initialQuery: QueryParams =
   const error = ref<string | null>(null)
   let requestSequence = 0
 
+  /** 按当前查询或分页条件加载数据，并同步加载与错误状态。 */
   async function load(nextPage = page.value, query: QueryParams = initialQuery) {
     const sequence = ++requestSequence
     loading.value = true
@@ -41,6 +45,7 @@ export function useTable<T>(fetcher: PageFetcher<T>, initialQuery: QueryParams =
     }
   }
 
+  /** 重置当前模块的临时状态和校验结果。 */
   function reset() {
     requestSequence += 1
     rows.value = []

@@ -1,3 +1,5 @@
+/* 文件说明：RelationConstraintManagement用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
@@ -57,6 +59,9 @@ public class RelationConstraintManagementUseCase implements RelationConstraintUs
     private final PermissionAdministrationRepository permissionAdministrationRepository;
     private final Clock clock;
 
+    /**
+     * 查询并返回符合条件的业务数据。
+     */
     @Override
     public List<RelationConstraintData> list(RelationScope scope) {
         List<ConstraintFact> facts = constraintStore.findAll();
@@ -66,6 +71,9 @@ public class RelationConstraintManagementUseCase implements RelationConstraintUs
                 .toList();
     }
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     @Override
     @Transactional
     public RelationConstraintData create(ConstraintType type, RelationScope scope,
@@ -86,6 +94,9 @@ public class RelationConstraintManagementUseCase implements RelationConstraintUs
         return RelationConstraintData.from(saved);
     }
 
+    /**
+     * 删除目标对象或解除对应关系。
+     */
     @Override
     @Transactional
     public void delete(Long constraintId, Long operatorId) {

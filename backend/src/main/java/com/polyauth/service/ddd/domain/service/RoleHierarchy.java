@@ -1,3 +1,5 @@
+/* 文件说明：RoleHierarchy领域服务，处理跨模型的计算、判定或校验规则。 */
+
 package com.polyauth.service.ddd.domain.service;
 
 import com.polyauth.service.ddd.domain.model.Role;
@@ -18,6 +20,9 @@ import java.util.function.Function;
  */
 public final class RoleHierarchy {
 
+    /**
+     * 创建 RoleHierarchy 实例并完成对象初始化。
+     */
     private RoleHierarchy() {
     }
 

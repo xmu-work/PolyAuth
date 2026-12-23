@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证 FullpowerPermissionHandler 的响应行为与边界约束。 */
+
 package com.polyauth.service.fullpower.functional;
 
 import com.polyauth.service.fullpower.repository.FullpowerPermissionReadRepository;

@@ -1,3 +1,5 @@
+<!-- 文件说明：权限页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Plus, Refresh } from '@element-plus/icons-vue'
@@ -33,6 +35,7 @@ const selectedPermission = computed(
   () => permissions.value.find((permission) => permission.id === selectedPermissionId.value) ?? null,
 )
 
+/** 处理系统加载。 */
 async function handleSystemsLoaded(list: System[]): Promise<void> {
   systems.value = list
   if (selectedSystemId.value === null && list[0]) {
@@ -40,10 +43,12 @@ async function handleSystemsLoaded(list: System[]): Promise<void> {
   }
 }
 
+/** 处理系统创建。 */
 function handleSystemCreated(): void {
   listReloadSignal.value += 1
 }
 
+/** 处理系统选择。 */
 async function handleSystemSelect(systemId: number): Promise<void> {
   if (selectedSystemId.value === systemId) {
     return
@@ -52,27 +57,32 @@ async function handleSystemSelect(systemId: number): Promise<void> {
   await selectSystem(systemId)
 }
 
+/** 封装 reloadPermissions 对应的辅助计算、转换或状态操作。 */
 function reloadPermissions(): void {
   if (selectedSystemId.value !== null) {
     void selectSystem(selectedSystemId.value)
   }
 }
 
+/** 处理接口创建。 */
 function handleApiCreated(): void {
   apiReloadSignal.value += 1
 }
 
+/** 处理权限创建。 */
 function handlePermissionCreated(): void {
   permissionDialogVisible.value = false
   reloadPermissions()
   apiReloadSignal.value += 1
 }
 
+/** 处理接口已登记。 */
 function handleApiRegistered(): void {
   apiDialogVisible.value = false
   apiReloadSignal.value += 1
 }
 
+/** 刷新全部。 */
 function refreshAll(): void {
   listReloadSignal.value += 1
   apiReloadSignal.value += 1

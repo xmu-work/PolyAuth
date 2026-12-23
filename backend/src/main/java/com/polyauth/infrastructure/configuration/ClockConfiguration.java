@@ -1,3 +1,5 @@
+/* 文件说明：ClockConfiguration 属于基础设施实现，负责Clock相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.configuration;
 
 import org.springframework.context.annotation.Bean;

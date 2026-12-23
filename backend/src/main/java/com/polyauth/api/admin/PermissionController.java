@@ -1,3 +1,5 @@
+/* 文件说明：权限控制器，提供管理端 HTTP 接口适配、输入校验和统一响应封装。 */
+
 package com.polyauth.api.admin;
 
 import com.polyauth.service.port.permission.PermissionUseCase;
@@ -28,6 +30,9 @@ public class PermissionController {
 
     private final PermissionUseCase permissionService;
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     @PostMapping
     public Result<PermissionVO> create(
             @RequestParam
@@ -66,6 +71,9 @@ public class PermissionController {
                 permissionType, routePath, action, sortNo)));
     }
 
+    /**
+     * 查询并返回符合条件的业务数据。
+     */
     @GetMapping
     public Result<List<PermissionVO>> list(
             @RequestParam
@@ -77,6 +85,9 @@ public class PermissionController {
                 .toList());
     }
 
+    /**
+     * 绑定接口。
+     */
     @PostMapping("/{permissionId}/apis/{apiId}")
     public Result<ApiVO> bindApi(
             @PathVariable
@@ -88,6 +99,9 @@ public class PermissionController {
         return Result.success(ApiVO.from(permissionService.bindApi(permissionId, apiId)));
     }
 
+    /**
+     * 解绑接口。
+     */
     @DeleteMapping("/{permissionId}/apis/{apiId}")
     public Result<Void> unbindApi(
             @PathVariable
@@ -100,6 +114,9 @@ public class PermissionController {
         return Result.success();
     }
 
+    /**
+     * 封装与权限接口相关的辅助处理能力。
+     */
     @GetMapping("/{permissionId}/apis")
     public Result<List<ApiVO>> permissionApis(
             @PathVariable

@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证RoleService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.role;
 
 import com.polyauth.TestFixtures;
@@ -101,10 +103,16 @@ class RoleServiceTest {
                 .thenReturn(true);
     }
 
+    /**
+     * 从业务异常中读取稳定的业务错误码。
+     */
     private static int code(Throwable e) {
         return ((BusinessException) e).getCode();
     }
 
+    /**
+     * 验证“createAndQueryRoles”所描述的业务场景。
+     */
     @Test
     void createAndQueryRoles() {
         when(roleRepository.findByRoleCode("HR")).thenReturn(Optional.empty());
@@ -116,6 +124,9 @@ class RoleServiceTest {
         assertThat(created.getRoleType()).isEqualTo("FUNC");
     }
 
+    /**
+     * 验证“创建角色支持多个父角色”场景。
+     */
     @Test
     @DisplayName("创建角色支持多个父角色")
     void createRoleSupportsMultipleParents() {
@@ -137,6 +148,9 @@ class RoleServiceTest {
                 .containsExactly(2L, 3L);
     }
 
+    /**
+     * 验证“grantRoleCreatesActiveAssignment”所描述的业务场景。
+     */
     @Test
     void grantRoleCreatesActiveAssignment() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(
@@ -152,6 +166,9 @@ class RoleServiceTest {
         assertThat(grant.getGrantReason()).isEqualTo("入职");
     }
 
+    /**
+     * 验证“grantRejectsDuplicateAssignment”所描述的业务场景。
+     */
     @Test
     void grantRejectsDuplicateAssignment() {
         when(userRepository.findById(1L)).thenReturn(Optional.of(
@@ -164,6 +181,9 @@ class RoleServiceTest {
                 .satisfies(e -> assertThat(code(e)).isEqualTo(ErrorCode.GRANT_DUPLICATE.getCode()));
     }
 
+    /**
+     * 验证“revokeMarksAssignmentRevoked”所描述的业务场景。
+     */
     @Test
     void revokeMarksAssignmentRevoked() {
         IamUserRole grant = TestFixtures.grant(1L, 2L, "ACTIVE");
@@ -176,6 +196,9 @@ class RoleServiceTest {
         verify(userRoleRepository).save(grant);
     }
 
+    /**
+     * 验证“bindPermissionsSkipsAlreadyBoundAndSavesNew”所描述的业务场景。
+     */
     @Test
     @DisplayName("回收共现角色时自动级联回收同组剩余角色")
     void revokeCascadesCoexistingRoles() {
@@ -496,6 +519,9 @@ class RoleServiceTest {
                         .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND.getCode()));
     }
 
+    /**
+     * 验证“R15 删除不存在的角色返回 404”场景。
+     */
     private static IamPermission activePermission(Long id) {
         IamPermission permission = new IamPermission();
         permission.setId(id);
@@ -504,6 +530,9 @@ class RoleServiceTest {
         return permission;
     }
 
+    /**
+     * 封装与绑定关系相关的辅助处理能力。
+     */
     private static IamRolePermission binding(Long roleId, Long permissionId) {
         IamRolePermission binding = new IamRolePermission();
         binding.setRoleId(roleId);

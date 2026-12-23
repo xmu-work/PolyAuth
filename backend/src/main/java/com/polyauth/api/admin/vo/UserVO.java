@@ -1,3 +1,5 @@
+/* 文件说明：UserVO 接口数据模型，用于在 HTTP 边界传递用户相关字段。 */
+
 package com.polyauth.api.admin.vo;
 
 import cn.edu.xmu.clonefactory.CopyFrom;

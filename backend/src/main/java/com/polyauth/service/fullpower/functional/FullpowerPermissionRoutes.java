@@ -1,3 +1,5 @@
+/* 文件说明：FullpowerPermissionRoutes 负责注册 Fullpower 权限查询接口的路由。 */
+
 package com.polyauth.service.fullpower.functional;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

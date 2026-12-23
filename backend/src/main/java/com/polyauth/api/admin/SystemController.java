@@ -1,3 +1,5 @@
+/* 文件说明：系统控制器，提供管理端 HTTP 接口适配、输入校验和统一响应封装。 */
+
 package com.polyauth.api.admin;
 
 import com.polyauth.service.port.system.SystemUseCase;
@@ -23,6 +25,9 @@ import java.util.List;
 public class SystemController {
 
     private final SystemUseCase systemService;
+    /**
+     * 注册新的资源或组件并保存登记信息。
+     */
     @PostMapping
     public Result<SystemVO> register(
             @RequestParam
@@ -41,6 +46,9 @@ public class SystemController {
                 systemService.registerSystem(systemCode, systemName, description)));
     }
 
+    /**
+     * 查询并返回符合条件的业务数据。
+     */
     @GetMapping
     public Result<List<SystemVO>> list() {
         return Result.success(systemService.listSystems().stream()
@@ -48,6 +56,9 @@ public class SystemController {
                 .toList());
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     @GetMapping("/{systemId}")
     public Result<SystemVO> get(
             @PathVariable

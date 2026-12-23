@@ -1,3 +1,5 @@
+/* 文件说明：ApplicationErrorCode 负责ApplicationErrorCode相关职责。 */
+
 package com.polyauth.service.ddd.application.exception;
 
 /**
@@ -39,10 +41,16 @@ public enum ApplicationErrorCode {
         this.httpStatus = httpStatus;
     }
 
+    /**
+     * 封装与编码相关的辅助处理能力。
+     */
     public int code() {
         return code;
     }
 
+    /**
+     * 封装 httpStatus 对应的辅助计算、转换或状态操作。
+     */
     public int httpStatus() {
         return httpStatus;
     }

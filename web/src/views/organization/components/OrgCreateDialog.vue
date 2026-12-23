@@ -1,3 +1,5 @@
+<!-- 文件说明：OrgCreate对话框组件，负责表单展示、校验和提交交互。 -->
+
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -79,6 +81,7 @@ const rules: FormRules = {
   sortNo: [{ type: 'integer', min: 0, max: 9999, message: '排序号为 0-9999 的整数', trigger: 'blur' }],
 }
 
+/** 处理当前表单的提交，并协调校验、请求和结果通知。 */
 async function submit(): Promise<void> {
   const valid = await formRef.value
     ?.validate()

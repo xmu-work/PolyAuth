@@ -1,3 +1,5 @@
+/* 文件说明：ConstraintFact 负责ConstraintFact相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 import java.util.List;

@@ -1,3 +1,5 @@
+/* 文件说明：IamPermission 属于基础设施实现，负责IamPermission相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.structured.entity;
 
 import com.polyauth.service.port.permission.PermissionData;

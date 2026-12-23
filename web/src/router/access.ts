@@ -1,3 +1,5 @@
+/* 文件说明：访问路由模块，负责路由配置、导航守卫或进入业务页前的访问准备。 */
+
 import type { Router } from 'vue-router'
 import {
   BUSINESS_LAYOUT_ROUTE_NAME,
@@ -11,12 +13,14 @@ let accessReady = false
 let bootstrapPromise: Promise<void> | null = null
 let routerInstance: Router | null = null
 
+/** 移除业务路由。 */
 function removeBusinessRoute(router: Router): void {
   if (router.hasRoute(BUSINESS_LAYOUT_ROUTE_NAME)) {
     router.removeRoute(BUSINESS_LAYOUT_ROUTE_NAME)
   }
 }
 
+/** 安装业务路由。 */
 export function installBusinessRoutes(router: Router): void {
   const permissionStore = usePermissionStore()
   removeBusinessRoute(router)
@@ -26,6 +30,7 @@ export function installBusinessRoutes(router: Router): void {
   }
 }
 
+/** 判断当前对象是否满足 isAccessReady 所描述的条件。 */
 export function isAccessReady(): boolean {
   return accessReady
 }
@@ -105,6 +110,7 @@ export async function refreshAccessRoutes(silent = false): Promise<boolean> {
   return changed
 }
 
+/** 重置当前状态并恢复初始值。 */
 export function resetAccessState(): void {
   if (routerInstance) {
     removeBusinessRoute(routerInstance)

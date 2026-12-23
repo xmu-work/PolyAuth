@@ -1,3 +1,5 @@
+/* 文件说明：请求工具模块，集中实现可复用且与页面解耦的处理逻辑。 */
+
 /**
  * Axios 单实例封装（契约第 4 章：拦截器统一承接全部 API 访问层契约）
  * - baseURL = VITE_API_BASE（dev 经 Vite proxy 至 8080，禁止浏览器跨域直连，契约 10.6）
@@ -37,6 +39,7 @@ interface IdentityError {
  * 由 F-AUTH 模块的 auth store / 路由守卫装配，避免 request ↔ store 循环依赖
  */
 let unauthorizedHandler: (code: number, message: string) => void = () => undefined
+/** 处理由 onUnauthorized 所描述的交互事件。 */
 export function onUnauthorized(handler: (code: number, message: string) => void): void {
   unauthorizedHandler = handler
 }
@@ -67,15 +70,18 @@ request.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 })
 
 /* ---------------- 响应拦截器：错误矩阵（契约 4.5，逐码对齐 ErrorCode.java） ---------------- */
+/** 判断当前对象是否满足 isLoginUrl 所描述的条件。 */
 function isLoginUrl(url?: string): boolean {
   return url?.endsWith('/auth/login') ?? false
 }
 
+/** 把接口错误转换为统一的业务错误对象。 */
 function rejectWith(code: number, message: string): Promise<never> {
   const error: BusinessError = { code, message }
   return Promise.reject(error)
 }
 
+/** 处理业务错误。 */
 function handleBusinessError(body: Result, silent = false, isLogin = false): Promise<never> {
   const code = body.code
   const message = body.message || '请求失败'
@@ -127,6 +133,7 @@ function handleBusinessError(body: Result, silent = false, isLogin = false): Pro
   }
 }
 
+/** 处理身份错误。 */
 function handleIdentityError(
   body: IdentityError,
   silent = false,

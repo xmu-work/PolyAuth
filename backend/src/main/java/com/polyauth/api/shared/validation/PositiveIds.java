@@ -1,3 +1,5 @@
+/* 文件说明：PositiveIds 负责PositiveIds相关职责。 */
+
 package com.polyauth.api.shared.validation;
 
 import jakarta.validation.Constraint;

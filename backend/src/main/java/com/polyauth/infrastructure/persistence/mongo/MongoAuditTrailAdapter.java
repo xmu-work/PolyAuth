@@ -1,3 +1,5 @@
+/* 文件说明：MongoAuditTrailAdapter 属于基础设施实现，负责MongoAuditTrail相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.mongo;
 
 import com.polyauth.service.ddd.application.port.AuditTrail;
@@ -17,6 +19,9 @@ public class MongoAuditTrailAdapter implements AuditTrail {
 
     private final LogStore logStore;
 
+    /**
+     * 封装与记录登录相关的辅助处理能力。
+     */
     @Override
     public void recordLogin(Long userId, String userNo, String systemCode, boolean success,
                             String error, String clientIp, String requestId) {
@@ -24,6 +29,9 @@ public class MongoAuditTrailAdapter implements AuditTrail {
                 clientIp, success, error, requestId);
     }
 
+    /**
+     * 封装与记录请求相关的辅助处理能力。
+     */
     @Override
     public void recordRequest(Long userId, String userNo, String systemCode, String action,
                               String target, String clientIp, boolean success,
@@ -32,6 +40,9 @@ public class MongoAuditTrailAdapter implements AuditTrail {
                 clientIp, success, error, requestId);
     }
 
+    /**
+     * 封装与记录权限变更相关的辅助处理能力。
+     */
     @Override
     public void recordPermissionChange(Long operatorId, String systemCode, String action,
                                        String target, Object before, Object after) {

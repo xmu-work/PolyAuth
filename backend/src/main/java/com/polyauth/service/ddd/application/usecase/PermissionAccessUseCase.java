@@ -1,3 +1,5 @@
+/* 文件说明：权限访问用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.domain.model.PermissionFact;

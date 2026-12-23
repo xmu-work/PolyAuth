@@ -1,3 +1,5 @@
+/* 文件说明：请求认证路由模块，负责路由配置、导航守卫或进入业务页前的访问准备。 */
+
 import type { Router } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { onUnauthorized } from '@/utils/request'

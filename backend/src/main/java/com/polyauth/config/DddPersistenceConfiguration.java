@@ -1,3 +1,5 @@
+/* 文件说明：DddPersistenceConfiguration 负责应用运行所需的相关配置与组件装配。 */
+
 package com.polyauth.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

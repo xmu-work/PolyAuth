@@ -1,3 +1,5 @@
+/* 文件说明：DddDecisionService 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.service.ddd.adapter.decision;
 
 import com.polyauth.service.ddd.application.usecase.PermissionAccessUseCase;
@@ -18,16 +20,25 @@ public class DddDecisionService implements DecisionUseCase {
 
     private final PermissionAccessUseCase useCase;
 
+    /**
+     * 判断权限条件是否成立。
+     */
     @Override
     public boolean hasPermission(Long userId, String systemCode, Long permissionId) {
         return useCase.hasPermission(userId, systemCode, permissionId);
     }
 
+    /**
+     * 获取用户权限。
+     */
     @Override
     public Set<Long> getUserPermissions(Long userId, String systemCode) {
         return useCase.permissions(userId, systemCode);
     }
 
+    /**
+     * 获取用户角色编码。
+     */
     @Override
     public Set<String> getUserRoleCodes(Long userId) {
         return useCase.roleCodes(userId);

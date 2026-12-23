@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证usePermissionCatalog模块的交互、分支和边界行为。 */
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { usePermissionCatalog } from '@/composables/usePermissionCatalog'
 import { listPermissions } from '@/api/system.api'

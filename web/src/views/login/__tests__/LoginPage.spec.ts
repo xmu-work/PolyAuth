@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证登录页面模块的交互、分支和边界行为。 */
+
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
@@ -40,6 +42,7 @@ vi.mock('@/api', () => ({
   },
 }))
 
+/** 提交当前数据并处理返回结果。 */
 async function submitCredentials(wrapper: VueWrapper, username: string, password: string) {
   await wrapper.get('input[autocomplete="username"]').setValue(username)
   await wrapper.get('input[autocomplete="current-password"]').setValue(password)

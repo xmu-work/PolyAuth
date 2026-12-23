@@ -1,7 +1,10 @@
+/* 文件说明：自动化测试：验证ResizableSplit模块的交互、分支和边界行为。 */
+
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import ResizableSplit from '@/components/workspace/ResizableSplit.vue'
 
+/** 挂载可调整分隔组件并准备交互事件。 */
 function mountSplit() {
   return mount(ResizableSplit, {
     props: {

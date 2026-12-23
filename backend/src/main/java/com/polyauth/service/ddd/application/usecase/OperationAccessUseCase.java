@@ -1,3 +1,5 @@
+/* 文件说明：操作访问用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
@@ -54,6 +56,9 @@ public class OperationAccessUseCase {
                 userId, systemCode, lookup.permissionId());
     }
 
+    /**
+     * 校验映射权限。
+     */
     private void requireMappedPermission(Long userId, String systemCode,
                                          ApiPermissionLookup lookup) {
         if (lookup.permissionId() == null

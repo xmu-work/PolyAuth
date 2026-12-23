@@ -1,3 +1,5 @@
+/* 文件说明：index路由模块，负责路由配置、导航守卫或进入业务页前的访问准备。 */
+
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { authApi } from '@/api'
 import { allBusinessPaths, hasAdminLoginAccess } from './business-routes'
@@ -41,6 +43,7 @@ export const router = createRouter({
 
 let guardsInstalled = false
 
+/** 封装 installRouterGuards 对应的辅助计算、转换或状态操作。 */
 export function installRouterGuards(): void {
   if (guardsInstalled) {
     return

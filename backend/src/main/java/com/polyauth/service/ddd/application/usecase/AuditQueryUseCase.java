@@ -1,3 +1,5 @@
+/* 文件说明：审计查询用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
@@ -88,6 +90,9 @@ public class AuditQueryUseCase {
         return result.toString();
     }
 
+    /**
+     * 校验输入或业务条件并返回校验结果。
+     */
     private AuditQuery validate(AuditQuery query) {
         String type = normalize(query.logType());
         type = type == null ? null : type.toUpperCase(Locale.ROOT);
@@ -113,10 +118,16 @@ public class AuditQueryUseCase {
                 query.success(), query.startTime(), query.endTime());
     }
 
+    /**
+     * 规范化输入数据并返回统一形式。
+     */
     private String normalize(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }
 
+    /**
+     * 封装 escape 对应的辅助计算、转换或状态操作。
+     */
     private String escape(Object value) {
         if (value == null) {
             return "\"\"";

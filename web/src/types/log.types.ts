@@ -1,3 +1,5 @@
+/* 文件说明：定义日志相关的前端 TypeScript 数据契约。 */
+
 import type { PageQuery } from './common'
 
 export type LogType = 'ACTION' | 'PERMISSION_CHANGE'

@@ -1,3 +1,5 @@
+/* 文件说明：角色 API 模块，集中封装对应后端端点的请求参数、响应类型和调用方法。 */
+
 import { deleteForm, get, postForm, putJson } from '@/utils/request'
 import type {
   GrantPayload,
@@ -7,14 +9,17 @@ import type {
   UserRole,
 } from '@/types/role.types'
 
+/** 查询角色。 */
 export function listRoles(): Promise<Role[]> {
   return get<Role[]>('/roles')
 }
 
+/** 获取角色。 */
 export function getRole(roleId: number): Promise<Role> {
   return get<Role>(`/roles/${roleId}`)
 }
 
+/** 创建角色。 */
 export function createRole(payload: RoleCreatePayload): Promise<Role> {
   const { parentIds, ...rest } = payload
   return postForm<Role>('/roles', {
@@ -57,6 +62,7 @@ export function unbindRoleExclusion(roleId: number, excludedRoleId: number): Pro
   return deleteForm<void>(`/roles/${roleId}/exclusions/${excludedRoleId}`)
 }
 
+/** 授予角色。 */
 export function grantRole(payload: GrantPayload): Promise<UserRole> {
   return postForm<UserRole>(`/roles/${payload.roleId}/assignments`, {
     userId: payload.userId,
@@ -80,14 +86,17 @@ export function grantRoles(payload: {
   })
 }
 
+/** 撤销用户的角色授权。 */
 export function revokeRole(userId: number, roleId: number): Promise<void> {
   return deleteForm<void>(`/roles/${roleId}/assignments/${userId}`)
 }
 
+/** 查询用户角色。 */
 export function listUserRoles(userId: number): Promise<UserRole[]> {
   return get<UserRole[]>('/roles/assignments', { userId })
 }
 
+/** 查询角色分配。 */
 export function listRoleAssignments(roleId: number): Promise<UserRole[]> {
   return get<UserRole[]>(`/roles/${roleId}/assignments`)
 }

@@ -1,3 +1,5 @@
+/* 文件说明：OperationAction 负责操作操作相关职责。 */
+
 package com.polyauth.service.common.enums;
 
 import lombok.Getter;
@@ -40,6 +42,9 @@ public enum OperationAction {
         this.capabilities = capabilities;
     }
 
+    /**
+     * 封装 fromCode 对应的辅助计算、转换或状态操作。
+     */
     public static OperationAction fromCode(String code) {
         return Arrays.stream(values())
                 .filter(e -> e.code.equals(code))

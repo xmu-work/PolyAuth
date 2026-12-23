@@ -1,3 +1,5 @@
+/* 文件说明：OrgType 负责组织类型相关职责。 */
+
 package com.polyauth.service.common.enums;
 
 import lombok.Getter;
@@ -28,6 +30,9 @@ public enum OrgType {
         this.level = level;
     }
 
+    /**
+     * 封装 fromCode 对应的辅助计算、转换或状态操作。
+     */
     public static OrgType fromCode(String code) {
         return Arrays.stream(values())
                 .filter(e -> e.code.equals(code))

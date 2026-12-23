@@ -1,3 +1,5 @@
+/* 文件说明：BusinessException 负责BusinessException相关职责。 */
+
 package com.polyauth.service.common.exception;
 
 import com.polyauth.service.common.enums.ErrorCode;
@@ -14,16 +16,25 @@ public class BusinessException extends RuntimeException {
 
     private final int code;
 
+    /**
+     * 创建 BusinessException 实例并完成对象初始化。
+     */
     public BusinessException(ErrorCode errorCode) {
         super(errorCode.getMessage());
         this.code = errorCode.getCode();
     }
 
+    /**
+     * 创建 BusinessException 实例并完成对象初始化。
+     */
     public BusinessException(ErrorCode errorCode, String message) {
         super(message);
         this.code = errorCode.getCode();
     }
 
+    /**
+     * 创建 BusinessException 实例并完成对象初始化。
+     */
     public BusinessException(int code, String message) {
         super(message);
         this.code = code;

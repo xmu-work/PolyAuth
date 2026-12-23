@@ -1,3 +1,5 @@
+/* 文件说明：useOrg组合式函数，封装该业务域可复用的状态与交互逻辑。 */
+
 import { ref } from 'vue'
 import { getOrg, getOrgChildren, getOrgTree } from '@/api/org.api'
 import type { Org } from '@/types/org.types'
@@ -29,6 +31,7 @@ export async function loadFullOrgTree(): Promise<OrgTreeNodeWithChildren[]> {
   }
   const subtrees = await Promise.all(roots.map((root) => getOrgTree(root.id)))
 
+  /** 构建树。 */
   const buildTree = (flat: Org[]): OrgTreeNodeWithChildren[] => {
     const nodeById = new Map<number, OrgTreeNodeWithChildren>()
     for (const org of flat) {
@@ -45,8 +48,10 @@ export async function loadFullOrgTree(): Promise<OrgTreeNodeWithChildren[]> {
         treeRoots.push(node)
       }
     }
+    /** 排序节点。 */
     const sortNodes = (nodes: OrgTreeNodeWithChildren[]): void => {
       // 部门类节点置顶；同级中无子节点的叶子节点优先；再按 sortNo、id 排序
+      /** 封装 typeRank 对应的辅助计算、转换或状态操作。 */
       const typeRank = (node: OrgTreeNodeWithChildren): number =>
         node.orgType === 'DEPT' ? 0 : 1
       nodes.sort((a, b) => {
@@ -63,6 +68,7 @@ export async function loadFullOrgTree(): Promise<OrgTreeNodeWithChildren[]> {
   return subtrees.flatMap(buildTree)
 }
 
+/** 复制组织树节点时去除仅用于展示的 children 字段。 */
 export function stripChildren(org: Org): OrgTreeNode {
   return {
     id: org.id,
@@ -88,6 +94,7 @@ export function useOrgLazyLoad(handlers?: {
   onRootLoaded?: (count: number) => void
   onRootError?: (message: string) => void
 }) {
+  /** 加载目标数据并返回给调用方。 */
   async function loadChildren(
     node: TreeNodeLike,
     resolve: (nodes: OrgTreeNode[]) => void,
@@ -115,6 +122,7 @@ export function useOrgLazyLoad(handlers?: {
 export function useOrgNames() {
   const names = ref<Record<number, string>>({})
 
+  /** 解析当前用户或资源对应的有效结果。 */
   async function resolve(orgIds: Array<number | null | undefined>): Promise<void> {
     const missing = Array.from(
       new Set(
@@ -136,6 +144,7 @@ export function useOrgNames() {
     )
   }
 
+  /** 封装 nameOf 对应的辅助计算、转换或状态操作。 */
   function nameOf(orgId: number | null | undefined): string {
     if (orgId === null || orgId === undefined) {
       return '—'

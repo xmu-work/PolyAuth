@@ -1,3 +1,5 @@
+/* 文件说明：RelationConstraintStore 属于基础设施实现，负责RelationConstraintStore相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.constraint;
 
 import com.polyauth.service.functional.constraint.ConstraintFact;

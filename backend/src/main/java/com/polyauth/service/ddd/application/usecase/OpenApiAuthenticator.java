@@ -1,3 +1,5 @@
+/* 文件说明：OpenApiAuthenticator用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
@@ -86,10 +88,16 @@ public class OpenApiAuthenticator {
         }
     }
 
+    /**
+     * 封装 blank 对应的辅助计算、转换或状态操作。
+     */
     private boolean blank(String value) {
         return value == null || value.isBlank();
     }
 
+    /**
+     * 封装 failure 对应的辅助计算、转换或状态操作。
+     */
     private UseCaseException failure(ApplicationErrorCode code, String message) {
         return new UseCaseException(code, message);
     }

@@ -1,3 +1,5 @@
+/* 文件说明：集中定义index相关的常量与枚举映射。 */
+
 /** 管理后台自身系统编码（契约 6.1：ADMIN 及菜单/按钮功能点由 seed.sql 预置） */
 export const ADMIN_SYSTEM_CODE = 'ADMIN'
 

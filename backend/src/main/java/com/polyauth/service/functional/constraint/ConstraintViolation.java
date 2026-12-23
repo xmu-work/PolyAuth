@@ -1,3 +1,5 @@
+/* 文件说明：ConstraintViolation 负责ConstraintViolation相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 import java.util.Set;

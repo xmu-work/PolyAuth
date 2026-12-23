@@ -1,3 +1,5 @@
+/* 文件说明：IdempotencyFilter 负责IdempotencyFilter相关职责。 */
+
 package com.polyauth.api.shared;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -56,6 +58,9 @@ public class IdempotencyFilter extends OncePerRequestFilter {
     @Value("${iam.redis.fail-open:false}")
     private boolean redisFailOpen;
 
+    /**
+     * 封装 doFilterInternal 对应的辅助计算、转换或状态操作。
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
@@ -147,6 +152,9 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         }
     }
 
+    /**
+     * 封装 fingerprint 对应的辅助计算、转换或状态操作。
+     */
     private String fingerprint(HttpServletRequest request, Map<String, String[]> parameters, byte[] body) {
         StringBuilder canonical = new StringBuilder();
         canonical.append(request.getMethod()).append('\n')
@@ -166,10 +174,16 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         return sha256(canonical.toString());
     }
 
+    /**
+     * 封装 sha256 对应的辅助计算、转换或状态操作。
+     */
     private String sha256(String value) {
         return sha256(value.getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * 封装 sha256 对应的辅助计算、转换或状态操作。
+     */
     private String sha256(byte[] value) {
         try {
             byte[] hash = MessageDigest.getInstance("SHA-256").digest(value);
@@ -183,10 +197,16 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         }
     }
 
+    /**
+     * 封装 authorizationDigest 对应的辅助计算、转换或状态操作。
+     */
     private String authorizationDigest(String authorization) {
         return authorization == null ? "" : sha256(authorization);
     }
 
+    /**
+     * 写入错误。
+     */
     private void writeError(HttpServletResponse response, HttpStatus status, ErrorCode errorCode,
                             String message, String requestId) throws IOException {
         response.setStatus(status.value());
@@ -197,6 +217,9 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         response.getWriter().write(objectMapper.writeValueAsString(result));
     }
 
+    /**
+     * 封装 replay 对应的辅助计算、转换或状态操作。
+     */
     private void replay(HttpServletResponse response, String stored, String requestId) throws IOException {
         int status = HttpStatus.OK.value();
         String body = "";
@@ -215,6 +238,9 @@ public class IdempotencyFilter extends OncePerRequestFilter {
         response.getWriter().write(withCurrentRequestId(body, requestId));
     }
 
+    /**
+     * 封装与带有当前请求标识相关的辅助处理能力。
+     */
     private String withCurrentRequestId(String body, String requestId) throws IOException {
         if (body == null || body.isBlank() || requestId == null) {
             return body;

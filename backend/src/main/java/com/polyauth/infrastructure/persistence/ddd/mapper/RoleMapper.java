@@ -1,3 +1,5 @@
+/* 文件说明：RoleMapper 属于基础设施实现，负责RoleMapper相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.ddd.mapper;
 
 import com.polyauth.service.ddd.domain.model.Role;
@@ -12,6 +14,9 @@ import java.util.List;
  */
 public final class RoleMapper {
 
+    /**
+     * 创建 RoleMapper 实例并完成对象初始化。
+     */
     private RoleMapper() {
     }
 

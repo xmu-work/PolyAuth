@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证ContractHttpClient相关行为与边界约束。 */
+
 package com.polyauth.contract;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -49,34 +51,58 @@ final class ContractHttpClient {
         return objectMapper.readTree(response.body()).path("accessToken").asText();
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     Response get(String path, String token) throws Exception {
         return send("GET", path, token, null, null);
     }
 
+    /**
+     * 封装 postEmpty 对应的辅助计算、转换或状态操作。
+     */
     Response postEmpty(String path, String token) throws Exception {
         return send("POST", path, token, null, null);
     }
 
+    /**
+     * 封装 postForm 对应的辅助计算、转换或状态操作。
+     */
     Response postForm(String path, String token, Map<String, String> form) throws Exception {
         return send("POST", withQuery(path, form), token, null, null);
     }
 
+    /**
+     * 封装 putForm 对应的辅助计算、转换或状态操作。
+     */
     Response putForm(String path, String token, Map<String, String> form) throws Exception {
         return send("PUT", withQuery(path, form), token, null, null);
     }
 
+    /**
+     * 封装 putJson 对应的辅助计算、转换或状态操作。
+     */
     Response putJson(String path, String token, String json) throws Exception {
         return send("PUT", path, token, json, "application/json");
     }
 
+    /**
+     * 封装 postJson 对应的辅助计算、转换或状态操作。
+     */
     Response postJson(String path, String token, String json) throws Exception {
         return send("POST", path, token, json, "application/json");
     }
 
+    /**
+     * 封装 json 对应的辅助计算、转换或状态操作。
+     */
     JsonNode json(Response response) throws Exception {
         return objectMapper.readTree(response.body());
     }
 
+    /**
+     * 封装 send 对应的辅助计算、转换或状态操作。
+     */
     private Response send(String method, String path, String token, String body,
                           String contentType) throws Exception {
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + path))
@@ -107,6 +133,9 @@ final class ContractHttpClient {
         return new Response(response.statusCode(), response.body());
     }
 
+    /**
+     * 把查询参数编码并追加到请求路径。
+     */
     private String withQuery(String path, Map<String, String> form) {
         if (form == null || form.isEmpty()) {
             return path;
@@ -120,6 +149,9 @@ final class ContractHttpClient {
         return query.length() == 0 ? path : path + "?" + query;
     }
 
+    /**
+     * 对请求参数进行 URL 编码，保证参数能够安全传输。
+     */
     private String encode(String value) {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }

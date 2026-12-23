@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证CryptoComponent相关行为与边界约束。 */
+
 package com.polyauth.infrastructure.crypto;
 
 import com.polyauth.TestFixtures;
@@ -12,6 +14,9 @@ class CryptoComponentTest {
 
     private final CryptoComponent crypto = TestFixtures.crypto();
 
+    /**
+     * 验证“passwordHashVerifiesOnlyTheOriginalPassword”所描述的业务场景。
+     */
     @Test
     void passwordHashVerifiesOnlyTheOriginalPassword() {
         String stored = crypto.hashPassword("Secret@1");
@@ -23,11 +28,17 @@ class CryptoComponentTest {
         assertThat(crypto.verifyPassword("Secret@1", "no-separator")).isFalse();
     }
 
+    /**
+     * 验证“samePasswordHashesDifferentlyBecauseOfSalt”所描述的业务场景。
+     */
     @Test
     void samePasswordHashesDifferentlyBecauseOfSalt() {
         assertThat(crypto.hashPassword("a")).isNotEqualTo(crypto.hashPassword("a"));
     }
 
+    /**
+     * 验证“legacyPasswordHashFormatIsStillAccepted”所描述的业务场景。
+     */
     @Test
     void legacyPasswordHashFormatIsStillAccepted() throws Exception {
         // 历史格式 Base64(盐):Base64(哈希)，PBKDF2-HMAC-SHA256 / 65536 / 256（与 seed.sql 的 admin 一致）
@@ -44,6 +55,9 @@ class CryptoComponentTest {
         assertThat(crypto.verifyPassword("wrong", legacy)).isFalse();
     }
 
+    /**
+     * 验证“newPasswordsUseBcryptAndRemainVerifiable”所描述的业务场景。
+     */
     @Test
     void newPasswordsUseBcryptAndRemainVerifiable() {
         String hash = crypto.hashPassword("Admin@123");
@@ -54,6 +68,9 @@ class CryptoComponentTest {
         assertThat(crypto.verifyPassword("wrong", hash)).isFalse();
     }
 
+    /**
+     * 验证“encryptDecryptRoundTrip”所描述的业务场景。
+     */
     @Test
     void encryptDecryptRoundTrip() {
         String cipher = crypto.encrypt("13812345678");
@@ -62,11 +79,17 @@ class CryptoComponentTest {
         assertThat(crypto.decrypt(cipher)).isEqualTo("13812345678");
     }
 
+    /**
+     * 验证“hashIsDeterministic”所描述的业务场景。
+     */
     @Test
     void hashIsDeterministic() {
         assertThat(crypto.hash("x")).isEqualTo(crypto.hash("x")).hasSize(64);
     }
 
+    /**
+     * 验证“masksNameAndPhone”所描述的业务场景。
+     */
     @Test
     void masksNameAndPhone() {
         assertThat(crypto.maskName("张三丰")).isEqualTo("张**");

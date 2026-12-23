@@ -1,3 +1,5 @@
+/* 文件说明：JpaSystemRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.model.BusinessSystem;
@@ -26,23 +28,35 @@ public class JpaSystemRepositoryAdapter implements SystemRepository {
         this.repository = repository;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<BusinessSystem> findById(Long systemId) {
         return repository.findById(systemId).map(CatalogMapper::toDomain);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<BusinessSystem> findByCode(String code) {
         return repository.findBySystemCodeAndIsDeleted(code, 0)
                 .map(CatalogMapper::toDomain);
     }
 
+    /**
+     * 查找全部。
+     */
     @Override
     public List<BusinessSystem> findAll() {
         return repository.findByIsDeleted(0).stream()
                 .map(CatalogMapper::toDomain).toList();
     }
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     @Override
     public BusinessSystem save(BusinessSystem system) {
         return CatalogMapper.toDomain(

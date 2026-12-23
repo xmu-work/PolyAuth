@@ -1,3 +1,5 @@
+/* 文件说明：RelationSignatureService 属于基础设施实现，负责RelationSignature相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.crypto;
 
 import com.polyauth.service.functional.signature.SignatureSpec;
@@ -83,6 +85,9 @@ public class RelationSignatureService {
                 signRolePermission(roleId, permissionId, allowedAction));
     }
 
+    /**
+     * 以常量时间比较两个签名值，降低时序侧信道风险。
+     */
     private boolean constantTimeEquals(String left, String right) {
         return MessageDigest.isEqual(
                 left.getBytes(StandardCharsets.UTF_8),

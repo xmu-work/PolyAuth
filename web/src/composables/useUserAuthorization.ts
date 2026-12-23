@@ -1,3 +1,5 @@
+/* 文件说明：useUserAuthorization组合式函数，封装该业务域可复用的状态与交互逻辑。 */
+
 import { computed, ref } from 'vue'
 import { listRoles, listUserRoles } from '@/api/role.api'
 import { getRolePermissions, listPermissions, listSystems } from '@/api/system.api'
@@ -61,6 +63,7 @@ const ACTION_CAPABILITIES: Record<OperationActionCode, ReadonlySet<string>> = {
   [OperationAction.VIEW_EDIT_SELF]: new Set(['VIEW', 'EDIT']),
 }
 
+/** 判断已有授权项是否覆盖当前能力要求。 */
 function covers(allowed: OperationActionCode, required: OperationActionCode): boolean {
   const granted = ACTION_CAPABILITIES[allowed]
   const needed = ACTION_CAPABILITIES[required]
@@ -70,10 +73,12 @@ function covers(allowed: OperationActionCode, required: OperationActionCode): bo
   return needed.size > 0 && [...needed].every((capability) => granted.has(capability))
 }
 
+/** 统计用户当前具备的功能能力数量。 */
 function capabilityCount(action: OperationActionCode): number {
   return ACTION_CAPABILITIES[action]?.size ?? 0
 }
 
+/** 判断当前对象是否满足 isEffectiveRole 所描述的条件。 */
 function isEffectiveRole(role: Role | undefined): role is Role {
   return (
     role !== undefined &&
@@ -260,6 +265,7 @@ export function buildPermissionGroups(
     }))
 }
 
+/** 封装 permissionTypeOrder 对应的辅助计算、转换或状态操作。 */
 function permissionTypeOrder(type: Permission['permissionType']): number {
   return type === 'MENU' ? 0 : 1
 }
@@ -276,6 +282,7 @@ export function useUserAuthorization() {
     groups.value.reduce((total, group) => total + group.permissions.length, 0),
   )
 
+  /** 重置当前模块的临时状态和校验结果。 */
   function reset(): void {
     requestVersion += 1
     roles.value = []
@@ -284,6 +291,7 @@ export function useUserAuthorization() {
     error.value = null
   }
 
+  /** 按当前查询或分页条件加载数据，并同步加载与错误状态。 */
   async function load(userId: number): Promise<void> {
     const version = ++requestVersion
     roles.value = []

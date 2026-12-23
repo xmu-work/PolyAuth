@@ -1,3 +1,5 @@
+/* 文件说明：AuthInterceptor 负责AuthInterceptor相关职责。 */
+
 package com.polyauth.api.shared;
 
 import com.polyauth.service.port.api.ApiUseCase;
@@ -61,6 +63,9 @@ public class AuthInterceptor implements HandlerInterceptor {
     private final DecisionUseCase decisionService;
     private final LogUseCase logService;
 
+    /**
+     * 封装 preHandle 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         if (CorsUtils.isPreFlightRequest(request)
@@ -97,6 +102,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
     }
 
+    /**
+     * 封装 afterCompletion 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         if (CorsUtils.isPreFlightRequest(request)
@@ -107,6 +115,9 @@ public class AuthInterceptor implements HandlerInterceptor {
         recordAudit(request, response, ex);
     }
 
+    /**
+     * 封装 relativePath 对应的辅助计算、转换或状态操作。
+     */
     private String relativePath(HttpServletRequest request) {
         String uri = request.getRequestURI();
         String contextPath = request.getContextPath();
@@ -118,10 +129,16 @@ public class AuthInterceptor implements HandlerInterceptor {
                 : uri;
     }
 
+    /**
+     * 判断当前对象是否满足 isLoginOnly 所描述的条件。
+     */
     private boolean isLoginOnly(String path) {
         return path.startsWith(OPEN_API_PREFIX) || path.startsWith("/auth/");
     }
 
+    /**
+     * 判断当前对象是否满足 isInfra 所描述的条件。
+     */
     private boolean isInfra(String path) {
         return INFRA_PREFIXES.stream().anyMatch(path::startsWith);
     }

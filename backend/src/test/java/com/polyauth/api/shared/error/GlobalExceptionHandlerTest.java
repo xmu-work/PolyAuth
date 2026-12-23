@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证GlobalExceptionHandler相关行为与边界约束。 */
+
 package com.polyauth.api.shared.error;
 
 import com.polyauth.api.identity.vo.IdentityErrorResponse;
@@ -20,6 +22,9 @@ class GlobalExceptionHandlerTest {
 
     private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
 
+    /**
+     * 验证“FR-33 不存在的 operationId 返回 API_OPERATION_NOT_FOUND”场景。
+     */
     @Test
     @DisplayName("FR-33 不存在的 operationId 返回 API_OPERATION_NOT_FOUND")
     void missingOperationUsesStableIdentityCode() {
@@ -36,6 +41,9 @@ class GlobalExceptionHandlerTest {
         assertThat(body.code()).isEqualTo("API_OPERATION_NOT_FOUND");
     }
 
+    /**
+     * 验证“FR-34 令牌校验失败使用管理端数字错误码”场景。
+     */
     @Test
     @DisplayName("FR-34 令牌校验失败使用管理端数字错误码")
     void validateFailureUsesManagementEnvelope() {
@@ -52,6 +60,9 @@ class GlobalExceptionHandlerTest {
         assertThat(body.getCode()).isEqualTo(2001);
     }
 
+    /**
+     * 验证“管理端 HTTP 方法不匹配返回 405/1006”场景。
+     */
     @Test
     @DisplayName("管理端 HTTP 方法不匹配返回 405/1006")
     void managementMethodNotAllowedUses1006() {
@@ -68,6 +79,9 @@ class GlobalExceptionHandlerTest {
         assertThat(body.getCode()).isEqualTo(1006);
     }
 
+    /**
+     * 验证“统一身份 HTTP 方法不匹配返回 405/METHOD_NOT_ALLOWED”场景。
+     */
     @Test
     @DisplayName("统一身份 HTTP 方法不匹配返回 405/METHOD_NOT_ALLOWED")
     void identityMethodNotAllowedUsesStringCode() {
@@ -84,6 +98,9 @@ class GlobalExceptionHandlerTest {
         assertThat(body.code()).isEqualTo("METHOD_NOT_ALLOWED");
     }
 
+    /**
+     * 验证“管理端 SERVICE_UNAVAILABLE 返回 503/5001”场景。
+     */
     @Test
     @DisplayName("管理端 SERVICE_UNAVAILABLE 返回 503/5001")
     void managementServiceUnavailableUses5001() {
@@ -100,6 +117,9 @@ class GlobalExceptionHandlerTest {
         assertThat(body.getCode()).isEqualTo(5001);
     }
 
+    /**
+     * 验证“统一身份 SERVICE_UNAVAILABLE 返回 503/IDENTITY_SERVICE_UNAVAILABLE”场景。
+     */
     @Test
     @DisplayName("统一身份 SERVICE_UNAVAILABLE 返回 503/IDENTITY_SERVICE_UNAVAILABLE")
     void identityServiceUnavailableUsesStringCode() {

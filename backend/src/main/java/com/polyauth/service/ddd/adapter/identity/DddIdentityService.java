@@ -1,3 +1,5 @@
+/* 文件说明：DddIdentityService 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.service.ddd.adapter.identity;
 
 import com.polyauth.service.ddd.application.result.IdentityAuditActor;
@@ -33,6 +35,9 @@ public class DddIdentityService implements IdentityUseCase {
     private final IdentityAccessUseCase identityUseCase;
     private final OperationAccessUseCase operationUseCase;
 
+    /**
+     * 获取当前用户。
+     */
     @Override
     public IdentityProfile getCurrentUser(Long userId, String systemCode) {
         com.polyauth.service.ddd.application.result.IdentityProfile profile =
@@ -41,11 +46,17 @@ public class DddIdentityService implements IdentityUseCase {
                 profile.permissions(), profile.name(), profile.no());
     }
 
+    /**
+     * 判断权限编码条件是否成立。
+     */
     @Override
     public boolean hasPermissionCode(Long userId, String systemCode, String permissionCode) {
         return identityUseCase.hasPermissionCode(userId, systemCode, permissionCode);
     }
 
+    /**
+     * 封装与页面部门相关的辅助处理能力。
+     */
     @Override
     public IdentityPageSlice<IdentityDepartmentData> pageDepartments(
             String keyword, Long parentId, int page, int pageSize) {
@@ -57,11 +68,17 @@ public class DddIdentityService implements IdentityUseCase {
                 .toList());
     }
 
+    /**
+     * 判断接口操作条件是否成立。
+     */
     @Override
     public boolean hasApiOperation(Long userId, String systemCode, String operationId) {
         return operationUseCase.operationAllowed(userId, systemCode, operationId);
     }
 
+    /**
+     * 封装与页面部门用户相关的辅助处理能力。
+     */
     @Override
     public IdentityPageSlice<IdentityDepartmentUserData> pageDepartmentUsers(
             Long departmentId, String keyword, int page, int pageSize) {
@@ -73,12 +90,18 @@ public class DddIdentityService implements IdentityUseCase {
                 .toList());
     }
 
+    /**
+     * 查找用户。
+     */
     @Override
     public IdentityUserData lookupUser(Long operatorId, String systemCode, String identityUserId) {
         IdentityUser user = identityUseCase.lookupUser(operatorId, systemCode, identityUserId);
         return new IdentityUserData(user.userId(), user.no(), user.name());
     }
 
+    /**
+     * 封装与页面审计日志相关的辅助处理能力。
+     */
     @Override
     public IdentityPageSlice<IdentityAuditLogData> pageAuditLogs(
             Long operatorId, String systemCode, String actor, Long actorId,
@@ -90,6 +113,9 @@ public class DddIdentityService implements IdentityUseCase {
                 .map(this::toData).toList());
     }
 
+    /**
+     * 写入审计日志。
+     */
     @Override
     public IdentityAuditLogData writeAuditLog(
             Long userId, String systemCode, String requestId, String type,
@@ -99,6 +125,9 @@ public class DddIdentityService implements IdentityUseCase {
                 objectType, objectId, target, before, after, clientIp));
     }
 
+    /**
+     * 转换为数据。
+     */
     private IdentityAuditLogData toData(IdentityAuditLog log) {
         IdentityAuditActor actor = log.actor();
         IdentityAuditActorData actorData = actor == null ? null

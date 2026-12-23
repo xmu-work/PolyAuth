@@ -1,3 +1,5 @@
+<!-- 文件说明：审计页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 import { ref } from 'vue'
 import AuditTableCard from './components/AuditTableCard.vue'
@@ -10,6 +12,7 @@ const tableReloadSignal = ref(0)
 const detailDrawerVisible = ref(false)
 const detailLog = ref<LogEntry | null>(null)
 
+/** 处理详情。 */
 function handleDetail(log: LogEntry): void {
   detailLog.value = log
   detailDrawerVisible.value = true

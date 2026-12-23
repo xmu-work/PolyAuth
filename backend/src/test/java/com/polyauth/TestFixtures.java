@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证TestFixtures相关行为与边界约束。 */
+
 package com.polyauth;
 
 import com.polyauth.infrastructure.crypto.CryptoComponent;
@@ -11,9 +13,15 @@ import org.springframework.test.util.ReflectionTestUtils;
  */
 public final class TestFixtures {
 
+    /**
+     * 创建 TestFixtures 实例并完成对象初始化。
+     */
     private TestFixtures() {
     }
 
+    /**
+     * 创建使用测试密钥的加密组件，供业务测试加解密和校验密码。
+     */
     public static CryptoComponent crypto() {
         CryptoComponent crypto = new CryptoComponent();
         ReflectionTestUtils.setField(crypto, "aesKey", "test-aes-key");
@@ -21,6 +29,9 @@ public final class TestFixtures {
         return crypto;
     }
 
+    /**
+     * 构造包含加密姓名、密码哈希和组织信息的测试用户。
+     */
     public static IamUser user(Long id, String status, CryptoComponent crypto, String password) {
         IamUser user = new IamUser();
         user.setId(id);
@@ -33,6 +44,9 @@ public final class TestFixtures {
         return user;
     }
 
+    /**
+     * 构造指定角色编码、类型和状态的测试角色。
+     */
     public static IamRole role(Long id, String status) {
         IamRole role = new IamRole();
         role.setId(id);
@@ -43,6 +57,9 @@ public final class TestFixtures {
         return role;
     }
 
+    /**
+     * 构造包含用户、角色和状态的授权测试夹具。
+     */
     public static IamUserRole grant(Long userId, Long roleId, String status) {
         IamUserRole grant = new IamUserRole();
         grant.setUserId(userId);

@@ -1,3 +1,5 @@
+<!-- 文件说明：变更密码对话框组件，负责表单展示、校验和提交交互。 -->
+
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
@@ -14,6 +16,7 @@ const form = reactive({
   confirmPassword: '',
 })
 
+/** 校验确认。 */
 function validateConfirm(
   _rule: unknown,
   value: string,
@@ -51,6 +54,7 @@ watch(visible, (open) => {
   }
 })
 
+/** 处理当前表单的提交，并协调校验、请求和结果通知。 */
 async function submit(): Promise<void> {
   if (form.confirmPassword !== form.newPassword) {
     ElMessage.warning('两次输入的新密码不一致')

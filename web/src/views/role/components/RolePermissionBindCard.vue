@@ -1,3 +1,5 @@
+<!-- 文件说明：RolePermissionBind卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -139,12 +141,14 @@ watch(selectedSystemId, () => {
   treeKey.value += 1
 })
 
+/** 重置当前状态并恢复初始值。 */
 function resetDraftFromBindings(): void {
   draftDirectIds.value = new Set(
     bindings.value.filter((binding) => binding.direct).map((binding) => binding.permissionId),
   )
 }
 
+/** 加载绑定关系。 */
 async function loadBindings(): Promise<void> {
   if (props.roleId === null) {
     bindings.value = []
@@ -217,15 +221,18 @@ function collectEffectiveRoles(
   return result
 }
 
+/** 判断当前对象是否满足 isInheritedOnly 所描述的条件。 */
 function isInheritedOnly(permissionId: number): boolean {
   const binding = bindingMap.value.get(permissionId)
   return Boolean(binding?.inherited && !binding.direct)
 }
 
+/** 判断当前对象是否满足 isChecked 所描述的条件。 */
 function isChecked(permissionId: number): boolean {
   return draftDirectIds.value.has(permissionId) || isInheritedOnly(permissionId)
 }
 
+/** 判断当前对象是否满足 isCheckboxDisabled 所描述的条件。 */
 function isCheckboxDisabled(permissionId: number): boolean {
   if (!canEdit.value || isInheritedOnly(permissionId)) {
     return true
@@ -240,6 +247,7 @@ function isCheckboxDisabled(permissionId: number): boolean {
   return false
 }
 
+/** 封装 collectAncestorIds 对应的辅助计算、转换或状态操作。 */
 function collectAncestorIds(permissionId: number): number[] {
   const ancestors: number[] = []
   let current = currentPermissionMap.value.get(permissionId)
@@ -254,6 +262,7 @@ function collectAncestorIds(permissionId: number): number[] {
   return ancestors
 }
 
+/** 封装 collectDescendantIds 对应的辅助计算、转换或状态操作。 */
 function collectDescendantIds(permissionId: number): number[] {
   const childrenByParent = new Map<number, number[]>()
   for (const permission of currentSystemPermissions.value) {
@@ -316,6 +325,7 @@ function handleToggle(permission: Permission, value: string | number | boolean):
   draftDirectIds.value = next
 }
 
+/** 保存变更。 */
 async function saveChanges(): Promise<void> {
   if (props.roleId === null || !hasUnsavedChanges.value) {
     return
@@ -342,14 +352,17 @@ async function saveChanges(): Promise<void> {
   }
 }
 
+/** 封装 sourceRolesOf 对应的辅助计算、转换或状态操作。 */
 function sourceRolesOf(permissionId: number): string[] {
   return bindingMap.value.get(permissionId)?.sourceRoles ?? []
 }
 
+/** 判断当前对象是否满足 isInherited 所描述的条件。 */
 function isInherited(permissionId: number): boolean {
   return Boolean(bindingMap.value.get(permissionId)?.inherited)
 }
 
+/** 封装 permissionTypeLabel 对应的辅助计算、转换或状态操作。 */
 function permissionTypeLabel(permission: Permission): string {
   if (isSystemLoginPermission(permission)) {
     return '登录权限'

@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证IdentityCorsAndContract相关行为与边界约束。 */
+
 package com.polyauth.api.shared.ddd;
 
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +36,9 @@ class IdentityCorsAndContractTest {
     @Autowired
     private MockMvc mvc;
 
+    /**
+     * 验证“OOP 后端放行白名单 Origin 的 CORS 预检并拒绝非法来源”场景。
+     */
     @Test
     @DisplayName("OOP 后端放行白名单 Origin 的 CORS 预检并拒绝非法来源")
     void preflightAllowsConfiguredOriginAndRejectsOthers() throws Exception {
@@ -52,6 +57,9 @@ class IdentityCorsAndContractTest {
                 .andExpect(status().isForbidden());
     }
 
+    /**
+     * 验证“OOP 后端登录失败返回账号密码错误文案且接受契约上限内长度”场景。
+     */
     @Test
     @DisplayName("OOP 后端登录失败返回账号密码错误文案且接受契约上限内长度")
     void loginFailureReturnsCredentialMessageAndAcceptsLongCredentials() throws Exception {

@@ -1,3 +1,5 @@
+/* 文件说明：ConstraintDefinitionValidator 负责ConstraintDefinitionValidator相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 import java.util.List;
@@ -9,9 +11,15 @@ import java.util.List;
  */
 public final class ConstraintDefinitionValidator {
 
+    /**
+     * 创建 ConstraintDefinitionValidator 实例并完成对象初始化。
+     */
     private ConstraintDefinitionValidator() {
     }
 
+    /**
+     * 校验输入或业务条件并返回校验结果。
+     */
     public static String validate(ConstraintType type, RelationScope scope,
                                   List<Long> itemIds, Integer minCount, Integer maxCount) {
         if (type == null) {

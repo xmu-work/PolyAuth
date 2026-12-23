@@ -1,3 +1,5 @@
+/* 文件说明：RedisReplayGuard 属于基础设施实现，负责RedisReplayGuard相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.cache;
 
 import com.polyauth.service.structured.openapi.ReplayGuard;
@@ -19,6 +21,9 @@ public class RedisReplayGuard implements ReplayGuard {
 
     private final CacheManager cacheManager;
 
+    /**
+     * 封装 tryUse 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public boolean tryUse(String appId, String nonce) {
         String key = appId + ":" + nonce;

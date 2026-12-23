@@ -1,3 +1,5 @@
+<!-- 文件说明：PermissionRegister卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -65,6 +67,7 @@ const rules: FormRules = {
   permissionName: [{ required: true, message: '请输入权限名称', trigger: 'blur' }],
 }
 
+/** 处理当前表单的提交，并协调校验、请求和结果通知。 */
 async function submit(): Promise<void> {
   const valid = await formRef.value?.validate().then(() => true).catch(() => false)
   if (!valid) return

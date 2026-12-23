@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证DecisionService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.decision;
 
 import com.polyauth.TestFixtures;
@@ -51,6 +53,9 @@ class DecisionServiceTest {
     private IamRole role;
     private IamUser user;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         user = TestFixtures.user(1L, "NORMAL", crypto, "p");
@@ -67,19 +72,31 @@ class DecisionServiceTest {
                 .thenReturn(List.of(granted(200L, "ALL", "ALL")));
     }
 
+    /**
+     * 构造带权限标识及允许、必需操作值的授权视图。
+     */
     private static IamRolePermissionRepository.GrantedPermissionView granted(
             Long permissionId, String allowed, String required) {
         return new IamRolePermissionRepository.GrantedPermissionView() {
+            /**
+             * 获取权限标识。
+             */
             @Override
             public Long getPermissionId() {
                 return permissionId;
             }
 
+            /**
+             * 获取允许操作。
+             */
             @Override
             public String getAllowedAction() {
                 return allowed;
             }
 
+            /**
+             * 获取校验操作。
+             */
             @Override
             public String getRequiredAction() {
                 return required;
@@ -87,6 +104,9 @@ class DecisionServiceTest {
         };
     }
 
+    /**
+     * 验证“returnsOnlyPermissionsOfRequestedSystem”所描述的业务场景。
+     */
     @Test
     void returnsOnlyPermissionsOfRequestedSystem() {
         assertThat(decisionService.getUserPermissions(1L, "ADMIN")).containsExactly(100L);
@@ -95,6 +115,9 @@ class DecisionServiceTest {
         assertThat(decisionService.getUserPermissions(1L, "OA")).containsExactly(200L);
     }
 
+    /**
+     * 验证“abnormalOrMissingUserHasNoPermissions”所描述的业务场景。
+     */
     @Test
     void abnormalOrMissingUserHasNoPermissions() {
         user.setAccountStatus("DISABLED");
@@ -104,18 +127,27 @@ class DecisionServiceTest {
         assertThat(decisionService.getUserPermissions(9L, "ADMIN")).isEmpty();
     }
 
+    /**
+     * 验证“expiredGrantIsIgnored”所描述的业务场景。
+     */
     @Test
     void expiredGrantIsIgnored() {
         grant.setExpireTime(LocalDateTime.now().minusMinutes(1));
         assertThat(decisionService.getUserPermissions(1L, "ADMIN")).isEmpty();
     }
 
+    /**
+     * 验证“disabledRoleGrantsNothing”所描述的业务场景。
+     */
     @Test
     void disabledRoleGrantsNothing() {
         role.setStatus("DISABLED");
         assertThat(decisionService.getUserPermissions(1L, "ADMIN")).isEmpty();
     }
 
+    /**
+     * 验证“dataViewExpandsToAllViewPermissions”所描述的业务场景。
+     */
     @Test
     void dataViewExpandsToAllViewPermissions() {
         when(rolePermissionRepository.findGrantedPermissions(any(), eq("ADMIN")))
@@ -127,6 +159,9 @@ class DecisionServiceTest {
                 .containsExactlyInAnyOrder(10009L, 10001L, 20001L);
     }
 
+    /**
+     * 验证“allowedActionMustCoverRequiredAction”所描述的业务场景。
+     */
     @Test
     void allowedActionMustCoverRequiredAction() {
         when(rolePermissionRepository.findGrantedPermissions(any(), eq("ADMIN")))

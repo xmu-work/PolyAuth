@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证LocalReplayGuard相关行为与边界约束。 */
+
 package com.polyauth.infrastructure.cache;
 
 import org.junit.jupiter.api.DisplayName;
@@ -11,6 +13,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class LocalReplayGuardTest {
 
+    /**
+     * 验证“同一接入方和 nonce 在 TTL 内重复使用被拒绝”场景。
+     */
     @Test
     @DisplayName("同一接入方和 nonce 在 TTL 内重复使用被拒绝")
     void rejectsDuplicateNonceWithinTtl() {
@@ -22,6 +27,9 @@ class LocalReplayGuardTest {
         assertThat(guard.tryUse("COURSE_APP", "nonce-2")).isTrue();
     }
 
+    /**
+     * 验证“TTL 到期后清理旧 nonce 并允许重新使用”场景。
+     */
     @Test
     @DisplayName("TTL 到期后清理旧 nonce 并允许重新使用")
     void purgesExpiredNoncesWithoutDoublingTtl() {

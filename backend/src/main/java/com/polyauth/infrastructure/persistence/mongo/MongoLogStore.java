@@ -1,3 +1,5 @@
+/* 文件说明：MongoLogStore 属于基础设施实现，负责MongoLogStore相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.mongo;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -49,6 +51,9 @@ public class MongoLogStore implements LogStore {
     private final MongoTemplate mongoTemplate;
     private final ObjectMapper objectMapper;
 
+    /**
+     * 封装与记录相关的辅助处理能力。
+     */
     @Override
     public void record(Long userId, String username, String systemCode, String action,
                        String target, String detail, String clientIp, boolean success,
@@ -69,6 +74,9 @@ public class MongoLogStore implements LogStore {
         mongoTemplate.insert(document);
     }
 
+    /**
+     * 封装与记录权限变更相关的辅助处理能力。
+     */
     @Override
     public void recordPermissionChange(Long operatorId, String systemCode, String action,
                                        String target, Object before, Object after,
@@ -89,6 +97,9 @@ public class MongoLogStore implements LogStore {
         mongoTemplate.insert(document);
     }
 
+    /**
+     * 查询日志。
+     */
     @Override
     public Page<IamLog> queryLogs(Pageable pageable, Long userId, String systemCode,
                                   String logType, LocalDateTime startTime,
@@ -97,6 +108,9 @@ public class MongoLogStore implements LogStore {
                 null, null, null, startTime, endTime);
     }
 
+    /**
+     * 查询日志。
+     */
     @Override
     public Page<IamLog> queryLogs(Pageable pageable, Long userId, String systemCode,
                                   String logType, String username, String action,
@@ -117,6 +131,9 @@ public class MongoLogStore implements LogStore {
         return new PageImpl<>(items, pageable, total);
     }
 
+    /**
+     * 封装与导出日志相关的辅助处理能力。
+     */
     @Override
     public List<IamLog> exportLogs(Long userId, String systemCode, String logType,
                                    String username, String action, Integer success,
@@ -136,6 +153,9 @@ public class MongoLogStore implements LogStore {
                 .toList();
     }
 
+    /**
+     * 获取用户历史。
+     */
     @Override
     public Page<IamLog> getUserHistory(Long userId, Pageable pageable) {
         return queryLogs(pageable, userId, null, null, null, null);
@@ -153,6 +173,9 @@ public class MongoLogStore implements LogStore {
         return sequence == null ? 0L : sequence.getSeq();
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<IamLog> findBySystemAndDecisionAndRequestId(String systemCode,
                                                                String decisionId,
@@ -165,6 +188,9 @@ public class MongoLogStore implements LogStore {
                 .map(this::toIamLog);
     }
 
+    /**
+     * 保存外部审计。
+     */
     @Override
     public IamLog saveExternalAudit(IamLog entry) {
         AuditLogDocument document = new AuditLogDocument();
@@ -186,6 +212,9 @@ public class MongoLogStore implements LogStore {
         return toIamLog(mongoTemplate.insert(document));
     }
 
+    /**
+     * 查找外部审计。
+     */
     @Override
     public List<IamLog> findExternalAudits(String systemCode, String decisionId,
                                            Long actorId, LocalDateTime fromTime,
@@ -210,6 +239,9 @@ public class MongoLogStore implements LogStore {
                 .toList();
     }
 
+    /**
+     * 构建并返回目标对象。
+     */
     private Criteria buildCriteria(Long userId, String systemCode, String logType,
                                    String username, String action, Integer success,
                                    LocalDateTime startTime, LocalDateTime endTime) {
@@ -262,6 +294,9 @@ public class MongoLogStore implements LogStore {
                 : new Criteria().andOperator(conditions.toArray(new Criteria[0]));
     }
 
+    /**
+     * 转换为iam日志。
+     */
     private IamLog toIamLog(AuditLogDocument document) {
         IamLog entry = new IamLog();
         entry.setLogId(document.getLogId());
@@ -282,6 +317,9 @@ public class MongoLogStore implements LogStore {
         return entry;
     }
 
+    /**
+     * 构建详情。
+     */
     private String buildDetail(String detail, String errorMsg) {
         Map<String, String> map = new LinkedHashMap<>();
         if (detail != null && !detail.isBlank()) {
@@ -293,6 +331,9 @@ public class MongoLogStore implements LogStore {
         return map.isEmpty() ? null : toJson(map);
     }
 
+    /**
+     * 转换为json。
+     */
     private String toJson(Object value) {
         if (value == null) {
             return null;
@@ -304,6 +345,9 @@ public class MongoLogStore implements LogStore {
         }
     }
 
+    /**
+     * 规范化输入数据并返回统一形式。
+     */
     private String normalize(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }

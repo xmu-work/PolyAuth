@@ -1,3 +1,5 @@
+/* 文件说明：前端应用启动入口，负责安装 Vue 插件、状态仓库、路由和全局指令。 */
+
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'

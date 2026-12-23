@@ -1,3 +1,5 @@
+/* 文件说明：角色管理用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.command.CreateRoleCommand;
@@ -138,6 +140,9 @@ public class RoleManagementUseCase {
         return saved;
     }
 
+    /**
+     * 解析角色编码。
+     */
     private String resolveRoleCode(String roleCode) {
         if (roleCode != null && !roleCode.isBlank()) {
             return roleCode.trim();
@@ -154,6 +159,9 @@ public class RoleManagementUseCase {
                 ApplicationErrorCode.RESOURCE_DUPLICATE, "角色编码生成失败，请重试");
     }
 
+    /**
+     * 确保数据视图权限。
+     */
     private void ensureDataViewPermission(Long roleId) {
         boolean exists = permissionCatalogRepository.findFact(DATA_VIEW_PERMISSION_ID).isPresent();
         if (!exists) {
@@ -641,6 +649,9 @@ public class RoleManagementUseCase {
                 id -> "角色「" + names.getOrDefault(id, "#" + id) + "」");
     }
 
+    /**
+     * 校验角色。
+     */
     private Role requireRole(Long roleId) {
         if (roleId == null) {
             throw new UseCaseException(ApplicationErrorCode.PARAM_INVALID, "角色 ID 不能为空");
@@ -650,6 +661,9 @@ public class RoleManagementUseCase {
                         ApplicationErrorCode.RESOURCE_NOT_FOUND, "角色不存在: " + roleId));
     }
 
+    /**
+     * 封装 ensureNoExclusion 对应的辅助计算、转换或状态操作。
+     */
     private void ensureNoExclusion(Long userId, Long roleId) {
         ensureNoExclusions(userId, Set.of(roleId));
     }
@@ -676,6 +690,9 @@ public class RoleManagementUseCase {
         }
     }
 
+    /**
+     * 校验上级角色。
+     */
     private void validateParentRoles(List<Long> parentIds) {
         if (parentIds == null) {
             return;
@@ -694,6 +711,9 @@ public class RoleManagementUseCase {
         }
     }
 
+    /**
+     * 解析角色类型。
+     */
     private RoleType parseRoleType(String value) {
         try {
             return RoleType.valueOf(requireText(value, "角色类型不能为空"));
@@ -703,6 +723,9 @@ public class RoleManagementUseCase {
         }
     }
 
+    /**
+     * 解析状态。
+     */
     private RoleStatus parseStatus(String value) {
         if (value == null) {
             return null;
@@ -715,6 +738,9 @@ public class RoleManagementUseCase {
         }
     }
 
+    /**
+     * 解析操作操作。
+     */
     private OperationAction parseOperationAction(String value) {
         try {
             return OperationAction.valueOf(requireText(value, "授权操作不能为空"));
@@ -724,6 +750,9 @@ public class RoleManagementUseCase {
         }
     }
 
+    /**
+     * 校验目标前提，不满足时抛出业务错误。
+     */
     private static String requireText(String value, String message) {
         if (value == null || value.isBlank()) {
             throw new UseCaseException(ApplicationErrorCode.PARAM_INVALID, message);
@@ -731,6 +760,9 @@ public class RoleManagementUseCase {
         return value.trim();
     }
 
+    /**
+     * 封装 now 对应的辅助计算、转换或状态操作。
+     */
     private LocalDateTime now() {
         return LocalDateTime.ofInstant(clock.instant(), clock.getZone());
     }

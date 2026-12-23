@@ -1,3 +1,5 @@
+/* 文件说明：UserView 负责用户相关职责。 */
+
 package com.polyauth.service.port.account;
 
 import lombok.Data;

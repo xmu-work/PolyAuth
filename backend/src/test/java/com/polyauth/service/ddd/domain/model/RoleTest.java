@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证角色相关行为与边界约束。 */
+
 package com.polyauth.service.ddd.domain.model;
 
 import com.polyauth.service.ddd.domain.exception.DomainRuleException;
@@ -12,6 +14,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class RoleTest {
 
+    /**
+     * 验证“新角色默认启用并保存继承关系”场景。
+     */
     @Test
     @DisplayName("新角色默认启用并保存继承关系")
     void createBuildsActiveRole() {
@@ -26,6 +31,9 @@ class RoleTest {
         assertThat(role.createdBy()).isEqualTo(99L);
     }
 
+    /**
+     * 验证“角色不能把自己的父角色设置为自己”场景。
+     */
     @Test
     @DisplayName("角色不能把自己的父角色设置为自己")
     void updateRejectsSelfParent() {
@@ -37,6 +45,9 @@ class RoleTest {
                 .isInstanceOf(DomainRuleException.class);
     }
 
+    /**
+     * 验证“停用角色不能继续作为有效角色”场景。
+     */
     @Test
     @DisplayName("停用角色不能继续作为有效角色")
     void disabledRoleIsNotActive() {

@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证AccountManagementUseCase相关行为与边界约束。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.TestFixtures;
@@ -36,6 +38,9 @@ class AccountManagementUseCaseTest {
     private CryptoComponent crypto;
     private AccountManagementUseCase useCase;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         crypto = TestFixtures.crypto();
@@ -50,36 +55,57 @@ class AccountManagementUseCaseTest {
 
         UserAccountRepository userRepository = new InMemoryUserRepository(seed);
         AccountCrypto accountCrypto = new AccountCrypto() {
+            /**
+             * 计算哈希密码。
+             */
             @Override
             public String hashPassword(String rawPassword) {
                 return crypto.hashPassword(rawPassword);
             }
 
+            /**
+             * 封装 hmac 对应的辅助计算、转换或状态操作。
+             */
             @Override
             public String hmac(String secret, String value) {
                 return value;
             }
 
+            /**
+             * 加密并返回处理结果。
+             */
             @Override
             public String encrypt(String plaintext) {
                 return crypto.encrypt(plaintext);
             }
 
+            /**
+             * 解密并返回处理结果。
+             */
             @Override
             public String decrypt(String ciphertext) {
                 return crypto.decrypt(ciphertext);
             }
 
+            /**
+             * 计算哈希并返回处理结果。
+             */
             @Override
             public String hash(String plaintext) {
                 return crypto.hash(plaintext);
             }
 
+            /**
+             * 脱敏名称。
+             */
             @Override
             public String maskName(String realName) {
                 return crypto.maskName(realName);
             }
 
+            /**
+             * 脱敏电话。
+             */
             @Override
             public String maskPhone(String phone) {
                 return crypto.maskPhone(phone);
@@ -116,31 +142,49 @@ class AccountManagementUseCaseTest {
 
         private final List<UserAccount> users;
 
+        /**
+         * 封装 InMemoryUserRepository 对应的辅助计算、转换或状态操作。
+         */
         private InMemoryUserRepository(List<UserAccount> users) {
             this.users = users;
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public Optional<UserAccount> findById(Long userId) {
             return users.stream().filter(u -> u.id().equals(userId)).findFirst();
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public Optional<UserAccount> findByUserNo(String userNo) {
             return users.stream().filter(u -> u.userNo().equals(userNo)).findFirst();
         }
 
+        /**
+         * 查找页面。
+         */
         @Override
         public DomainPage<UserAccount> findPage(int page, int pageSize, Long orgId,
                                                 String accountStatus) {
             return new DomainPage<>(users.size(), page, pageSize, users);
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public List<UserAccount> findByOrgId(Long orgId) {
             return users;
         }
 
+        /**
+         * 保存目标数据并返回持久化结果。
+         */
         @Override
         public UserAccount save(UserAccount user) {
             return user;

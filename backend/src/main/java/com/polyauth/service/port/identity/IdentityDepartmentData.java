@@ -1,3 +1,5 @@
+/* 文件说明：IdentityDepartmentData 负责身份部门相关职责。 */
+
 package com.polyauth.service.port.identity;
 
 /**

@@ -1,3 +1,5 @@
+/* 文件说明：业务路由路由模块，负责路由配置、导航守卫或进入业务页前的访问准备。 */
+
 import type { RouteRecordRaw } from 'vue-router'
 import {
   ADMIN_LOGIN_PERMISSION,
@@ -80,6 +82,7 @@ export const businessRouteChildren: RouteRecordRaw[] = [
   },
 ]
 
+/** 封装 visibleBusinessRoutes 对应的辅助计算、转换或状态操作。 */
 export function visibleBusinessRoutes(permissionIds: ReadonlySet<number>): RouteRecordRaw[] {
   return businessRouteChildren.filter((route) => {
     const permissionId = route.meta?.permissionId
@@ -87,6 +90,7 @@ export function visibleBusinessRoutes(permissionIds: ReadonlySet<number>): Route
   })
 }
 
+/** 判断当前对象是否满足 hasAccessibleBusinessRoute 所描述的条件。 */
 export function hasAccessibleBusinessRoute(permissionIds: ReadonlySet<number>): boolean {
   return visibleBusinessRoutes(permissionIds).length > 0
 }
@@ -108,6 +112,7 @@ export function hasAdminLoginAccess(
   return true
 }
 
+/** 创建业务路由。 */
 export function createBusinessRoute(permissionIds: ReadonlySet<number>): RouteRecordRaw | null {
   const children = visibleBusinessRoutes(permissionIds)
   if (children.length === 0) {

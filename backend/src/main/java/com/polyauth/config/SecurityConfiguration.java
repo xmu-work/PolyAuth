@@ -1,3 +1,5 @@
+/* 文件说明：SecurityConfiguration 负责应用运行所需的相关配置与组件装配。 */
+
 package com.polyauth.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -20,6 +22,9 @@ import org.springframework.security.web.SecurityFilterChain;
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 public class SecurityConfiguration {
 
+    /**
+     * 封装 securityFilterChain 对应的辅助计算、转换或状态操作。
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.csrf(csrf -> csrf.disable())

@@ -1,7 +1,10 @@
+/* 文件说明：自动化测试：验证组织页面模块的交互、分支和边界行为。 */
+
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import OrganizationPage from '@/views/organization/OrganizationPage.vue'
 
+/** 封装 mountOrganizationPage 对应的辅助计算、转换或状态操作。 */
 function mountOrganizationPage() {
   return mount(OrganizationPage, {
     global: {

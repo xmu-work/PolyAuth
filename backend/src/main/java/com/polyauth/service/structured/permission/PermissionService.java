@@ -1,3 +1,5 @@
+/* 文件说明：权限业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.permission;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.permission.PermissionUseCase;
@@ -33,6 +35,9 @@ public class PermissionService implements PermissionUseCase {
     private final IamApiRepository apiRepository;
     private final SystemService systemService;
 
+    /**
+     * 创建权限。
+     */
     @Transactional
     public IamPermission createPermission(Long systemId, Long parentId, String permissionCode,
                                           String permissionName, String permissionType,
@@ -70,6 +75,9 @@ public class PermissionService implements PermissionUseCase {
         return permissionRepository.save(permission);
     }
 
+    /**
+     * 获取权限。
+     */
     public IamPermission getPermission(Long permissionId) {
         return permissionRepository.findById(permissionId)
                 .filter(p -> p.getIsDeleted() == 0)
@@ -77,6 +85,9 @@ public class PermissionService implements PermissionUseCase {
                         ErrorCode.RESOURCE_NOT_FOUND, "权限不存在: " + permissionId));
     }
 
+    /**
+     * 查询权限。
+     */
     public List<IamPermission> listPermissions(Long systemId) {
         return permissionRepository.findBySystemIdAndIsDeleted(systemId, 0);
     }
@@ -99,6 +110,9 @@ public class PermissionService implements PermissionUseCase {
         return apiRepository.save(api);
     }
 
+    /**
+     * 解绑接口。
+     */
     @Transactional
     public void unbindApi(Long permissionId, Long apiId) {
         IamApi api = apiRepository.findById(apiId)
@@ -111,6 +125,9 @@ public class PermissionService implements PermissionUseCase {
         }
     }
 
+    /**
+     * 获取权限接口。
+     */
     public List<IamApi> getPermissionApis(Long permissionId) {
         getPermission(permissionId);
         return apiRepository.findByPermissionId(permissionId);

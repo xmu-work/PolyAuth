@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证LocalIdempotencyStore相关行为与边界约束。 */
+
 package com.polyauth.infrastructure.cache;
 
 import com.polyauth.service.ddd.application.port.IdempotencyStore;
@@ -11,6 +13,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class LocalIdempotencyStoreTest {
 
+    /**
+     * 验证“FR-41 相同请求完成后可重放响应”场景。
+     */
     @Test
     @DisplayName("FR-41 相同请求完成后可重放响应")
     void replaysCompletedResponse() {
@@ -25,6 +30,9 @@ class LocalIdempotencyStoreTest {
         assertThat(store.getResponse("key-1")).isEqualTo("200\n{\"code\":0}");
     }
 
+    /**
+     * 验证“FR-41 同一幂等键不能用于不同请求”场景。
+     */
     @Test
     @DisplayName("FR-41 同一幂等键不能用于不同请求")
     void rejectsDifferentFingerprint() {

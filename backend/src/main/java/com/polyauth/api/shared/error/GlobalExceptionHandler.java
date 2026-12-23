@@ -1,3 +1,5 @@
+/* 文件说明：GlobalExceptionHandler 负责GlobalExceptionHandler相关职责。 */
+
 package com.polyauth.api.shared.error;
 
 import com.polyauth.service.common.enums.ErrorCode;
@@ -33,6 +35,9 @@ public class GlobalExceptionHandler {
             "/auth/departments", "/auth/api-permissions/", "/auth/users/",
             "/auth/audit-logs");
 
+    /**
+     * 处理业务。
+     */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<?> handleBusiness(BusinessException ex, HttpServletRequest request) {
         ErrorCode ec = matchByCode(ex.getCode());
@@ -64,6 +69,9 @@ public class GlobalExceptionHandler {
                 .body(Result.fail(code.code(), ex.getMessage()));
     }
 
+    /**
+     * 封装 identityUseCaseCode 对应的辅助计算、转换或状态操作。
+     */
     private String identityUseCaseCode(
             com.polyauth.service.ddd.application.exception.ApplicationErrorCode code,
             HttpServletRequest request) {
@@ -83,6 +91,9 @@ public class GlobalExceptionHandler {
         };
     }
 
+    /**
+     * 处理当前交互或业务事件并同步相关状态。
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<?> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         String msg = ex.getBindingResult().getFieldErrors().stream()
@@ -94,6 +105,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(Result.fail(ErrorCode.PARAM_INVALID, msg));
     }
 
+    /**
+     * 处理绑定。
+     */
     @ExceptionHandler(BindException.class)
     public ResponseEntity<?> handleBind(BindException ex, HttpServletRequest request) {
         String msg = ex.getFieldErrors().stream()
@@ -105,6 +119,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(Result.fail(ErrorCode.PARAM_INVALID, msg));
     }
 
+    /**
+     * 处理约束。
+     */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<?> handleConstraint(ConstraintViolationException ex, HttpServletRequest request) {
         String msg = ex.getConstraintViolations().stream()
@@ -116,6 +133,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(Result.fail(ErrorCode.PARAM_INVALID, msg));
     }
 
+    /**
+     * 处理当前交互或业务事件并同步相关状态。
+     */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<?> handleMethodValidation(HandlerMethodValidationException ex, HttpServletRequest request) {
         String msg = ex.getAllErrors().stream()
@@ -171,6 +191,9 @@ public class GlobalExceptionHandler {
                 .body(Result.fail(ErrorCode.RESOURCE_DUPLICATE, "数据已存在或违反唯一约束"));
     }
 
+    /**
+     * 处理当前交互或业务事件并同步相关状态。
+     */
     @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
     public ResponseEntity<?> handleNotFound(Exception ex, HttpServletRequest request) {
         if (isIdentityRequest(request)) {
@@ -195,6 +218,9 @@ public class GlobalExceptionHandler {
                 .body(Result.fail(ErrorCode.METHOD_NOT_ALLOWED));
     }
 
+    /**
+     * 处理当前交互或业务事件并同步相关状态。
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleInternal(Exception ex, HttpServletRequest request) {
         if (isIdentityRequest(request)) {
@@ -205,6 +231,9 @@ public class GlobalExceptionHandler {
                 .body(Result.fail(ErrorCode.INTERNAL_ERROR));
     }
 
+    /**
+     * 判断身份请求条件是否成立。
+     */
     private boolean isIdentityRequest(HttpServletRequest request) {
         String uri = request.getRequestURI();
         if (uri == null) {
@@ -218,6 +247,9 @@ public class GlobalExceptionHandler {
         return IDENTITY_PATH_PREFIXES.stream().anyMatch(path::startsWith);
     }
 
+    /**
+     * 封装与身份编码相关的辅助处理能力。
+     */
     private String identityCode(ErrorCode errorCode, HttpServletRequest request) {
         if (errorCode == ErrorCode.RESOURCE_NOT_FOUND) {
             String path = identityPath(request);
@@ -241,12 +273,18 @@ public class GlobalExceptionHandler {
         };
     }
 
+    /**
+     * 封装 identityPath 对应的辅助计算、转换或状态操作。
+     */
     private String identityPath(HttpServletRequest request) {
         String uri = request.getRequestURI();
         int identityIndex = uri == null ? -1 : uri.indexOf("/auth/");
         return identityIndex < 0 ? "" : uri.substring(identityIndex);
     }
 
+    /**
+     * 封装与身份消息相关的辅助处理能力。
+     */
     private String identityMessage(ErrorCode errorCode, String fallback, HttpServletRequest request) {
         if (errorCode == ErrorCode.UNAUTHENTICATED
                 && identityPath(request).startsWith("/auth/login")) {
@@ -259,6 +297,9 @@ public class GlobalExceptionHandler {
         };
     }
 
+    /**
+     * 封装 matchByCode 对应的辅助计算、转换或状态操作。
+     */
     private ErrorCode matchByCode(int code) {
         for (ErrorCode ec : ErrorCode.values()) {
             if (ec.getCode() == code) {

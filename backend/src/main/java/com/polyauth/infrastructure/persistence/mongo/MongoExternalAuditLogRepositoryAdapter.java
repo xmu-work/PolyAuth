@@ -1,3 +1,5 @@
+/* 文件说明：MongoExternalAuditLogRepositoryAdapter 属于基础设施实现，负责MongoExternalAuditLogRepository相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.mongo;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -42,6 +44,9 @@ public class MongoExternalAuditLogRepositoryAdapter implements ExternalAuditLogR
     private final MongoLogStore mongoLogStore;
     private final ObjectMapper objectMapper;
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<ExternalAuditRecord> findBySystemAndRequestId(String systemCode,
                                                                  String requestId) {
@@ -53,6 +58,9 @@ public class MongoExternalAuditLogRepositoryAdapter implements ExternalAuditLogR
                 .map(this::toDomain);
     }
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     @Override
     public ExternalAuditRecord save(ExternalAuditRecord record, String clientIp) {
         AuditLogDocument document = new AuditLogDocument();
@@ -74,6 +82,9 @@ public class MongoExternalAuditLogRepositoryAdapter implements ExternalAuditLogR
         return toDomain(mongoTemplate.insert(document));
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<ExternalAuditRecord> findMatching(String systemCode, Long actorUserId,
                                                   LocalDateTime from, LocalDateTime to) {
@@ -97,6 +108,9 @@ public class MongoExternalAuditLogRepositoryAdapter implements ExternalAuditLogR
                 .toList();
     }
 
+    /**
+     * 转换为domain。
+     */
     private ExternalAuditRecord toDomain(AuditLogDocument document) {
         Map<String, Object> detail = parseJsonMap(document.getDetail());
         String fullTarget = stringValue(detail.get("target"));
@@ -121,6 +135,9 @@ public class MongoExternalAuditLogRepositoryAdapter implements ExternalAuditLogR
                 document.getOperateTime());
     }
 
+    /**
+     * 封装 truncateTarget 对应的辅助计算、转换或状态操作。
+     */
     private String truncateTarget(String target) {
         if (target == null) {
             return null;
@@ -130,6 +147,9 @@ public class MongoExternalAuditLogRepositoryAdapter implements ExternalAuditLogR
                 : target.substring(0, MAX_LOG_TARGET_LENGTH);
     }
 
+    /**
+     * 序列化详情。
+     */
     private String serializeDetail(ExternalAuditRecord record) {
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("objectType", record.objectType());
@@ -141,6 +161,9 @@ public class MongoExternalAuditLogRepositoryAdapter implements ExternalAuditLogR
         return toJsonOrNull(detail);
     }
 
+    /**
+     * 转换为jsonornull。
+     */
     private String toJsonOrNull(Map<String, Object> value) {
         if (value == null) {
             return null;
@@ -152,6 +175,9 @@ public class MongoExternalAuditLogRepositoryAdapter implements ExternalAuditLogR
         }
     }
 
+    /**
+     * 解析输入内容并转换为结构化结果。
+     */
     private Map<String, Object> parseJsonMap(String json) {
         if (json == null || json.isBlank()) {
             return Map.of();
@@ -164,6 +190,9 @@ public class MongoExternalAuditLogRepositoryAdapter implements ExternalAuditLogR
         }
     }
 
+    /**
+     * 封装 stringValue 对应的辅助计算、转换或状态操作。
+     */
     private String stringValue(Object value) {
         return value == null ? null : String.valueOf(value);
     }

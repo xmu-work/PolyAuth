@@ -1,3 +1,5 @@
+/* 文件说明：字典 Pinia 状态仓库，维护共享状态及可修改这些状态的操作。 */
+
 import { computed } from 'vue'
 import { defineStore } from 'pinia'
 import {
@@ -25,6 +27,7 @@ import {
 } from '@/constants/enums'
 import type { DictOption } from '@/types'
 
+/** 转换为选项。 */
 function toOptions<T extends string>(
   values: Record<string, T>,
   labels: Record<T, string>,

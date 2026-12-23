@@ -1,3 +1,5 @@
+/* 文件说明：角色控制器，提供管理端 HTTP 接口适配、输入校验和统一响应封装。 */
+
 package com.polyauth.api.admin;
 
 import com.polyauth.service.port.role.RoleUseCase;
@@ -37,6 +39,9 @@ public class RoleController {
 
     private final RoleUseCase roleService;
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     @PostMapping
     public Result<RoleVO> create(
             @RequestParam(required = false)
@@ -147,6 +152,9 @@ public class RoleController {
         return Result.success();
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     @GetMapping("/{roleId}")
     public Result<RoleVO> get(
             @PathVariable
@@ -156,6 +164,9 @@ public class RoleController {
         return Result.success(RoleVO.from(role, roleService.getParentIds(roleId)));
     }
 
+    /**
+     * 查询并返回符合条件的业务数据。
+     */
     @GetMapping
     public Result<List<RoleVO>> list() {
         var roles = roleService.listRoles();
@@ -213,6 +224,9 @@ public class RoleController {
         return Result.success();
     }
 
+    /**
+     * 撤销用户的角色授权。
+     */
     @DeleteMapping("/{roleId}/assignments/{userId}")
     public Result<Void> revokeUser(
             @PathVariable
@@ -227,6 +241,9 @@ public class RoleController {
         return Result.success();
     }
 
+    /**
+     * 封装与角色分配相关的辅助处理能力。
+     */
     @GetMapping("/{roleId}/assignments")
     public Result<List<UserRoleVO>> roleAssignments(
             @PathVariable
@@ -237,6 +254,9 @@ public class RoleController {
                 .toList());
     }
 
+    /**
+     * 封装与用户分配相关的辅助处理能力。
+     */
     @GetMapping("/assignments")
     public Result<List<UserRoleVO>> userAssignments(
             @RequestParam
@@ -272,6 +292,9 @@ public class RoleController {
         return Result.success();
     }
 
+    /**
+     * 解绑权限。
+     */
     @DeleteMapping("/{roleId}/permissions")
     public Result<Void> unbindPermissions(
             @PathVariable
@@ -288,6 +311,9 @@ public class RoleController {
         return Result.success();
     }
 
+    /**
+     * 封装与角色权限相关的辅助处理能力。
+     */
     @GetMapping("/{roleId}/permissions")
     public Result<List<RolePermissionVO>> rolePermissions(
             @PathVariable

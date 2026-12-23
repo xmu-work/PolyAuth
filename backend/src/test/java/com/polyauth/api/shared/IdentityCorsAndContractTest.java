@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证IdentityCorsAndContract相关行为与边界约束。 */
+
 package com.polyauth.api.shared;
 
 import com.polyauth.service.structured.account.AccountService;

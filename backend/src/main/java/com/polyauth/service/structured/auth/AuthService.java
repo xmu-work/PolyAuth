@@ -1,3 +1,5 @@
+/* 文件说明：认证业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.auth;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.auth.AuthUseCase;
@@ -237,6 +239,9 @@ public class AuthService implements AuthUseCase {
         revokeUserTokens(userId);
     }
 
+    /**
+     * 校验输入或业务条件并返回校验结果。
+     */
     private void validatePasswordStrength(String password) {
         boolean strong = password.length() >= 8 && password.length() <= 64
                 && password.matches(".*[A-Za-z].*") && password.matches(".*\\d.*");
@@ -245,6 +250,9 @@ public class AuthService implements AuthUseCase {
         }
     }
 
+    /**
+     * 校验账号状态。
+     */
     private void validateAccountStatus(String status) {
         if (AccountStatus.SEALED.getCode().equals(status)) {
             throw new BusinessException(ErrorCode.ACCOUNT_SEALED);
@@ -261,6 +269,9 @@ public class AuthService implements AuthUseCase {
         return codec().issue(userNo, userNo, systems, Clock.systemUTC(), expireSeconds);
     }
 
+    /**
+     * 保存令牌。
+     */
     private void saveToken(Long userId, String accessToken, String clientIp, String systemCode) {
         LocalDateTime now = LocalDateTime.now();
         IamToken token = new IamToken();
@@ -277,6 +288,9 @@ public class AuthService implements AuthUseCase {
         tokenRepository.save(token);
     }
 
+    /**
+     * 撤销目标对象已获得的权限、角色或会话。
+     */
     private void revoke(IamToken token) {
         token.setRevoked(1);
         token.setRevokedAt(LocalDateTime.now());
@@ -284,10 +298,16 @@ public class AuthService implements AuthUseCase {
         tokenRepository.save(token);
     }
 
+    /**
+     * 按当前密钥与签发方创建 JWT 编解码器。
+     */
     private JwtTokenCodec codec() {
         return new JwtTokenCodec(jwtSecret, issuer);
     }
 
+    /**
+     * 解析并校验 JWT 中的声明。
+     */
     private JwtTokenCodec.Claims parseClaims(String token) {
         try {
             return codec().read(token, Clock.systemUTC());

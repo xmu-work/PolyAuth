@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证AuthService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.auth;
 
 import com.polyauth.service.port.auth.AuthenticatedSession;
@@ -46,6 +48,9 @@ class AuthServiceTest {
     private final CryptoComponent crypto = TestFixtures.crypto();
     private AuthService authService;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         authService = new AuthService(userRepository, tokenRepository, crypto,
@@ -55,6 +60,9 @@ class AuthServiceTest {
         ReflectionTestUtils.setField(authService, "issuer", "polyauth");
     }
 
+    /**
+     * 封装与请求相关的辅助处理能力。
+     */
     private LoginRequest request(String username, String password) {
         LoginRequest request = new LoginRequest();
         request.setUsername(username);
@@ -63,6 +71,9 @@ class AuthServiceTest {
         return request;
     }
 
+    /**
+     * 从业务异常中读取稳定的业务错误码。
+     */
     private static int code(Throwable e) {
         return ((BusinessException) e).getCode();
     }
@@ -77,6 +88,9 @@ class AuthServiceTest {
         return response.getAccessToken();
     }
 
+    /**
+     * 验证“loginSucceedsAndIssuesToken”所描述的业务场景。
+     */
     @Test
     void loginSucceedsAndIssuesToken() {
         IamUser user = TestFixtures.user(7L, "NORMAL", crypto, "pwd");
@@ -94,6 +108,9 @@ class AuthServiceTest {
                 eq("LOGIN"), eq("u7"), isNull(), isNull(), eq(true), isNull(), isNull());
     }
 
+    /**
+     * 验证“loginRejectsMissingParams”所描述的业务场景。
+     */
     @Test
     void loginRejectsMissingParams() {
         assertThatThrownBy(() -> authService.login(request("", "pwd")))
@@ -102,6 +119,9 @@ class AuthServiceTest {
                 .satisfies(e -> assertThat(code(e)).isEqualTo(ErrorCode.PARAM_MISSING.getCode()));
     }
 
+    /**
+     * 验证“FR-31 登录目标系统不能重复”场景。
+     */
     @Test
     @DisplayName("FR-31 登录目标系统不能重复")
     void loginRejectsDuplicateSystems() {
@@ -112,6 +132,9 @@ class AuthServiceTest {
                 .satisfies(e -> assertThat(code(e)).isEqualTo(ErrorCode.PARAM_INVALID.getCode()));
     }
 
+    /**
+     * 验证“FR-31 JWT 使用统一身份 subject 并携带目标系统 audience”场景。
+     */
     @Test
     @DisplayName("FR-31 JWT 使用统一身份 subject 并携带目标系统 audience")
     void loginTokenCarriesExternalSubjectAndAudience() {
@@ -130,6 +153,9 @@ class AuthServiceTest {
         verify(tokenRepository).save(any(IamToken.class));
     }
 
+    /**
+     * 验证“loginRejectsWrongPasswordAndUnknownUserWithSameError”所描述的业务场景。
+     */
     @Test
     void loginRejectsWrongPasswordAndUnknownUserWithSameError() {
         IamUser user = TestFixtures.user(7L, "NORMAL", crypto, "pwd");
@@ -149,6 +175,9 @@ class AuthServiceTest {
                 eq(String.valueOf(ErrorCode.UNAUTHENTICATED.getCode())), isNull());
     }
 
+    /**
+     * 验证“loginRejectsSealedAndDisabledAccounts”所描述的业务场景。
+     */
     @Test
     void loginRejectsSealedAndDisabledAccounts() {
         when(userRepository.findByUserNo("u1")).thenReturn(Optional.of(TestFixtures.user(1L, "SEALED", crypto, "pwd")));
@@ -160,6 +189,9 @@ class AuthServiceTest {
                 .satisfies(e -> assertThat(code(e)).isEqualTo(ErrorCode.ACCOUNT_DISABLED.getCode()));
     }
 
+    /**
+     * 验证“authenticateReturnsUserIdForIssuedToken”所描述的业务场景。
+     */
     @Test
     void authenticateReturnsUserIdForIssuedToken() {
         String token = loginAndCaptureToken(TestFixtures.user(7L, "NORMAL", crypto, "pwd"));
@@ -168,6 +200,9 @@ class AuthServiceTest {
         assertThat(authService.validateToken(token)).isTrue();
     }
 
+    /**
+     * 验证“authenticateRejectsGarbageAndUnknownTokens”所描述的业务场景。
+     */
     @Test
     void authenticateRejectsGarbageAndUnknownTokens() {
         assertThatThrownBy(() -> authService.authenticate("not-a-jwt"))
@@ -175,6 +210,9 @@ class AuthServiceTest {
         assertThat(authService.validateToken("not-a-jwt")).isFalse();
     }
 
+    /**
+     * 验证“authenticateRejectsExpiredToken”所描述的业务场景。
+     */
     @Test
     void authenticateRejectsExpiredToken() {
         ReflectionTestUtils.setField(authService, "accessTokenExpire", -1L);
@@ -184,6 +222,9 @@ class AuthServiceTest {
                 .satisfies(e -> assertThat(code(e)).isEqualTo(ErrorCode.TOKEN_EXPIRED.getCode()));
     }
 
+    /**
+     * 验证“logoutRevokesToken”所描述的业务场景。
+     */
     @Test
     void logoutRevokesToken() {
         String token = loginAndCaptureToken(TestFixtures.user(7L, "NORMAL", crypto, "pwd"));
@@ -194,6 +235,9 @@ class AuthServiceTest {
                 .satisfies(e -> assertThat(code(e)).isEqualTo(ErrorCode.TOKEN_REVOKED.getCode()));
     }
 
+    /**
+     * 验证“logoutWithUnknownTokenIsNoop”所描述的业务场景。
+     */
     @Test
     void logoutWithUnknownTokenIsNoop() {
         when(tokenRepository.findByTokenHash(any())).thenReturn(Optional.empty());
@@ -203,6 +247,9 @@ class AuthServiceTest {
         verify(tokenRepository, never()).save(any());
     }
 
+    /**
+     * 验证“revokeUserTokensRevokesAllActiveTokens”所描述的业务场景。
+     */
     @Test
     void revokeUserTokensRevokesAllActiveTokens() {
         IamToken t1 = new IamToken();

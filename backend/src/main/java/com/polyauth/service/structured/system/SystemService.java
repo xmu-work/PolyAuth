@@ -1,3 +1,5 @@
+/* 文件说明：系统业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.system;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.system.SystemUseCase;
@@ -25,6 +27,9 @@ public class SystemService implements SystemUseCase {
 
     private final IamSystemRepository systemRepository;
 
+    /**
+     * 注册系统。
+     */
     @Transactional
     public IamSystem registerSystem(String systemCode, String systemName, String description) {
         if (systemRepository.findBySystemCode(systemCode).isPresent()) {
@@ -42,10 +47,16 @@ public class SystemService implements SystemUseCase {
         return systemRepository.save(system);
     }
 
+    /**
+     * 查询系统。
+     */
     public List<IamSystem> listSystems() {
         return systemRepository.findAll().stream().filter(s -> s.getIsDeleted() == 0).toList();
     }
 
+    /**
+     * 获取系统。
+     */
     public IamSystem getSystem(Long systemId) {
         return systemRepository.findById(systemId)
                 .filter(s -> s.getIsDeleted() == 0)

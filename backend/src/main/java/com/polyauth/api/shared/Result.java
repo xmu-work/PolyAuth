@@ -1,3 +1,5 @@
+/* 文件说明：Result 负责相关职责。 */
+
 package com.polyauth.api.shared;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -33,9 +35,15 @@ public class Result<T> {
     /** 服务端时间 */
     private LocalDateTime timestamp;
 
+    /**
+     * 创建 Result 实例并完成对象初始化。
+     */
     private Result() {
     }
 
+    /**
+     * 封装 success 对应的辅助计算、转换或状态操作。
+     */
     public static <T> Result<T> success(T data) {
         Result<T> r = new Result<>();
         r.code = ErrorCode.SUCCESS.getCode();
@@ -45,10 +53,16 @@ public class Result<T> {
         return r;
     }
 
+    /**
+     * 封装 success 对应的辅助计算、转换或状态操作。
+     */
     public static <T> Result<T> success() {
         return success(null);
     }
 
+    /**
+     * 封装 fail 对应的辅助计算、转换或状态操作。
+     */
     public static <T> Result<T> fail(ErrorCode errorCode) {
         Result<T> r = new Result<>();
         r.code = errorCode.getCode();
@@ -57,6 +71,9 @@ public class Result<T> {
         return r;
     }
 
+    /**
+     * 封装 fail 对应的辅助计算、转换或状态操作。
+     */
     public static <T> Result<T> fail(ErrorCode errorCode, String message) {
         Result<T> r = new Result<>();
         r.code = errorCode.getCode();
@@ -65,6 +82,9 @@ public class Result<T> {
         return r;
     }
 
+    /**
+     * 封装 fail 对应的辅助计算、转换或状态操作。
+     */
     public static <T> Result<T> fail(int code, String message) {
         Result<T> r = new Result<>();
         r.code = code;

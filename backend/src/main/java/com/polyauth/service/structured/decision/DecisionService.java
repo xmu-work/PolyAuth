@@ -1,3 +1,5 @@
+/* 文件说明：鉴权决策业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.decision;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.decision.DecisionUseCase;
@@ -137,6 +139,9 @@ public class DecisionService implements DecisionUseCase {
         return collectActiveRolesWithAncestors(directRoleIds);
     }
 
+    /**
+     * 封装 collectActiveRolesWithAncestors 对应的辅助计算、转换或状态操作。
+     */
     private Set<Long> collectActiveRolesWithAncestors(Set<Long> directRoleIds) {
         Set<Long> result = new HashSet<>();
         Set<Long> toVisit = new HashSet<>(directRoleIds);
@@ -167,6 +172,9 @@ public class DecisionService implements DecisionUseCase {
         return result;
     }
 
+    /**
+     * 解析操作。
+     */
     private OperationAction parseAction(String code) {
         try {
             return OperationAction.fromCode(code);
@@ -175,6 +183,9 @@ public class DecisionService implements DecisionUseCase {
         }
     }
 
+    /**
+     * 判断当前对象是否满足 isEffective 所描述的条件。
+     */
     private boolean isEffective(IamUserRole grant, LocalDateTime now) {
         boolean started = grant.getEffectiveTime() == null || !grant.getEffectiveTime().isAfter(now);
         boolean notExpired = grant.getExpireTime() == null || grant.getExpireTime().isAfter(now);

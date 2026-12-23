@@ -1,3 +1,5 @@
+/* 文件说明：ConstraintRule 负责ConstraintRule相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 import java.util.Optional;

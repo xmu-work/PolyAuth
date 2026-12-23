@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证审计详情抽屉模块的交互、分支和边界行为。 */
+
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import ElementPlus from 'element-plus'

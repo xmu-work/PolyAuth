@@ -1,3 +1,5 @@
+/* 文件说明：LocalReplayGuard 属于基础设施实现，负责LocalReplayGuard相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.cache;
 
 import com.polyauth.service.ddd.application.port.ReplayGuard;
@@ -19,6 +21,9 @@ public class LocalReplayGuard implements ReplayGuard {
     @Value("${open-api.nonce-ttl:300}")
     private long nonceTtlSeconds;
 
+    /**
+     * 封装 tryUse 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public boolean tryUse(String appId, String nonce) {
         Instant now = Instant.now();

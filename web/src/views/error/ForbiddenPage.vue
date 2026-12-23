@@ -1,3 +1,5 @@
+<!-- 文件说明：Forbidden页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -26,6 +28,7 @@ const description = computed(() =>
     : '当前账号暂无权限管理后台访问权限。请联系管理员授权后重新拉取权限，或退出并切换账号。',
 )
 
+/** 封装 retryPermissions 对应的辅助计算、转换或状态操作。 */
 async function retryPermissions(): Promise<void> {
   refreshing.value = true
   try {
@@ -40,6 +43,7 @@ async function retryPermissions(): Promise<void> {
   }
 }
 
+/** 封装 logoutAndSwitchAccount 对应的辅助计算、转换或状态操作。 */
 async function logoutAndSwitchAccount(): Promise<void> {
   loggingOut.value = true
   try {

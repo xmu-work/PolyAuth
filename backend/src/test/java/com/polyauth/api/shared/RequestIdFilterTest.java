@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证请求标识筛选相关行为与边界约束。 */
+
 package com.polyauth.api.shared;
 
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,9 @@ class RequestIdFilterTest {
 
     private final RequestIdFilter filter = new RequestIdFilter();
 
+    /**
+     * 验证“propagatesRequestIdToHeaderAttributeAndMdcThenClearsMdc”所描述的业务场景。
+     */
     @Test
     void propagatesRequestIdToHeaderAttributeAndMdcThenClearsMdc() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/roles");
@@ -31,6 +36,9 @@ class RequestIdFilterTest {
         assertNull(MDC.get(RequestIdFilter.MDC_KEY));
     }
 
+    /**
+     * 验证“unsafeIncomingRequestIdIsReplaced”所描述的业务场景。
+     */
     @Test
     void unsafeIncomingRequestIdIsReplaced() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/roles");

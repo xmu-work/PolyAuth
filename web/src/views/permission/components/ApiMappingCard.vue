@@ -1,3 +1,5 @@
+<!-- 文件说明：ApiMapping卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -30,6 +32,7 @@ const availableApis = computed(() =>
   ),
 )
 
+/** 封装 methodType 对应的辅助计算、转换或状态操作。 */
 function methodType(method: string): 'success' | 'primary' | 'warning' | 'danger' | 'info' {
   if (method === 'GET') return 'success'
   if (method === 'POST') return 'primary'
@@ -44,6 +47,7 @@ watch(
   { immediate: true },
 )
 
+/** 按当前查询或分页条件加载数据，并同步加载与错误状态。 */
 async function load(): Promise<void> {
   selectedApiId.value = undefined
   if (props.systemId === null) {
@@ -64,6 +68,7 @@ async function load(): Promise<void> {
   }
 }
 
+/** 绑定选择接口。 */
 async function bindSelectedApi(): Promise<void> {
   if (props.permission === null || selectedApiId.value === undefined) {
     return
@@ -79,6 +84,7 @@ async function bindSelectedApi(): Promise<void> {
   }
 }
 
+/** 解绑并返回处理结果。 */
 async function unbind(api: Api): Promise<void> {
   if (props.permission === null) {
     return

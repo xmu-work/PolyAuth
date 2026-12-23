@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证MenuSwitchLogging相关行为与边界约束。 */
+
 package com.polyauth.infrastructure.logging;
 
 import ch.qos.logback.classic.Level;
@@ -31,6 +33,9 @@ class MenuSwitchLoggingTest {
 
     private final List<Runnable> cleanups = new ArrayList<>();
 
+    /**
+     * 封装 tearDown 对应的辅助计算、转换或状态操作。
+     */
     @AfterEach
     void tearDown() {
         for (int i = cleanups.size() - 1; i >= 0; i--) {
@@ -39,6 +44,9 @@ class MenuSwitchLoggingTest {
         cleanups.clear();
     }
 
+    /**
+     * 验证“RequestIdFilter 输出带 requestId 与用户上下文的 INFO HTTP 摘要且不泄露敏感查询串”场景。
+     */
     @Test
     @DisplayName("RequestIdFilter 输出带 requestId 与用户上下文的 INFO HTTP 摘要且不泄露敏感查询串")
     void requestIdFilterLogsHttpSummaryWithoutQueryString() throws Exception {
@@ -73,6 +81,9 @@ class MenuSwitchLoggingTest {
                 .doesNotContain("token=");
     }
 
+    /**
+     * 验证“RequestIdFilter 跳过健康检查路径且 OPTIONS 预检不输出 INFO”场景。
+     */
     @Test
     @DisplayName("RequestIdFilter 跳过健康检查路径且 OPTIONS 预检不输出 INFO")
     void requestIdFilterSkipsActuatorAndOptionsInfoLogs() throws Exception {
@@ -92,6 +103,9 @@ class MenuSwitchLoggingTest {
         assertThat(appender.list).isEmpty();
     }
 
+    /**
+     * 验证“IdentityAuthController 校验菜单权限码时输出明确 permission-check INFO 日志”场景。
+     */
     @Test
     @DisplayName("IdentityAuthController 校验菜单权限码时输出明确 permission-check INFO 日志")
     void checkPermissionLogsMenuCodeAndResult() {
@@ -114,6 +128,9 @@ class MenuSwitchLoggingTest {
                 .isEqualTo("permission-check system=ADMIN userId=1 permission=MENU_LOG allowed=false");
     }
 
+    /**
+     * 为指定 Logger 临时挂载内存日志收集器。
+     */
     private ListAppender<ILoggingEvent> attachAppender(Class<?> loggerClass, Level level) {
         Logger logger = (Logger) LoggerFactory.getLogger(loggerClass);
         Level previousLevel = logger.getLevel();

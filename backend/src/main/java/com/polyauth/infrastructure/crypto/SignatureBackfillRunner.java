@@ -1,3 +1,5 @@
+/* 文件说明：SignatureBackfillRunner 属于基础设施实现，负责SignatureBackfillRunner相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.crypto;
 
 import jakarta.persistence.EntityManager;
@@ -34,6 +36,9 @@ public class SignatureBackfillRunner implements ApplicationRunner {
     private final TransactionTemplate transactionTemplate;
     private final RelationSignatureService signatureService;
 
+    /**
+     * 封装 run 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public void run(ApplicationArguments args) {
         try {
@@ -53,6 +58,9 @@ public class SignatureBackfillRunner implements ApplicationRunner {
         }
     }
 
+    /**
+     * 回填用户。
+     */
     private int backfillUsers() {
         List<Object[]> rows = entityManager.createNativeQuery(
                 "SELECT id, user_no, name_enc, phone_enc, org_id, post, "
@@ -76,6 +84,9 @@ public class SignatureBackfillRunner implements ApplicationRunner {
         return updated;
     }
 
+    /**
+     * 回填用户角色。
+     */
     private int backfillUserRoles() {
         List<Object[]> rows = entityManager.createNativeQuery(
                 "SELECT id, user_id, role_id, status, effective_time, expire_time, "
@@ -99,6 +110,9 @@ public class SignatureBackfillRunner implements ApplicationRunner {
         return updated;
     }
 
+    /**
+     * 回填角色权限。
+     */
     private int backfillRolePermissions() {
         List<Object[]> rows = entityManager.createNativeQuery(
                 "SELECT id, role_id, permission_id, allowed_action, signature "
@@ -121,6 +135,9 @@ public class SignatureBackfillRunner implements ApplicationRunner {
         return updated;
     }
 
+    /**
+     * 将查询结果映射为用户行。
+     */
     private UserRow mapUser(Object[] row) {
         return new UserRow(
                 numberToLong(row[0]),
@@ -134,6 +151,9 @@ public class SignatureBackfillRunner implements ApplicationRunner {
                 stringValue(row[8]));
     }
 
+    /**
+     * 将查询结果映射为授权行。
+     */
     private GrantRow mapGrant(Object[] row) {
         return new GrantRow(
                 numberToLong(row[0]),
@@ -145,6 +165,9 @@ public class SignatureBackfillRunner implements ApplicationRunner {
                 stringValue(row[6]));
     }
 
+    /**
+     * 将查询结果映射为角色权限行。
+     */
     private RolePermissionRow mapRolePermission(Object[] row) {
         return new RolePermissionRow(
                 numberToLong(row[0]),

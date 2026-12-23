@@ -1,3 +1,5 @@
+<!-- 文件说明：SidebarMenu 组件，负责对应界面的展示、状态和用户交互。 -->
+
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -39,6 +41,7 @@ const menuItems = computed(() =>
   })),
 )
 
+/** 选择菜单。 */
 function selectMenu(path: string): void {
   if (route.path !== path) {
     void Promise.resolve(router.push(path)).catch(() => undefined)

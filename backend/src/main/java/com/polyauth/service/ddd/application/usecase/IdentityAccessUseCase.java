@@ -1,3 +1,5 @@
+/* 文件说明：身份访问用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
@@ -299,6 +301,9 @@ public class IdentityAccessUseCase {
                 resolveAuditActor(created.actorUserId(), created.actorUserNo(), actorCache).actor());
     }
 
+    /**
+     * 校验审计查询访问。
+     */
     private void requireAuditQueryAccess(Long operatorId, BusinessSystem system) {
         boolean hasAuditPermission = IdentityAccessPolicy.AUDIT_QUERY_PERMISSIONS.stream()
                 .anyMatch(code -> hasPermissionCode(system, operatorId, code));
@@ -314,6 +319,9 @@ public class IdentityAccessUseCase {
         }
     }
 
+    /**
+     * 封装与外部角色相关的辅助处理能力。
+     */
     private List<String> externalRoles(Long userId) {
         return permissionAccessUseCase.roleCodes(userId).stream()
                 .map(this::externalRole)
@@ -323,6 +331,9 @@ public class IdentityAccessUseCase {
                 .toList();
     }
 
+    /**
+     * 解析目标并确定最终结果。
+     */
     private ResolvedAuditActor resolveAuditActor(
             Long actorUserId,
             String fallbackUsername,
@@ -346,6 +357,9 @@ public class IdentityAccessUseCase {
                         fallbackUsername)));
     }
 
+    /**
+     * 转换为审计日志。
+     */
     private IdentityAuditLog toAuditLog(ExternalAuditRecord record, IdentityAuditActor actor) {
         return new IdentityAuditLog(
                 record.id(),
@@ -362,6 +376,9 @@ public class IdentityAccessUseCase {
                 record.classId());
     }
 
+    /**
+     * 封装 decryptNameOrFallback 对应的辅助计算、转换或状态操作。
+     */
     private String decryptNameOrFallback(String nameEnc, String userNo, String fallbackUsername) {
         if (nameEnc != null && !nameEnc.isBlank()) {
             return crypto.decrypt(nameEnc);
@@ -369,20 +386,32 @@ public class IdentityAccessUseCase {
         return userNo != null && !userNo.isBlank() ? userNo : fallbackUsername;
     }
 
+    /**
+     * 封装 matchesActor 对应的辅助计算、转换或状态操作。
+     */
     private boolean matchesActor(ResolvedAuditActor resolvedActor, String logUsername, String keyword) {
         return containsIgnoreCase(resolvedActor.actor().name(), keyword)
                 || containsIgnoreCase(resolvedActor.userNo(), keyword)
                 || containsIgnoreCase(logUsername, keyword);
     }
 
+    /**
+     * 封装 containsIgnoreCase 对应的辅助计算、转换或状态操作。
+     */
     private boolean containsIgnoreCase(String value, String normalizedKeyword) {
         return value != null && value.toLowerCase(Locale.ROOT).contains(normalizedKeyword);
     }
 
+    /**
+     * 规范化输入数据并返回统一形式。
+     */
     private String normalizeKeyword(String value) {
         return value == null || value.isBlank() ? null : value.trim().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * 校验目标前提，不满足时抛出业务错误。
+     */
     private String requireNonBlank(String value, String message) {
         if (value == null || value.isBlank()) {
             throw new UseCaseException(ApplicationErrorCode.PARAM_INVALID, message);
@@ -390,6 +419,9 @@ public class IdentityAccessUseCase {
         return value.trim();
     }
 
+    /**
+     * 转换为shanghailocaldatetime。
+     */
     private LocalDateTime toShanghaiLocalDateTime(OffsetDateTime value) {
         return value == null ? null : value.atZoneSameInstant(SHANGHAI_ZONE).toLocalDateTime();
     }
@@ -397,6 +429,9 @@ public class IdentityAccessUseCase {
     private record ResolvedAuditActor(IdentityAuditActor actor, String userNo) {
     }
 
+    /**
+     * 校验有效。
+     */
     private UserAccount requireActive(Long userId) {
         return userRepository.findById(userId)
                 .filter(UserAccount::canAuthenticate)
@@ -404,6 +439,9 @@ public class IdentityAccessUseCase {
                         ApplicationErrorCode.UNAUTHENTICATED, "请先登录"));
     }
 
+    /**
+     * 校验系统。
+     */
     private BusinessSystem requireSystem(String systemCode) {
         return systemRepository.findByCode(systemCode)
                 .filter(BusinessSystem::isActive)
@@ -412,6 +450,9 @@ public class IdentityAccessUseCase {
                         "令牌目标系统无效"));
     }
 
+    /**
+     * 校验部门。
+     */
     private Organization requireDepartment(Long departmentId) {
         return organizationRepository.findById(departmentId)
                 .filter(item -> !item.isDeleted())
@@ -420,11 +461,17 @@ public class IdentityAccessUseCase {
                         "统一身份认证系统中没有找到该部门。"));
     }
 
+    /**
+     * 判断当前对象是否满足 hasActiveChildren 所描述的条件。
+     */
     private boolean hasActiveChildren(Long departmentId) {
         return organizationRepository.findByParentId(departmentId).stream()
                 .anyMatch(child -> !child.isDeleted() && child.isActive());
     }
 
+    /**
+     * 封装与外部角色相关的辅助处理能力。
+     */
     private String externalRole(String roleCode) {
         String normalized = roleCode.toLowerCase(Locale.ROOT);
         if (normalized.contains("admin")) {
@@ -439,6 +486,9 @@ public class IdentityAccessUseCase {
         return null;
     }
 
+    /**
+     * 封装与页面相关的辅助处理能力。
+     */
     private <T> PageSlice<T> page(List<T> source, int page, int pageSize) {
         int from = (int) Math.min((long) (page - 1) * pageSize, source.size());
         int to = Math.min(from + pageSize, source.size());

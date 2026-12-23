@@ -1,3 +1,5 @@
+/* 文件说明：定义接口接口领域模型及其承载的业务规则。 */
+
 package com.polyauth.service.ddd.domain.model;
 
 import com.polyauth.service.ddd.domain.exception.DomainErrorCode;
@@ -23,6 +25,9 @@ public final class ApiEndpoint {
     private final LocalDateTime createdAt;
     private final LocalDateTime updatedAt;
 
+    /**
+     * 创建 ApiEndpoint 实例并完成对象初始化。
+     */
     private ApiEndpoint(Long id, Long systemId, Long permissionId,
                         String apiCode, String apiName, String apiPath,
                         String httpMethod, String status, boolean deleted,
@@ -77,50 +82,86 @@ public final class ApiEndpoint {
                 apiPath, httpMethod, status, deleted, createdAt, now);
     }
 
+    /**
+     * 封装 belongsTo 对应的辅助计算、转换或状态操作。
+     */
     public boolean belongsTo(Long targetSystemId) {
         return systemId.equals(targetSystemId);
     }
 
+    /**
+     * 封装与标识相关的辅助处理能力。
+     */
     public Long id() {
         return id;
     }
 
+    /**
+     * 封装与系统标识相关的辅助处理能力。
+     */
     public Long systemId() {
         return systemId;
     }
 
+    /**
+     * 封装与权限标识相关的辅助处理能力。
+     */
     public Long permissionId() {
         return permissionId;
     }
 
+    /**
+     * 封装与接口编码相关的辅助处理能力。
+     */
     public String apiCode() {
         return apiCode;
     }
 
+    /**
+     * 封装与接口名称相关的辅助处理能力。
+     */
     public String apiName() {
         return apiName;
     }
 
+    /**
+     * 封装 apiPath 对应的辅助计算、转换或状态操作。
+     */
     public String apiPath() {
         return apiPath;
     }
 
+    /**
+     * 封装 httpMethod 对应的辅助计算、转换或状态操作。
+     */
     public String httpMethod() {
         return httpMethod;
     }
 
+    /**
+     * 封装与状态相关的辅助处理能力。
+     */
     public String status() {
         return status;
     }
 
+    /**
+     * 删除目标对象或解除对应关系。
+     */
     public boolean deleted() {
         return deleted;
     }
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     public LocalDateTime createdAt() {
         return createdAt;
     }
 
+    /**
+     * 修改目标对象并返回更新后的结果。
+     */
     public LocalDateTime updatedAt() {
         return updatedAt;
     }

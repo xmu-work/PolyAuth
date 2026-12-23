@@ -1,3 +1,5 @@
+<!-- 文件说明：角色页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 import { ref } from 'vue'
 import RoleListCard from './components/RoleListCard.vue'
@@ -19,12 +21,14 @@ const listReloadSignal = ref(0)
 const detailReloadSignal = ref(0)
 const createDialogVisible = ref(false)
 
+/** 处理详情。 */
 function handleDetail(roleId: number): void {
   selectedRoleId.value = roleId
   activePanel.value = 'detail'
   mode.value = 'detail'
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handleBack(): void {
   mode.value = 'list'
   selectedRoleId.value = null
@@ -32,6 +36,7 @@ function handleBack(): void {
   listReloadSignal.value += 1
 }
 
+/** 处理角色创建。 */
 function handleRoleCreated(): void {
   listReloadSignal.value += 1
   detailReloadSignal.value += 1

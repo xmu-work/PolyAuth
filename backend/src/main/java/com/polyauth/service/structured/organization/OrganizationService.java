@@ -1,3 +1,5 @@
+/* 文件说明：组织业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.organization;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.organization.OrganizationUseCase;

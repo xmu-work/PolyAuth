@@ -1,3 +1,5 @@
+<!-- 文件说明：用户角色授权对话框组件，负责表单展示、校验和提交交互。 -->
+
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import dayjs from 'dayjs'
@@ -42,6 +44,7 @@ const form = reactive({
 
 const roleMap = computed(() => new Map(roles.value.map((role) => [role.id, role])))
 
+/** 封装 displayStatus 对应的辅助计算、转换或状态操作。 */
 function displayStatus(grant: UserRole): GrantStatusCode {
   if (
     grant.status === GrantStatus.ACTIVE
@@ -83,6 +86,7 @@ watch(
   { immediate: true },
 )
 
+/** 按当前查询或分页条件加载数据，并同步加载与错误状态。 */
 async function load(): Promise<void> {
   if (!props.user) {
     grants.value = []
@@ -110,6 +114,7 @@ async function load(): Promise<void> {
   }
 }
 
+/** 处理授权。 */
 async function handleGrant(): Promise<void> {
   if (!props.user || form.roleIds.length === 0) {
     ElMessage.warning('请选择要授予的角色')
@@ -145,6 +150,7 @@ async function handleGrant(): Promise<void> {
   }
 }
 
+/** 处理撤销。 */
 async function handleRevoke(grant: UserRole): Promise<void> {
   if (!props.user) {
     return
@@ -176,6 +182,7 @@ async function handleRevoke(grant: UserRole): Promise<void> {
   }
 }
 
+/** 封装 asGrant 对应的辅助计算、转换或状态操作。 */
 function asGrant(row: unknown): UserRole {
   return row as UserRole
 }

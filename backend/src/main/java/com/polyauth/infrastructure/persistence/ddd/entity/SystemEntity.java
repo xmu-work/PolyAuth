@@ -1,3 +1,5 @@
+/* 文件说明：系统持久化模型或仓储，负责数据库映射与查询能力。 */
+
 package com.polyauth.infrastructure.persistence.ddd.entity;
 
 import jakarta.persistence.Column;
@@ -51,90 +53,156 @@ public class SystemEntity {
     @Column(name = "version", nullable = false)
     private Long version;
 
+    /**
+     * 获取标识。
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * 设置标识。
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /**
+     * 获取系统编码。
+     */
     public String getSystemCode() {
         return systemCode;
     }
 
+    /**
+     * 设置系统编码。
+     */
     public void setSystemCode(String systemCode) {
         this.systemCode = systemCode;
     }
 
+    /**
+     * 获取系统名称。
+     */
     public String getSystemName() {
         return systemName;
     }
 
+    /**
+     * 设置系统名称。
+     */
     public void setSystemName(String systemName) {
         this.systemName = systemName;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     public String getCallbackUrl() {
         return callbackUrl;
     }
 
+    /**
+     * 更新目标属性并保持状态一致。
+     */
     public void setCallbackUrl(String callbackUrl) {
         this.callbackUrl = callbackUrl;
     }
 
+    /**
+     * 获取应用密钥。
+     */
     public String getAppSecret() {
         return appSecret;
     }
 
+    /**
+     * 设置应用密钥。
+     */
     public void setAppSecret(String appSecret) {
         this.appSecret = appSecret;
     }
 
+    /**
+     * 获取状态。
+     */
     public String getStatus() {
         return status;
     }
 
+    /**
+     * 设置状态。
+     */
     public void setStatus(String status) {
         this.status = status;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     public Integer getIsDeleted() {
         return isDeleted;
     }
 
+    /**
+     * 更新目标属性并保持状态一致。
+     */
     public void setIsDeleted(Integer isDeleted) {
         this.isDeleted = isDeleted;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     public String getDescription() {
         return description;
     }
 
+    /**
+     * 更新目标属性并保持状态一致。
+     */
     public void setDescription(String description) {
         this.description = description;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /**
+     * 更新目标属性并保持状态一致。
+     */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
     }
 
+    /**
+     * 更新目标属性并保持状态一致。
+     */
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     public Long getVersion() {
         return version;
     }
 
+    /**
+     * 更新目标属性并保持状态一致。
+     */
     public void setVersion(Long version) {
         this.version = version;
     }

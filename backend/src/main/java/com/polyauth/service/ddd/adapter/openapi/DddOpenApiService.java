@@ -1,3 +1,5 @@
+/* 文件说明：DddOpenApiService 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.service.ddd.adapter.openapi;
 
 import com.polyauth.service.port.openapi.OpenApiUseCase;
@@ -15,6 +17,9 @@ public class DddOpenApiService implements OpenApiUseCase {
 
     private final com.polyauth.service.ddd.application.usecase.OpenApiAuthenticator authenticator;
 
+    /**
+     * 验证目标条件并在不满足时拒绝当前操作。
+     */
     @Override
     public void verify(String appId, String timestamp, String nonce, String signature) {
         authenticator.verify(appId, timestamp, nonce, signature);

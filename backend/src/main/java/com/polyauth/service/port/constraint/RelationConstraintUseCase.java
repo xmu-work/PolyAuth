@@ -1,3 +1,5 @@
+/* 文件说明：RelationConstraintUseCase 负责RelationConstraint相关职责。 */
+
 package com.polyauth.service.port.constraint;
 
 import com.polyauth.service.functional.constraint.ConstraintType;

@@ -1,3 +1,5 @@
+<!-- 文件说明：权限树卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { Expand, Fold, Grid, Menu, Search } from '@element-plus/icons-vue'
@@ -77,6 +79,7 @@ watch([searchText, typeFilter], async ([keyword, type]) => {
   }
 })
 
+/** 封装 permissionTypeLabel 对应的辅助计算、转换或状态操作。 */
 function permissionTypeLabel(permission: Permission): string {
   if (isSystemLoginPermission(permission)) {
     return '登录权限'
@@ -84,11 +87,13 @@ function permissionTypeLabel(permission: Permission): string {
   return permission.permissionType === 'MENU' ? '菜单' : '按钮'
 }
 
+/** 切换目标布尔状态。 */
 function toggleExpand(): void {
   expandAll.value = !expandAll.value
   treeKey.value += 1
 }
 
+/** 重置筛选。 */
 function resetFilters(): void {
   searchText.value = ''
   typeFilter.value = 'ALL'

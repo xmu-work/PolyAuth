@@ -1,3 +1,5 @@
+/* 文件说明：AesNameCipher 属于基础设施实现，负责AesNameCipher相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.crypto;
 
 import com.polyauth.service.ddd.application.port.NameCipher;
@@ -32,6 +34,9 @@ public class AesNameCipher implements NameCipher, AccountCrypto {
     @Value("${crypto.hmac-key}")
     private String hmacKey;
 
+    /**
+     * 解密并返回处理结果。
+     */
     @Override
     public String decrypt(String encrypted) {
         try {
@@ -51,6 +56,9 @@ public class AesNameCipher implements NameCipher, AccountCrypto {
         }
     }
 
+    /**
+     * 加密并返回处理结果。
+     */
     @Override
     public String encrypt(String plaintext) {
         try {
@@ -70,11 +78,17 @@ public class AesNameCipher implements NameCipher, AccountCrypto {
         }
     }
 
+    /**
+     * 计算哈希并返回处理结果。
+     */
     @Override
     public String hash(String value) {
         return hmac(hmacKey, value);
     }
 
+    /**
+     * 封装 hmac 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public String hmac(String secret, String value) {
         try {
@@ -93,11 +107,17 @@ public class AesNameCipher implements NameCipher, AccountCrypto {
         }
     }
 
+    /**
+     * 计算哈希密码。
+     */
     @Override
     public String hashPassword(String password) {
         return BCRYPT.encode(password);
     }
 
+    /**
+     * 脱敏名称。
+     */
     @Override
     public String maskName(String name) {
         if (name == null || name.isEmpty()) {
@@ -107,6 +127,9 @@ public class AesNameCipher implements NameCipher, AccountCrypto {
                 ? name : name.charAt(0) + "*".repeat(name.length() - 1);
     }
 
+    /**
+     * 脱敏电话。
+     */
     @Override
     public String maskPhone(String phone) {
         if (phone == null || phone.length() < 7) {
@@ -116,6 +139,9 @@ public class AesNameCipher implements NameCipher, AccountCrypto {
                 + phone.substring(phone.length() - 4);
     }
 
+    /**
+     * 封装 keySpec 对应的辅助计算、转换或状态操作。
+     */
     private SecretKeySpec keySpec(boolean versioned) throws Exception {
         if (versioned) {
             return new SecretKeySpec(

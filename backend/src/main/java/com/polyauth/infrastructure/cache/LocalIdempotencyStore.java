@@ -1,3 +1,5 @@
+/* 文件说明：LocalIdempotencyStore 属于基础设施实现，负责LocalIdempotencyStore相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.cache;
 
 import com.polyauth.service.ddd.application.port.IdempotencyStore;
@@ -15,6 +17,9 @@ public class LocalIdempotencyStore implements IdempotencyStore {
 
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
 
+    /**
+     * 封装 acquire 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public synchronized Status acquire(String key, String fingerprint,
                                        long ttlSeconds) {
@@ -35,6 +40,9 @@ public class LocalIdempotencyStore implements IdempotencyStore {
         return current.completed() ? Status.COMPLETED : Status.IN_PROGRESS;
     }
 
+    /**
+     * 封装 complete 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public synchronized void complete(String key, int status, String response,
                                       long ttlSeconds) {
@@ -46,12 +54,18 @@ public class LocalIdempotencyStore implements IdempotencyStore {
         }
     }
 
+    /**
+     * 获取响应。
+     */
     @Override
     public String getResponse(String key) {
         Entry current = entries.get(key);
         return current == null ? null : current.response();
     }
 
+    /**
+     * 封装 release 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public synchronized void release(String key) {
         Entry current = entries.get(key);

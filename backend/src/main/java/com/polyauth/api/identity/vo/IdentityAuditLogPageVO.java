@@ -1,3 +1,5 @@
+/* 文件说明：IdentityAuditLogPageVO 接口数据模型，用于在 HTTP 边界传递身份审计日志页面相关字段。 */
+
 package com.polyauth.api.identity.vo;
 
 import com.polyauth.service.port.identity.IdentityAuditLogData;

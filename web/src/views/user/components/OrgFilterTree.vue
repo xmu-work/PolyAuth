@@ -1,3 +1,5 @@
+<!-- 文件说明：组织筛选组件，负责层级数据展示、选择与联动。 -->
+
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { Refresh } from '@element-plus/icons-vue'
@@ -35,6 +37,7 @@ const rootError = ref<string | null>(null)
 const rootCount = ref(-1)
 const treeData = ref<OrgTreeNode[]>([])
 
+/** 加载树。 */
 async function loadTree(): Promise<void> {
   initializing.value = true
   rootError.value = null
@@ -51,6 +54,7 @@ async function loadTree(): Promise<void> {
   }
 }
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 function handleNodeClick(data: { id?: number }): void {
   const id = data.id
   if (id === undefined) {
@@ -65,6 +69,7 @@ function handleNodeClick(data: { id?: number }): void {
   emit('select', id)
 }
 
+/** 封装 reloadTree 对应的辅助计算、转换或状态操作。 */
 async function reloadTree(): Promise<void> {
   treeKey.value += 1
   await loadTree()

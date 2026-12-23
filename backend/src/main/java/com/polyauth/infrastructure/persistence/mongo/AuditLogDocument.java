@@ -1,3 +1,5 @@
+/* 文件说明：AuditLogDocument 属于基础设施实现，负责AuditLogDocument相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.mongo;
 
 import lombok.Data;

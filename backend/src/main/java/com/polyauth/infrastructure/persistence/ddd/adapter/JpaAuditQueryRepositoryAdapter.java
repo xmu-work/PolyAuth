@@ -1,3 +1,5 @@
+/* 文件说明：JpaAuditQueryRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.model.AuditEntry;
@@ -33,6 +35,9 @@ public class JpaAuditQueryRepositoryAdapter implements AuditQueryRepository {
         this.repository = repository;
     }
 
+    /**
+     * 查找页面。
+     */
     @Override
     public DomainPage<AuditEntry> findPage(AuditQuery query, int page, int pageSize) {
         Page<AuditLogEntity> result = repository.findAll(specification(query),
@@ -42,6 +47,9 @@ public class JpaAuditQueryRepositoryAdapter implements AuditQueryRepository {
                 result.getContent().stream().map(this::toDomain).toList());
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<AuditEntry> findForExport(AuditQuery query, int maxRows) {
         return repository.findAll(specification(query),
@@ -50,6 +58,9 @@ public class JpaAuditQueryRepositoryAdapter implements AuditQueryRepository {
                 .getContent().stream().map(this::toDomain).toList();
     }
 
+    /**
+     * 封装 specification 对应的辅助计算、转换或状态操作。
+     */
     private Specification<AuditLogEntity> specification(AuditQuery query) {
         return (root, criteriaQuery, builder) -> {
             java.util.List<jakarta.persistence.criteria.Predicate> predicates =
@@ -87,6 +98,9 @@ public class JpaAuditQueryRepositoryAdapter implements AuditQueryRepository {
         };
     }
 
+    /**
+     * 转换为domain。
+     */
     private AuditEntry toDomain(AuditLogEntity entity) {
         return new AuditEntry(entity.getLogId(), entity.getLogType(),
                 entity.getUserId(), entity.getUsername(), entity.getAction(),

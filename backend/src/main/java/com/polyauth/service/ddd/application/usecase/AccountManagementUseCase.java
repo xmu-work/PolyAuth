@@ -1,3 +1,5 @@
+/* 文件说明：账号管理用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
@@ -258,6 +260,9 @@ public class AccountManagementUseCase {
         return vo;
     }
 
+    /**
+     * 校验目标前提，不满足时抛出业务错误。
+     */
     private UserAccount require(Long userId) {
         return userRepository.findById(userId)
                 .filter(item -> !item.deleted())
@@ -266,11 +271,17 @@ public class AccountManagementUseCase {
                         "用户不存在: " + userId));
     }
 
+    /**
+     * 撤销授权。
+     */
     private void revokeGrant(RoleGrant grant, Instant now) {
         grant.revoke(now);
         roleGrantRepository.save(grant);
     }
 
+    /**
+     * 读取当前存储状态并生成独立快照。
+     */
     private Map<String, Object> snapshot(UserAccount user) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("userId", user.id());
@@ -281,6 +292,9 @@ public class AccountManagementUseCase {
         return result;
     }
 
+    /**
+     * 封装与分配快照相关的辅助处理能力。
+     */
     private Map<String, Object> assignmentSnapshot(UserAccount user) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("userId", user.id());
@@ -289,6 +303,9 @@ public class AccountManagementUseCase {
         return result;
     }
 
+    /**
+     * 封装 now 对应的辅助计算、转换或状态操作。
+     */
     private LocalDateTime now() {
         return LocalDateTime.ofInstant(clock.instant(), clock.getZone());
     }

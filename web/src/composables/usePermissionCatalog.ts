@@ -1,3 +1,5 @@
+/* 文件说明：usePermissionCatalog组合式函数，封装该业务域可复用的状态与交互逻辑。 */
+
 import { ref } from 'vue'
 import { listPermissions } from '@/api/system.api'
 import type { Permission, System } from '@/types/system.types'
@@ -11,6 +13,7 @@ export function usePermissionCatalog() {
   const error = ref<string | null>(null)
   let requestVersion = 0
 
+  /** 选择系统。 */
   async function selectSystem(systemId: number): Promise<void> {
     const version = ++requestVersion
     selectedSystemId.value = systemId

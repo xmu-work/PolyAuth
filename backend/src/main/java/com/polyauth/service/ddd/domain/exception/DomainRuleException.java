@@ -1,3 +1,5 @@
+/* 文件说明：DomainRuleException 负责DomainRuleException相关职责。 */
+
 package com.polyauth.service.ddd.domain.exception;
 
 /**

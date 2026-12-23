@@ -1,3 +1,5 @@
+/* 文件说明：Pbkdf2PasswordVerifier 属于基础设施实现，负责Pbkdf2PasswordVerifier相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.crypto;
 
 import com.polyauth.service.ddd.application.port.PasswordVerifier;
@@ -20,6 +22,9 @@ public class Pbkdf2PasswordVerifier implements PasswordVerifier {
     private static final int KEY_LENGTH = 256;
     private static final BCryptPasswordEncoder BCRYPT = new BCryptPasswordEncoder(12);
 
+    /**
+     * 验证目标条件并在不满足时拒绝当前操作。
+     */
     @Override
     public boolean verify(String rawPassword, String storedHash) {
         if (rawPassword == null || storedHash == null) {
@@ -50,6 +55,9 @@ public class Pbkdf2PasswordVerifier implements PasswordVerifier {
                 expected, derive(rawPassword, salt, LEGACY_ITERATIONS));
     }
 
+    /**
+     * 派生并返回处理结果。
+     */
     private byte[] derive(String password, byte[] salt, int iterations) {
         try {
             SecretKeyFactory factory = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");

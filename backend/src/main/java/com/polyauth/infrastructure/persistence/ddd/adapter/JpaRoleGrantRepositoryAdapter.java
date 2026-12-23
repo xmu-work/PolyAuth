@@ -1,3 +1,5 @@
+/* 文件说明：JpaRoleGrantRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.model.RoleGrant;
@@ -31,12 +33,18 @@ public class JpaRoleGrantRepositoryAdapter implements RoleGrantRepository {
         this.signatureService = signatureService;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<RoleGrant> findByUserIdAndRoleId(Long userId, Long roleId) {
         return repository.findByUserIdAndRoleId(userId, roleId)
                 .map(this::toDomainVerified);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<RoleGrant> findByUserId(Long userId) {
         return repository.findByUserIdOrderByIdAsc(userId).stream()
@@ -44,6 +52,9 @@ public class JpaRoleGrantRepositoryAdapter implements RoleGrantRepository {
                 .toList();
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<RoleGrant> findByRoleId(Long roleId) {
         return repository.findByRoleIdOrderByIdAsc(roleId).stream()
@@ -51,6 +62,9 @@ public class JpaRoleGrantRepositoryAdapter implements RoleGrantRepository {
                 .toList();
     }
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     @Override
     public RoleGrant save(RoleGrant grant) {
         RoleGrantEntity entity = RoleGrantMapper.toEntity(grant);
@@ -60,6 +74,9 @@ public class JpaRoleGrantRepositoryAdapter implements RoleGrantRepository {
         return toDomainVerified(repository.save(entity));
     }
 
+    /**
+     * 转换为domainverified。
+     */
     private RoleGrant toDomainVerified(RoleGrantEntity entity) {
         boolean trusted = signatureService.verifyUserRole(
                 entity.getSignature(), entity.getUserId(), entity.getRoleId(),

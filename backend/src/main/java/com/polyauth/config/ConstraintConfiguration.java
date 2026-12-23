@@ -1,3 +1,5 @@
+/* 文件说明：ConstraintConfiguration 负责应用运行所需的相关配置与组件装配。 */
+
 package com.polyauth.config;
 
 import com.polyauth.service.functional.constraint.CardinalityConstraintRule;
@@ -16,16 +18,25 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ConstraintConfiguration {
 
+    /**
+     * 封装 cardinalityConstraintRule 对应的辅助计算、转换或状态操作。
+     */
     @Bean
     public ConstraintRule cardinalityConstraintRule() {
         return new CardinalityConstraintRule();
     }
 
+    /**
+     * 封装 mutualExclusionConstraintRule 对应的辅助计算、转换或状态操作。
+     */
     @Bean
     public ConstraintRule mutualExclusionConstraintRule() {
         return new MutualExclusionConstraintRule();
     }
 
+    /**
+     * 封装 coexistenceConstraintRule 对应的辅助计算、转换或状态操作。
+     */
     @Bean
     public ConstraintRule coexistenceConstraintRule() {
         return new CoexistenceConstraintRule();

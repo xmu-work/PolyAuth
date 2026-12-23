@@ -1,3 +1,5 @@
+/* 文件说明：JpaTokenSessionRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.model.TokenSession;
@@ -28,16 +30,25 @@ public class JpaTokenSessionRepositoryAdapter implements TokenSessionRepository 
         this.repository = repository;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<TokenSession> findByTokenHash(String tokenHash) {
         return repository.findByTokenHash(tokenHash).map(TokenSessionMapper::toDomain);
     }
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     @Override
     public void save(TokenSession session) {
         repository.save(TokenSessionMapper.toEntity(session));
     }
 
+    /**
+     * 撤销目标对象已获得的权限、角色或会话。
+     */
     @Override
     public void revokeAllForUser(Long userId, Instant now) {
         repository.findByUserIdAndStatus(userId, "ACTIVE").forEach(entity -> {

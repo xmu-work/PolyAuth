@@ -1,9 +1,13 @@
+/* 文件说明：workspaceStorage工具模块，集中实现可复用且与页面解耦的处理逻辑。 */
+
 const WORKSPACE_STORAGE_PREFIX = 'iam.workspace.'
 
+/** 获取存储密钥。 */
 function getStorageKey(key: string): string {
   return `${WORKSPACE_STORAGE_PREFIX}${key}`
 }
 
+/** 读取目标数据并返回给调用方。 */
 export function readWorkspaceValue<T>(key: string, fallback: T): T {
   try {
     const raw = localStorage.getItem(getStorageKey(key))
@@ -13,6 +17,7 @@ export function readWorkspaceValue<T>(key: string, fallback: T): T {
   }
 }
 
+/** 把目标内容写入指定存储位置。 */
 export function writeWorkspaceValue<T>(key: string, value: T): void {
   try {
     localStorage.setItem(getStorageKey(key), JSON.stringify(value))
@@ -21,6 +26,7 @@ export function writeWorkspaceValue<T>(key: string, value: T): void {
   }
 }
 
+/** 移除目标对象或解除对应关系。 */
 export function removeWorkspaceValue(key: string): void {
   try {
     localStorage.removeItem(getStorageKey(key))

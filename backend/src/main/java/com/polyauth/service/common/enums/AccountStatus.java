@@ -1,3 +1,5 @@
+/* 文件说明：AccountStatus 负责账号状态相关职责。 */
+
 package com.polyauth.service.common.enums;
 
 import lombok.Getter;
@@ -25,6 +27,9 @@ public enum AccountStatus {
         this.description = description;
     }
 
+    /**
+     * 封装 fromCode 对应的辅助计算、转换或状态操作。
+     */
     public static AccountStatus fromCode(String code) {
         return Arrays.stream(values())
                 .filter(e -> e.code.equals(code))

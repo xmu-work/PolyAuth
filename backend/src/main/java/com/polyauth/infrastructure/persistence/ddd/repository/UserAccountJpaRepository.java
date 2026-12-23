@@ -1,3 +1,5 @@
+/* 文件说明：UserAccountJpa持久化模型或仓储，负责数据库映射与查询能力。 */
+
 package com.polyauth.infrastructure.persistence.ddd.repository;
 
 import com.polyauth.infrastructure.persistence.ddd.entity.UserAccountEntity;
@@ -15,8 +17,14 @@ import java.util.Optional;
  */
 public interface UserAccountJpaRepository extends JpaRepository<UserAccountEntity, Long> {
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     Optional<UserAccountEntity> findByUserNoAndIsDeleted(String userNo, Integer isDeleted);
 
+    /**
+     * 查找页面。
+     */
     @Query("""
             select user from UserAccountEntity user
             where user.isDeleted = 0
@@ -30,6 +38,9 @@ public interface UserAccountJpaRepository extends JpaRepository<UserAccountEntit
             String accountStatus,
             Pageable pageable);
 
+    /**
+     * 查找全部有效。
+     */
     @Query("""
             select user from UserAccountEntity user
             where user.isDeleted = 0
@@ -42,5 +53,8 @@ public interface UserAccountJpaRepository extends JpaRepository<UserAccountEntit
             @Param("accountStatus")
             String accountStatus);
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     List<UserAccountEntity> findByOrgIdAndIsDeleted(Long orgId, Integer isDeleted);
 }

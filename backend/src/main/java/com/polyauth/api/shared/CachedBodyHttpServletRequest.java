@@ -1,3 +1,5 @@
+/* 文件说明：CachedBodyHttpServletRequest 负责CachedBodyHttpServletRequest相关职责。 */
+
 package com.polyauth.api.shared;
 
 import jakarta.servlet.ReadListener;
@@ -27,30 +29,48 @@ final class CachedBodyHttpServletRequest extends HttpServletRequestWrapper {
         this.charset = encoding == null ? StandardCharsets.UTF_8 : Charset.forName(encoding);
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     @Override
     public ServletInputStream getInputStream() {
         ByteArrayInputStream input = new ByteArrayInputStream(body);
         return new ServletInputStream() {
+            /**
+             * 判断当前对象是否满足 isFinished 所描述的条件。
+             */
             @Override
             public boolean isFinished() {
                 return input.available() == 0;
             }
 
+            /**
+             * 判断当前对象是否满足 isReady 所描述的条件。
+             */
             @Override
             public boolean isReady() {
                 return true;
             }
 
+            /**
+             * 更新目标属性并保持状态一致。
+             */
             @Override
             public void setReadListener(ReadListener readListener) {
                 throw new UnsupportedOperationException("异步读取未启用");
             }
 
+            /**
+             * 读取目标数据并返回给调用方。
+             */
             @Override
             public int read() {
                 return input.read();
             }
 
+            /**
+             * 读取目标数据并返回给调用方。
+             */
             @Override
             public int read(byte[] bytes, int offset, int length) {
                 return input.read(bytes, offset, length);
@@ -58,6 +78,9 @@ final class CachedBodyHttpServletRequest extends HttpServletRequestWrapper {
         };
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     @Override
     public BufferedReader getReader() {
         return new BufferedReader(new InputStreamReader(getInputStream(), charset));

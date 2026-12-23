@@ -1,3 +1,5 @@
+/* 文件说明：usePermissionSync组合式函数，封装该业务域可复用的状态与交互逻辑。 */
+
 import { onBeforeUnmount, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { PERMISSION_POLL_INTERVAL } from '@/constants'
@@ -12,6 +14,7 @@ export function usePermissionSync(): void {
   let timer: number | null = null
   let polling = false
 
+  /** 轮询权限同步结果，直到完成或达到终止条件。 */
   async function poll(): Promise<void> {
     if (polling || document.visibilityState === 'hidden') {
       return

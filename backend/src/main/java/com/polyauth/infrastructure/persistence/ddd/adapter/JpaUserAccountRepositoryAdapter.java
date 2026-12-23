@@ -1,3 +1,5 @@
+/* 文件说明：JpaUserAccountRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.model.UserAccount;
@@ -34,16 +36,25 @@ public class JpaUserAccountRepositoryAdapter implements UserAccountRepository {
         this.signatureService = signatureService;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<UserAccount> findById(Long userId) {
         return repository.findById(userId).map(this::toDomainVerified);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<UserAccount> findByUserNo(String userNo) {
         return repository.findByUserNoAndIsDeleted(userNo, 0).map(this::toDomainVerified);
     }
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     @Override
     public UserAccount save(UserAccount user) {
         UserAccountEntity entity = repository.save(UserAccountMapper.toEntity(user));
@@ -55,6 +66,9 @@ public class JpaUserAccountRepositoryAdapter implements UserAccountRepository {
         return toDomainVerified(repository.save(entity));
     }
 
+    /**
+     * 查找页面。
+     */
     @Override
     public DomainPage<UserAccount> findPage(int page, int pageSize, Long orgId,
                                             String accountStatus) {
@@ -66,6 +80,9 @@ public class JpaUserAccountRepositoryAdapter implements UserAccountRepository {
                         .toList());
     }
 
+    /**
+     * 查找全部有效。
+     */
     @Override
     public List<UserAccount> findAllActive(Long orgId, String accountStatus) {
         return repository.findAllActive(orgId, accountStatus).stream()
@@ -73,6 +90,9 @@ public class JpaUserAccountRepositoryAdapter implements UserAccountRepository {
                 .toList();
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<UserAccount> findByOrgId(Long orgId) {
         return repository.findByOrgIdAndIsDeleted(orgId, 0).stream()
@@ -80,6 +100,9 @@ public class JpaUserAccountRepositoryAdapter implements UserAccountRepository {
                 .toList();
     }
 
+    /**
+     * 转换为domainverified。
+     */
     private UserAccount toDomainVerified(UserAccountEntity entity) {
         boolean trusted = signatureService.verifyUser(
                 entity.getSignature(), entity.getId(), entity.getUserNo(),

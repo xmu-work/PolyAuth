@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证OrganizationService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.organization;
 
 import com.polyauth.service.common.enums.ErrorCode;
@@ -36,6 +38,9 @@ class OrganizationServiceTest {
     @InjectMocks
     private OrganizationService service;
 
+    /**
+     * 封装与组织相关的辅助处理能力。
+     */
     private static IamOrg org(Long id, Long parentId, String ancestors, String type, int level) {
         IamOrg o = new IamOrg();
         o.setId(id);
@@ -49,10 +54,16 @@ class OrganizationServiceTest {
         return o;
     }
 
+    /**
+     * 从业务异常中读取稳定的业务错误码。
+     */
     private static int code(Throwable e) {
         return ((BusinessException) e).getCode();
     }
 
+    /**
+     * 验证“createRootAndChildComputeAncestors”所描述的业务场景。
+     */
     @Test
     void createRootAndChildComputeAncestors() {
         IamOrg hq = org(1L, null, "0", "HQ", 1);
@@ -69,6 +80,9 @@ class OrganizationServiceTest {
         assertThat(branch.getSortNo()).isEqualTo(3);
     }
 
+    /**
+     * 验证“createRejectsLevelMismatchDuplicateAndLowerParent”所描述的业务场景。
+     */
     @Test
     void createRejectsLevelMismatchDuplicateAndLowerParent() {
         IamOrg dept = org(3L, 2L, "0,1,2", "DEPT", 3);
@@ -87,6 +101,9 @@ class OrganizationServiceTest {
         verify(orgRepository, never()).save(any());
     }
 
+    /**
+     * 验证“treeWithoutRootReturnsTopLevelAndWithRootReturnsSubtree”所描述的业务场景。
+     */
     @Test
     void treeWithoutRootReturnsTopLevelAndWithRootReturnsSubtree() {
         IamOrg hq = org(1L, null, "0", "HQ", 1);
@@ -103,6 +120,9 @@ class OrganizationServiceTest {
         assertThat(service.getOrgTree(2L)).containsExactly(branch, dept).doesNotContain(other);
     }
 
+    /**
+     * 验证“childrenRequireExistingParent”所描述的业务场景。
+     */
     @Test
     void childrenRequireExistingParent() {
         IamOrg hq = org(1L, null, "0", "HQ", 1);
@@ -116,6 +136,9 @@ class OrganizationServiceTest {
                 .satisfies(e -> assertThat(code(e)).isEqualTo(ErrorCode.RESOURCE_NOT_FOUND.getCode()));
     }
 
+    /**
+     * 验证“moveUpdatesNodeAndDescendantAncestors”所描述的业务场景。
+     */
     @Test
     void moveUpdatesNodeAndDescendantAncestors() {
         IamOrg dept = org(3L, 2L, "0,1,2", "DEPT", 3);
@@ -135,6 +158,9 @@ class OrganizationServiceTest {
         assertThat(prefixLookalike.getAncestors()).isEqualTo("0,1,2,30");
     }
 
+    /**
+     * 验证“moveRejectsCycleSelfAndCrossLevel”所描述的业务场景。
+     */
     @Test
     void moveRejectsCycleSelfAndCrossLevel() {
         IamOrg branch = org(2L, 1L, "0,1", "BRANCH", 2);

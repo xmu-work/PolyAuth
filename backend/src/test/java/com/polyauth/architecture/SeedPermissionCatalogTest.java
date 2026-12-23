@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证初始化数据权限目录相关行为与边界约束。 */
+
 package com.polyauth.architecture;
 
 import org.junit.jupiter.api.DisplayName;
@@ -64,6 +66,9 @@ class SeedPermissionCatalogTest {
         assertThat(sql).doesNotContain("(20029, 1,");
     }
 
+    /**
+     * 读取目标数据并返回给调用方。
+     */
     private String readSeedSql() throws IOException {
         Path workingDirectory = Path.of(System.getProperty("user.dir"));
         Path seedPath = Files.exists(workingDirectory.resolve("src/main/resources/db/seed.sql"))

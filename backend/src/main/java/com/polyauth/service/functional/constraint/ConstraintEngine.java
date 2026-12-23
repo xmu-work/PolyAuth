@@ -1,3 +1,5 @@
+/* 文件说明：ConstraintEngine 负责ConstraintEngine相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 import org.springframework.stereotype.Component;
@@ -50,6 +52,9 @@ public class ConstraintEngine {
                 .findFirst();
     }
 
+    /**
+     * 封装 evaluateFact 对应的辅助计算、转换或状态操作。
+     */
     private Optional<ConstraintViolation> evaluateFact(ConstraintContext context,
                                                        ConstraintFact fact) {
         return rules.stream()

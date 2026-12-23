@@ -1,3 +1,5 @@
+/* 文件说明：定义common相关的前端 TypeScript 数据契约。 */
+
 /**
  * 统一响应包与分页结构（契约 4.4）
  * Result 标注 @JsonInclude(NON_NULL)：data/requestId 为 null 时字段整体缺失（契约 3.4），一律可选

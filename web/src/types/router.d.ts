@@ -1,3 +1,5 @@
+/* 文件说明：定义路由相关的前端 TypeScript 数据契约。 */
+
 import 'vue-router'
 
 export {}

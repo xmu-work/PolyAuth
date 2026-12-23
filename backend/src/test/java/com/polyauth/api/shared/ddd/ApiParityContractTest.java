@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证ApiParityContract相关行为与边界约束。 */
+
 package com.polyauth.api.shared.ddd;
 
 import org.junit.jupiter.api.DisplayName;
@@ -116,6 +118,9 @@ class ApiParityContractTest {
         this.handlerMapping = handlerMapping;
     }
 
+    /**
+     * 验证“FR-01~FR-49 OOP 必须覆盖结构化后端的全部外部端点”场景。
+     */
     @Test
     @DisplayName("FR-01~FR-49 OOP 必须覆盖结构化后端的全部外部端点")
     void oopRegistersEveryStructuredEndpoint() {
@@ -143,6 +148,9 @@ class ApiParityContractTest {
                 .doesNotContainAnyElementsOf(REMOVED_DATA_PERMISSION_ENDPOINTS);
     }
 
+    /**
+     * 验证“除契约约定的 JSON Body 入口外，其余端点均不得使用 @RequestBody”场景。
+     */
     @Test
     @DisplayName("除契约约定的 JSON Body 入口外，其余端点均不得使用 @RequestBody")
     void onlyContractJsonBodyEndpointsUseRequestBody() {

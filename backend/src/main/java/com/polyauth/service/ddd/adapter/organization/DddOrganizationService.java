@@ -1,3 +1,5 @@
+/* 文件说明：DddOrganizationService 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.service.ddd.adapter.organization;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamOrg;
@@ -19,38 +21,59 @@ public class DddOrganizationService implements OrganizationUseCase {
 
     private final com.polyauth.service.ddd.application.usecase.OrganizationUseCase useCase;
 
+    /**
+     * 创建组织。
+     */
     @Override
     public IamOrg createOrg(String orgCode, String orgName, String orgType, Integer orgLevel,
                             Long parentId, Integer sortNo) {
         return toEntity(useCase.create(orgCode, orgName, orgType, orgLevel, parentId, sortNo, null));
     }
 
+    /**
+     * 更新组织。
+     */
     @Override
     public IamOrg updateOrg(Long orgId, String orgName, Integer sortNo, Long leaderUserId,
                             String status, Long operatorId) {
         return toEntity(useCase.update(orgId, orgName, sortNo, leaderUserId, status, operatorId));
     }
 
+    /**
+     * 获取组织树。
+     */
     @Override
     public List<IamOrg> getOrgTree(Long rootId) {
         return useCase.tree(rootId).stream().map(this::toEntity).toList();
     }
 
+    /**
+     * 获取组织。
+     */
     @Override
     public IamOrg getOrg(Long orgId) {
         return toEntity(useCase.get(orgId));
     }
 
+    /**
+     * 封装 moveOrg 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public IamOrg moveOrg(Long orgId, Long newParentId) {
         return toEntity(useCase.move(orgId, newParentId, null));
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     @Override
     public List<IamOrg> getChildren(Long parentId) {
         return useCase.children(parentId).stream().map(this::toEntity).toList();
     }
 
+    /**
+     * 转换为entity。
+     */
     private IamOrg toEntity(Organization org) {
         IamOrg entity = new IamOrg();
         entity.setId(org.id());

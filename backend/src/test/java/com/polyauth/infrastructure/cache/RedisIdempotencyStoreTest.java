@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证RedisIdempotencyStore相关行为与边界约束。 */
+
 package com.polyauth.infrastructure.cache;
 
 import com.polyauth.service.structured.idempotency.IdempotencyStore;
@@ -13,6 +15,9 @@ class RedisIdempotencyStoreTest {
     private CacheManager cacheManager;
     private RedisIdempotencyStore store;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         cacheManager = new ConcurrentMapCacheManager(
@@ -20,6 +25,9 @@ class RedisIdempotencyStoreTest {
         store = new RedisIdempotencyStore(cacheManager);
     }
 
+    /**
+     * 验证“acquiringNewKeyClearsStaleResponse”所描述的业务场景。
+     */
     @Test
     void acquiringNewKeyClearsStaleResponse() {
         cacheManager.getCache("idempotencyResponse").put("key", "old-response");
@@ -28,6 +36,9 @@ class RedisIdempotencyStoreTest {
         assertEquals(null, store.getResponse("key"));
     }
 
+    /**
+     * 验证“existingFingerprintWithResponseIsCompleted”所描述的业务场景。
+     */
     @Test
     void existingFingerprintWithResponseIsCompleted() {
         store.acquire("key", "fingerprint", 60);
@@ -37,6 +48,9 @@ class RedisIdempotencyStoreTest {
         assertEquals("201\nbody", store.getResponse("key"));
     }
 
+    /**
+     * 验证“differentFingerprintConflicts”所描述的业务场景。
+     */
     @Test
     void differentFingerprintConflicts() {
         store.acquire("key", "old", 60);
@@ -44,6 +58,9 @@ class RedisIdempotencyStoreTest {
         assertEquals(IdempotencyStore.Status.CONFLICT, store.acquire("key", "new", 60));
     }
 
+    /**
+     * 验证释放幂等键时会同时清理指纹与响应，并允许后续重新获取。
+     */
     @Test
     void releaseRemovesFingerprintAndResponse() {
         store.acquire("key", "fingerprint", 60);

@@ -1,3 +1,5 @@
+/* 文件说明：RelationScope 负责RelationScope相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 /**

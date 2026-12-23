@@ -1,3 +1,5 @@
+<!-- 文件说明：角色约束卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -103,6 +105,7 @@ watch(
   { immediate: true },
 )
 
+/** 按当前查询或分页条件加载数据，并同步加载与错误状态。 */
 async function load(): Promise<void> {
   loading.value = true
   try {
@@ -114,6 +117,7 @@ async function load(): Promise<void> {
   }
 }
 
+/** 处理当前表单的提交，并协调校验、请求和结果通知。 */
 async function submit(): Promise<void> {
   const itemIds = form.constraintType === 'CARDINALITY'
     ? []
@@ -149,6 +153,7 @@ async function submit(): Promise<void> {
   }
 }
 
+/** 封装 quickBind 对应的辅助计算、转换或状态操作。 */
 async function quickBind(type: 'MUTEX' | 'COEXISTENCE'): Promise<void> {
   if (!props.roleId || !peerRoleId.value) {
     ElMessage.warning('请先选择对端角色')
@@ -172,6 +177,7 @@ async function quickBind(type: 'MUTEX' | 'COEXISTENCE'): Promise<void> {
   }
 }
 
+/** 移除目标对象或解除对应关系。 */
 async function remove(row: unknown): Promise<void> {
   const view = row as RelationConstraint
   if (!view.canDelete) {
@@ -189,6 +195,7 @@ async function remove(row: unknown): Promise<void> {
   }
 }
 
+/** 重置表单。 */
 function resetForm(): void {
   form.constraintType = 'CARDINALITY'
   form.relationScope = 'USER_ROLE'

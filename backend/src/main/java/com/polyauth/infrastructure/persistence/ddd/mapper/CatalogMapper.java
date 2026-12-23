@@ -1,3 +1,5 @@
+/* 文件说明：CatalogMapper 属于基础设施实现，负责CatalogMapper相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.ddd.mapper;
 
 import com.polyauth.service.ddd.domain.model.ApiEndpoint;
@@ -13,9 +15,15 @@ import com.polyauth.infrastructure.persistence.ddd.entity.SystemEntity;
  */
 public final class CatalogMapper {
 
+    /**
+     * 创建 CatalogMapper 实例并完成对象初始化。
+     */
     private CatalogMapper() {
     }
 
+    /**
+     * 转换为domain。
+     */
     public static BusinessSystem toDomain(SystemEntity entity) {
         return BusinessSystem.restore(entity.getId(), entity.getSystemCode(),
                 entity.getSystemName(), entity.getCallbackUrl(), entity.getAppSecret(),
@@ -24,6 +32,9 @@ public final class CatalogMapper {
                 entity.getCreatedAt(), entity.getUpdatedAt(), entity.getVersion());
     }
 
+    /**
+     * 转换为entity。
+     */
     public static SystemEntity toEntity(BusinessSystem system) {
         SystemEntity entity = new SystemEntity();
         entity.setId(system.id());
@@ -40,6 +51,9 @@ public final class CatalogMapper {
         return entity;
     }
 
+    /**
+     * 转换为domain。
+     */
     public static PermissionNode toDomain(PermissionEntity entity) {
         return PermissionNode.restore(entity.getId(), entity.getSystemId(),
                 entity.getParentId(), entity.getPermissionCode(),
@@ -49,6 +63,9 @@ public final class CatalogMapper {
                 entity.getCreatedAt(), entity.getUpdatedAt());
     }
 
+    /**
+     * 转换为entity。
+     */
     public static PermissionEntity toEntity(PermissionNode node) {
         PermissionEntity entity = new PermissionEntity();
         entity.setId(node.id());
@@ -67,6 +84,9 @@ public final class CatalogMapper {
         return entity;
     }
 
+    /**
+     * 转换为domain。
+     */
     public static ApiEndpoint toDomain(ApiEntity entity) {
         return ApiEndpoint.restore(entity.getId(), entity.getSystemId(),
                 entity.getPermissionId(), entity.getApiCode(), entity.getApiName(),
@@ -74,6 +94,9 @@ public final class CatalogMapper {
                 entity.getIsDeleted() != 0, entity.getCreatedAt(), entity.getUpdatedAt());
     }
 
+    /**
+     * 转换为entity。
+     */
     public static ApiEntity toEntity(ApiEndpoint api) {
         ApiEntity entity = new ApiEntity();
         entity.setId(api.id());

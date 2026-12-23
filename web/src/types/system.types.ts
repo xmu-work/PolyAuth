@@ -1,3 +1,5 @@
+/* 文件说明：定义系统相关的前端 TypeScript 数据契约。 */
+
 import type { CommonStatusCode, OperationActionCode } from '@/constants/enums'
 
 export interface System {

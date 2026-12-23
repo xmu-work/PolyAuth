@@ -1,3 +1,5 @@
+/* 文件说明：权限目录用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
@@ -117,6 +119,9 @@ public class PermissionCatalogUseCase {
         return apiRepository.findByPermission(permissionId);
     }
 
+    /**
+     * 校验权限。
+     */
     private PermissionNode requirePermission(Long permissionId) {
         return permissionRepository.findById(permissionId)
                 .filter(item -> !item.deleted())
@@ -125,6 +130,9 @@ public class PermissionCatalogUseCase {
                         "权限不存在: " + permissionId));
     }
 
+    /**
+     * 校验接口。
+     */
     private ApiEndpoint requireApi(Long apiId) {
         return apiRepository.findById(apiId)
                 .filter(item -> !item.deleted())

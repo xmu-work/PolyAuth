@@ -1,3 +1,5 @@
+/* 文件说明：RoleType 负责角色类型相关职责。 */
+
 package com.polyauth.service.common.enums;
 
 import lombok.Getter;
@@ -23,6 +25,9 @@ public enum RoleType {
         this.description = description;
     }
 
+    /**
+     * 封装 fromCode 对应的辅助计算、转换或状态操作。
+     */
     public static RoleType fromCode(String code) {
         return Arrays.stream(values())
                 .filter(e -> e.code.equals(code))

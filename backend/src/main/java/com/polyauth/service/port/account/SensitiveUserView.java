@@ -1,3 +1,5 @@
+/* 文件说明：SensitiveUserView 负责SensitiveUser相关职责。 */
+
 package com.polyauth.service.port.account;
 
 import lombok.Data;

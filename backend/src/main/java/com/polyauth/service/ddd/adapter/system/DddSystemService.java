@@ -1,3 +1,5 @@
+/* 文件说明：DddSystemService 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.service.ddd.adapter.system;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamSystem;
@@ -19,21 +21,33 @@ public class DddSystemService implements SystemUseCase {
 
     private final com.polyauth.service.ddd.application.usecase.SystemManagementUseCase useCase;
 
+    /**
+     * 注册系统。
+     */
     @Override
     public IamSystem registerSystem(String systemCode, String systemName, String description) {
         return toEntity(useCase.register(systemCode, systemName, description));
     }
 
+    /**
+     * 查询系统。
+     */
     @Override
     public List<IamSystem> listSystems() {
         return useCase.list().stream().map(this::toEntity).toList();
     }
 
+    /**
+     * 获取系统。
+     */
     @Override
     public IamSystem getSystem(Long systemId) {
         return toEntity(useCase.get(systemId));
     }
 
+    /**
+     * 转换为entity。
+     */
     private IamSystem toEntity(BusinessSystem system) {
         IamSystem entity = new IamSystem();
         entity.setId(system.id());

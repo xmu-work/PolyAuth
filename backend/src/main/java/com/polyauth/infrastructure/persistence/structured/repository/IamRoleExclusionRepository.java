@@ -1,3 +1,5 @@
+/* 文件说明：IamRoleExclusion持久化模型或仓储，负责数据库映射与查询能力。 */
+
 package com.polyauth.infrastructure.persistence.structured.repository;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamRoleExclusion;

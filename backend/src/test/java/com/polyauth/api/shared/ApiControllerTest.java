@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证ApiController相关行为与边界约束。 */
+
 package com.polyauth.api.shared;
 
 import com.polyauth.service.structured.account.AccountService;
@@ -87,6 +89,9 @@ class ApiControllerTest {
     @MockitoBean
     private RelationConstraintUseCase relationConstraintUseCase;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         when(authService.authenticateSession("good-token"))
@@ -102,6 +107,9 @@ class ApiControllerTest {
                 .thenReturn(true);
     }
 
+    /**
+     * 验证“unregisteredApiIsDeniedByDefault”所描述的业务场景。
+     */
     @Test
     void unregisteredApiIsDeniedByDefault() throws Exception {
         when(apiService.findByRequest("/users", "POST")).thenReturn(Optional.empty());
@@ -113,6 +121,9 @@ class ApiControllerTest {
         verify(accountService, never()).createUser(any(), any(), any(), any(), any(), any());
     }
 
+    /**
+     * 验证“loginIsPublic”所描述的业务场景。
+     */
     @Test
     void loginIsPublic() throws Exception {
         LoginResponse response = new LoginResponse();
@@ -126,6 +137,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.accessToken").value("t"));
     }
 
+    /**
+     * 验证“FR-31 统一身份登录遵循课程系统外部契约”场景。
+     */
     @Test
     @DisplayName("FR-31 统一身份登录遵循课程系统外部契约")
     void identityLoginMatchesExternalContract() throws Exception {
@@ -151,6 +165,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.code").doesNotExist());
     }
 
+    /**
+     * 验证“FR-34 统一身份退出登录返回 204 且无响应体”场景。
+     */
     @Test
     @DisplayName("FR-34 统一身份退出登录返回 204 且无响应体")
     void identityLogoutReturnsNoContent() throws Exception {
@@ -159,6 +176,9 @@ class ApiControllerTest {
                 .andExpect(content().string(""));
     }
 
+    /**
+     * 验证“FR-38 当前统一身份用户返回角色与前端权限码”场景。
+     */
     @Test
     @DisplayName("FR-38 当前统一身份用户返回角色与前端权限码")
     void identityCurrentUserReturnsRolesAndPermissionCodes() throws Exception {
@@ -176,6 +196,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.data").doesNotExist());
     }
 
+    /**
+     * 验证“FR-39 当前用户前端权限码校验返回 allowed”场景。
+     */
     @Test
     @DisplayName("FR-39 当前用户前端权限码校验返回 allowed")
     void identityPermissionCheckReturnsAllowed() throws Exception {
@@ -188,6 +211,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.permission").doesNotExist());
     }
 
+    /**
+     * 验证“FR-09 统一身份部门按直接下级分页返回展开标记”场景。
+     */
     @Test
     @DisplayName("FR-09 统一身份部门按直接下级分页返回展开标记")
     void identityDepartmentsReturnDirectChildrenPage() throws Exception {
@@ -208,6 +234,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.items[0].hasChildren").value(true));
     }
 
+    /**
+     * 验证“FR-37 当前用户按 operationId 校验 API 调用权限”场景。
+     */
     @Test
     @DisplayName("FR-37 当前用户按 operationId 校验 API 调用权限")
     void identityApiPermissionUsesOperationId() throws Exception {
@@ -220,6 +249,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.allowed").value(true));
     }
 
+    /**
+     * 验证“FR-02 统一身份部门用户分页不返回联系方式”场景。
+     */
     @Test
     @DisplayName("FR-02 统一身份部门用户分页不返回联系方式")
     void identityDepartmentUsersReturnMinimalIdentityFields() throws Exception {
@@ -243,6 +275,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.items[0].email").doesNotExist());
     }
 
+    /**
+     * 验证“FR-02 统一身份用户查询只返回标识、工号和姓名”场景。
+     */
     @Test
     @DisplayName("FR-02 统一身份用户查询只返回标识、工号和姓名")
     void identityUserLookupReturnsMinimalFields() throws Exception {
@@ -258,6 +293,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.email").doesNotExist());
     }
 
+    /**
+     * 验证“FR-32 统一身份接口未登录返回字符串错误码”场景。
+     */
     @Test
     @DisplayName("FR-32 统一身份接口未登录返回字符串错误码")
     void identityEndpointsUseStringErrorCode() throws Exception {
@@ -267,6 +305,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.message").value("请先登录"));
     }
 
+    /**
+     * 验证“FR-37 不存在的 operationId 返回契约错误码”场景。
+     */
     @Test
     @DisplayName("FR-37 不存在的 operationId 返回契约错误码")
     void identityMissingOperationReturnsContractError() throws Exception {
@@ -281,6 +322,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.message").value("没有找到对应的 API 操作。"));
     }
 
+    /**
+     * 验证“FR-45 统一身份审计日志查询与写入遵循外部契约且使用字符串错误码”场景。
+     */
     @Test
     @DisplayName("FR-45 统一身份审计日志查询与写入遵循外部契约且使用字符串错误码")
     void identityAuditLogsQueryAndWriteFollowContract() throws Exception {
@@ -358,6 +402,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.message").value("你没有查看课程日志的权限。"));
     }
 
+    /**
+     * 验证“tokenIsRequiredForRoleApi”所描述的业务场景。
+     */
     @Test
     void tokenIsRequiredForRoleApi() throws Exception {
         mvc.perform(get("/roles")).andExpect(status().isUnauthorized());
@@ -365,6 +412,9 @@ class ApiControllerTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    /**
+     * 验证“registeredApiWithoutPermissionIs403”所描述的业务场景。
+     */
     @Test
     void registeredApiWithoutPermissionIs403() throws Exception {
         IamApi api = new IamApi();
@@ -380,6 +430,9 @@ class ApiControllerTest {
         verify(accountService, never()).changeStatus(any(), any(), any(), any());
     }
 
+    /**
+     * 验证“registeredApiWithPermissionPasses”所描述的业务场景。
+     */
     @Test
     void registeredApiWithPermissionPasses() throws Exception {
         IamApi api = new IamApi();
@@ -393,6 +446,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.data.length()").value(1));
     }
 
+    /**
+     * 验证“userEndpoints”所描述的业务场景。
+     */
     @Test
     void userEndpoints() throws Exception {
         IamUser user = new IamUser();
@@ -426,6 +482,9 @@ class ApiControllerTest {
                 .andExpect(status().isOk());
     }
 
+    /**
+     * 验证“idempotencyFingerprintIncludesCaller”所描述的业务场景。
+     */
     @Test
     void idempotencyFingerprintIncludesCaller() throws Exception {
         when(authService.authenticateSession("second-token"))
@@ -447,6 +506,9 @@ class ApiControllerTest {
         Assertions.assertNotEquals(fingerprints.getAllValues().get(0), fingerprints.getAllValues().get(1));
     }
 
+    /**
+     * 验证“roleAssignmentAndPermissionEndpoints”所描述的业务场景。
+     */
     @Test
     void roleAssignmentAndPermissionEndpoints() throws Exception {
         when(roleService.grantRole(eq(1L), eq(2L), isNull(), eq(1L), isNull())).thenReturn(new IamUserRole());
@@ -470,6 +532,9 @@ class ApiControllerTest {
         verify(roleService).bindRolePermissions(2L, List.of(10003L, 20001L), "VIEW", 1L);
     }
 
+    /**
+     * 验证“FR-13 新建角色支持逗号分隔的多个父角色”场景。
+     */
     @Test
     @DisplayName("FR-13 新建角色支持逗号分隔的多个父角色")
     void roleCreateAcceptsMultipleParents() throws Exception {
@@ -487,6 +552,9 @@ class ApiControllerTest {
         verify(roleService).createRole("AUD", "审计", "FUNC", null, List.of(2L, 3L));
     }
 
+    /**
+     * 验证“FR-13 角色更新使用 JSON 请求体”场景。
+     */
     @Test
     @DisplayName("FR-13 角色更新使用 JSON 请求体")
     void roleUpdateUsesJsonRequestBody() throws Exception {
@@ -513,6 +581,9 @@ class ApiControllerTest {
         verify(roleService).updateRole(2L, "新任角色", "更新说明", "ACTIVE", List.of(3L), 1L);
     }
 
+    /**
+     * 验证“systemPermissionAndApiEndpoints”所描述的业务场景。
+     */
     @Test
     void systemPermissionAndApiEndpoints() throws Exception {
         when(systemService.registerSystem("OA", "办公", null)).thenReturn(new IamSystem());
@@ -566,6 +637,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.data[0].publicKey").doesNotExist());
     }
 
+    /**
+     * 验证“organizationEndpointsUseOrganizationResource”所描述的业务场景。
+     */
     @Test
     void organizationEndpointsUseOrganizationResource() throws Exception {
         IamOrg hq = new IamOrg();
@@ -589,6 +663,9 @@ class ApiControllerTest {
                 .andExpect(status().isOk());
     }
 
+    /**
+     * 验证“unifiedLogEndpointReturnsActionAndPermissionChanges”所描述的业务场景。
+     */
     @Test
     void unifiedLogEndpointReturnsActionAndPermissionChanges() throws Exception {
         IamLog entry = new IamLog();
@@ -619,6 +696,9 @@ class ApiControllerTest {
                 .andExpect(content().string(containsString("GRANT_ROLE")));
     }
 
+    /**
+     * 验证“openApiReturnsFrontendPermissions”所描述的业务场景。
+     */
     @Test
     void openApiReturnsFrontendPermissions() throws Exception {
         when(decisionService.getUserPermissions(1L, "ADMIN")).thenReturn(Set.of(20001L));
@@ -628,6 +708,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.data[0]").value(20001));
     }
 
+    /**
+     * 验证“HTTP 方法不匹配返回 405 而非 500”场景。
+     */
     @Test
     @DisplayName("HTTP 方法不匹配返回 405 而非 500")
     void wrongHttpMethodReturnsMethodNotAllowed() throws Exception {
@@ -636,6 +719,9 @@ class ApiControllerTest {
                 .andExpect(jsonPath("$.code").value(1006));
     }
 
+    /**
+     * 验证“项目边界 数据权限端点不得暴露”场景。
+     */
     @Test
     @DisplayName("项目边界 数据权限端点不得暴露")
     void dataPermissionEndpointsAreNotExposed() throws Exception {
@@ -703,6 +789,9 @@ class ApiControllerTest {
                 .andExpect(status().isOk());
     }
 
+    /**
+     * 验证“调岗/角色更新正数校验与改密参数校验统一返回 400/1001”场景。
+     */
     @Test
     @DisplayName("调岗/角色更新正数校验与改密参数校验统一返回 400/1001")
     void validationConstraintsMatchOopContract() throws Exception {

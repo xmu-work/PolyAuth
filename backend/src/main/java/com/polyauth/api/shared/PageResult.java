@@ -1,3 +1,5 @@
+/* 文件说明：PageResult 负责页面相关职责。 */
+
 package com.polyauth.api.shared;
 
 import lombok.Data;
@@ -27,9 +29,15 @@ public class PageResult<T> {
     /** 数据列表 */
     private List<T> list;
 
+    /**
+     * 创建 PageResult 实例并完成对象初始化。
+     */
     public PageResult() {
     }
 
+    /**
+     * 创建 PageResult 实例并完成对象初始化。
+     */
     public PageResult(long total, int page, int pageSize, List<T> list) {
         this.total = total;
         this.page = page;
@@ -37,6 +45,9 @@ public class PageResult<T> {
         this.list = list;
     }
 
+    /**
+     * 封装 of 对应的辅助计算、转换或状态操作。
+     */
     public static <T> PageResult<T> of(long total, int page, int pageSize, List<T> list) {
         return new PageResult<>(total, page, pageSize, list);
     }

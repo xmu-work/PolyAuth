@@ -1,3 +1,5 @@
+/* 文件说明：DddLogService 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.service.ddd.adapter.log;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamLog;
@@ -29,6 +31,9 @@ public class DddLogService implements LogUseCase {
     private final AuditQueryUseCase queryUseCase;
     private final AuditTrail auditTrail;
 
+    /**
+     * 封装与记录相关的辅助处理能力。
+     */
     @Override
     public void record(Long userId, String username, String systemCode, String action, String target,
                        String detail, String clientIp, boolean success, String errorMsg, String requestId) {
@@ -36,6 +41,9 @@ public class DddLogService implements LogUseCase {
                 clientIp, success, errorMsg, requestId);
     }
 
+    /**
+     * 封装与记录权限变更相关的辅助处理能力。
+     */
     @Override
     public void recordPermissionChange(Long operatorId, String systemCode, String action,
                                        String target, Object before, Object after,
@@ -43,6 +51,9 @@ public class DddLogService implements LogUseCase {
         auditTrail.recordPermissionChange(operatorId, systemCode, action, target, before, after);
     }
 
+    /**
+     * 查询日志。
+     */
     @Override
     public Page<IamLog> queryLogs(Pageable pageable, Long userId, String systemCode, String logType,
                                   LocalDateTime startTime, LocalDateTime endTime) {
@@ -50,6 +61,9 @@ public class DddLogService implements LogUseCase {
                 null, null, null, startTime, endTime));
     }
 
+    /**
+     * 查询日志。
+     */
     @Override
     public Page<IamLog> queryLogs(Pageable pageable, Long userId, String systemCode, String logType,
                                   String username, String action, Integer success,
@@ -58,6 +72,9 @@ public class DddLogService implements LogUseCase {
                 username, action, success, startTime, endTime));
     }
 
+    /**
+     * 封装与导出日志相关的辅助处理能力。
+     */
     @Override
     public List<IamLog> exportLogs(Long userId, String systemCode, String logType,
                                    String username, String action, Integer success,
@@ -67,17 +84,26 @@ public class DddLogService implements LogUseCase {
                 .stream().map(this::toEntity).toList();
     }
 
+    /**
+     * 转换为csv。
+     */
     @Override
     public String toCsv(List<? extends LogData> logs) {
         return queryUseCase.csv(logs.stream().map(this::toDomain).toList());
     }
 
+    /**
+     * 获取用户历史。
+     */
     @Override
     public Page<IamLog> getUserHistory(Long userId, Pageable pageable) {
         return query(pageable, new AuditQuery(userId, null, null,
                 null, null, null, null, null));
     }
 
+    /**
+     * 查询并返回符合条件的业务数据。
+     */
     private Page<IamLog> query(Pageable pageable, AuditQuery query) {
         DomainPage<AuditEntry> page = queryUseCase.page(query,
                 pageable.getPageNumber() + 1, pageable.getPageSize());
@@ -85,6 +111,9 @@ public class DddLogService implements LogUseCase {
                 pageable, page.total());
     }
 
+    /**
+     * 转换为entity。
+     */
     private IamLog toEntity(AuditEntry entry) {
         IamLog log = new IamLog();
         log.setLogId(entry.logId());
@@ -105,6 +134,9 @@ public class DddLogService implements LogUseCase {
         return log;
     }
 
+    /**
+     * 转换为domain。
+     */
     private AuditEntry toDomain(LogData log) {
         return new AuditEntry(log.getLogId(), log.getLogType(), log.getUserId(),
                 log.getUsername(), log.getAction(), log.getOperateTime(),

@@ -1,3 +1,5 @@
+/* 文件说明：FullpowerSecurityConfiguration 负责 Fullpower 反应式后端的安全配置与组件装配。 */
+
 package com.polyauth.service.fullpower.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -18,6 +20,9 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 @ConditionalOnProperty(name = "app.fullpower.enabled", havingValue = "true")
 public class FullpowerSecurityConfiguration {
 
+    /**
+     * 封装 reactiveSecurityFilterChain 对应的辅助计算、转换或状态操作。
+     */
     @Bean
     public SecurityWebFilterChain reactiveSecurityFilterChain(ServerHttpSecurity http) {
         return http.csrf(ServerHttpSecurity.CsrfSpec::disable)

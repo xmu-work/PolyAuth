@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证RolePermissionBindCard模块的交互、分支和边界行为。 */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
@@ -75,6 +77,7 @@ const courseSystem: System = {
   updatedAt: '2026-11-22T10:00:00',
 }
 
+/** 封装与权限相关的辅助处理能力。 */
 function permission(
   id: number,
   systemId: number,
@@ -99,6 +102,7 @@ function permission(
   }
 }
 
+/** 封装与绑定关系相关的辅助处理能力。 */
 function binding(permissionId: number, roleId = 12): RolePermission {
   return {
     id: permissionId,

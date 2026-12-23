@@ -1,3 +1,5 @@
+<!-- 文件说明：用户表格卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import dayjs from 'dayjs'
@@ -64,6 +66,7 @@ const roleNameById = ref<Record<number, string>>({})
 const userRolesMap = ref<Record<number, string[]>>({})
 let roleRequestSerial = 0
 
+/** 按当前分页和筛选条件请求表格数据。 */
 const fetcher = (params: Record<string, unknown>) =>
   searchUsersPage({
     page: params.page as number,
@@ -75,6 +78,7 @@ const fetcher = (params: Record<string, unknown>) =>
 
 const { rows, total, page, size, loading, error, load } = useTable<User>(fetcher)
 
+/** 确保角色目录。 */
 async function ensureRoleCatalog(): Promise<void> {
   if (Object.keys(roleNameById.value).length > 0) {
     return
@@ -87,6 +91,7 @@ async function ensureRoleCatalog(): Promise<void> {
   }
 }
 
+/** 解析当前页面角色。 */
 async function resolveCurrentPageRoles(users: User[]): Promise<void> {
   const serial = ++roleRequestSerial
   if (users.length === 0) {
@@ -122,6 +127,7 @@ async function resolveCurrentPageRoles(users: User[]): Promise<void> {
   userRolesMap.value = Object.fromEntries(entries)
 }
 
+/** 重新加载目标数据并同步最新状态。 */
 async function refresh(nextPage = page.value): Promise<void> {
   await load(nextPage)
   await Promise.all([
@@ -130,12 +136,14 @@ async function refresh(nextPage = page.value): Promise<void> {
   ])
 }
 
+/** 应用查询。 */
 function applyQuery(): void {
   appliedKeyword.value = draftKeyword.value.trim()
   appliedStatus.value = draftStatus.value
   void refresh(1)
 }
 
+/** 重置查询。 */
 function resetQuery(): void {
   draftKeyword.value = ''
   appliedKeyword.value = ''
@@ -162,6 +170,7 @@ watch(
 
 const changingIds = ref<number[]>([])
 
+/** 修改状态。 */
 async function changeStatus(user: User, targetStatus: AccountStatusCode, reason?: string) {
   changingIds.value.push(user.id)
   try {
@@ -179,42 +188,52 @@ async function changeStatus(user: User, targetStatus: AccountStatusCode, reason?
 
 /* el-table 插槽 row 为宽类型（DefaultRow），经此处收窄为 User 供模板调用 */
 
+/** 封装 asUser 对应的辅助计算、转换或状态操作。 */
 function asUser(row: unknown): User {
   return row as User
 }
 
+/** 封装 statusOf 对应的辅助计算、转换或状态操作。 */
 function statusOf(row: unknown): AccountStatusCode {
   return (row as User).accountStatus
 }
 
+/** 封装 rolesOf 对应的辅助计算、转换或状态操作。 */
 function rolesOf(row: unknown): string[] {
   return userRolesMap.value[(row as User).id] ?? []
 }
 
+/** 封装与详情相关的辅助处理能力。 */
 function detail(row: unknown): void {
   emit('detail', row as User)
 }
 
+/** 封存并返回处理结果。 */
 function seal(row: unknown): void {
   emit('seal', row as User)
 }
 
+/** 把目标对象转移至新的归属位置。 */
 function transfer(row: unknown): void {
   emit('transfer', row as User)
 }
 
+/** 封装 manageRoles 对应的辅助计算、转换或状态操作。 */
 function manageRoles(row: unknown): void {
   emit('manageRoles', row as User)
 }
 
+/** 封装 disable 对应的辅助计算、转换或状态操作。 */
 function disable(row: unknown): void {
   void changeStatus(row as User, AccountStatus.DISABLED)
 }
 
+/** 封装 enable 对应的辅助计算、转换或状态操作。 */
 function enable(row: unknown): void {
   void changeStatus(row as User, AccountStatus.NORMAL)
 }
 
+/** 封装 rowChanging 对应的辅助计算、转换或状态操作。 */
 function rowChanging(row: unknown): boolean {
   return changingIds.value.includes((row as User).id)
 }

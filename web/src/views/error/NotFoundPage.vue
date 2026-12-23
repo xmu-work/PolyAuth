@@ -1,3 +1,5 @@
+<!-- 文件说明：NotFound页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
@@ -20,6 +22,7 @@ const canReturnHome = computed(
     (!isAccessReady() || hasAccessibleBusinessRoute(permissionStore.permissionIds)),
 )
 
+/** 处理当前交互或业务事件并同步相关状态。 */
 async function handleBack(): Promise<void> {
   if (canReturnHome.value) {
     await router.replace('/')

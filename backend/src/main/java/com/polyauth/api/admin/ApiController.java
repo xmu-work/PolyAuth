@@ -1,3 +1,5 @@
+/* 文件说明：接口控制器，提供管理端 HTTP 接口适配、输入校验和统一响应封装。 */
+
 package com.polyauth.api.admin;
 
 import com.polyauth.service.port.api.ApiUseCase;
@@ -25,6 +27,9 @@ public class ApiController {
 
     private final ApiUseCase apiService;
 
+    /**
+     * 注册新的资源或组件并保存登记信息。
+     */
     @PostMapping
     public Result<ApiVO> register(
             @RequestParam
@@ -51,6 +56,9 @@ public class ApiController {
                 apiService.registerApi(systemId, apiCode, apiName, apiPath, httpMethod)));
     }
 
+    /**
+     * 查询并返回符合条件的业务数据。
+     */
     @GetMapping
     public Result<List<ApiVO>> list(
             @RequestParam
@@ -62,6 +70,9 @@ public class ApiController {
                 .toList());
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     @GetMapping("/{apiId}")
     public Result<ApiVO> get(
             @PathVariable

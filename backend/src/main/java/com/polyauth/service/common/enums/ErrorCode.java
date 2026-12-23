@@ -1,3 +1,5 @@
+/* 文件说明：ErrorCode 负责错误编码相关职责。 */
+
 package com.polyauth.service.common.enums;
 
 import lombok.Getter;

@@ -1,3 +1,5 @@
+/* 文件说明：AuthenticatedSession 负责AuthenticatedSession相关职责。 */
+
 package com.polyauth.service.port.auth;
 
 /**

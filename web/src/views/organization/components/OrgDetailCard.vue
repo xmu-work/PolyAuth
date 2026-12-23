@@ -1,3 +1,5 @@
+<!-- 文件说明：组织详情卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { Edit, Plus } from '@element-plus/icons-vue'
@@ -35,6 +37,7 @@ watch(
   { immediate: true },
 )
 
+/** 加载详情。 */
 async function loadDetail(): Promise<void> {
   const orgId = props.orgId
   if (orgId === null) {
@@ -72,10 +75,12 @@ async function loadDetail(): Promise<void> {
   }
 }
 
+/** 将空值转换为界面统一使用的短横线占位符。 */
 function dash(value: string | number | null | undefined): string {
   return value === null || value === undefined || value === '' ? '—' : String(value)
 }
 
+/** 处理更新。 */
 function handleUpdated(org: Org): void {
   detail.value = org
   emit('loaded', org)

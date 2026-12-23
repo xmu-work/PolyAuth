@@ -1,3 +1,5 @@
+/* 文件说明：定义角色相关的前端 TypeScript 数据契约。 */
+
 import type { CommonStatusCode, GrantStatusCode, RoleTypeCode } from '@/constants/enums'
 
 export interface Role {

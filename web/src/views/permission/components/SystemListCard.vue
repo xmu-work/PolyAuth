@@ -1,3 +1,5 @@
+<!-- 文件说明：系统列表卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { Monitor, Plus } from '@element-plus/icons-vue'
@@ -24,6 +26,7 @@ const systems = ref<System[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
 
+/** 按当前查询或分页条件加载数据，并同步加载与错误状态。 */
 async function load(): Promise<void> {
   loading.value = true
   error.value = null

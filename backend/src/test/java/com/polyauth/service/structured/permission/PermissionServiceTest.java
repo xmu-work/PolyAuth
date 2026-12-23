@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证PermissionService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.permission;
 
 import com.polyauth.service.structured.system.SystemService;
@@ -34,6 +36,9 @@ class PermissionServiceTest {
     @InjectMocks
     private PermissionService permissionService;
 
+    /**
+     * 验证“createsMenuButtonTreeNode”所描述的业务场景。
+     */
     @Test
     void createsMenuButtonTreeNode() {
         when(systemService.getSystem(1L)).thenReturn(new IamSystem());
@@ -48,6 +53,9 @@ class PermissionServiceTest {
         assertThat(permission.getStatus()).isEqualTo("ACTIVE");
     }
 
+    /**
+     * 验证“invalidTypeIsRejected”所描述的业务场景。
+     */
     @Test
     void invalidTypeIsRejected() {
         when(systemService.getSystem(1L)).thenReturn(new IamSystem());
@@ -58,6 +66,9 @@ class PermissionServiceTest {
                         .isEqualTo(ErrorCode.PARAM_INVALID.getCode()));
     }
 
+    /**
+     * 验证“mapsMultipleApisToSamePermission”所描述的业务场景。
+     */
     @Test
     void mapsMultipleApisToSamePermission() {
         IamPermission permission = permission(10L, 1L);
@@ -72,6 +83,9 @@ class PermissionServiceTest {
         assertThat(permissionService.bindApi(10L, 101L).getPermissionId()).isEqualTo(10L);
     }
 
+    /**
+     * 验证“crossSystemMappingIsRejected”所描述的业务场景。
+     */
     @Test
     void crossSystemMappingIsRejected() {
         when(permissionRepository.findById(10L)).thenReturn(Optional.of(permission(10L, 1L)));
@@ -82,6 +96,9 @@ class PermissionServiceTest {
                         .isEqualTo(ErrorCode.PARAM_INVALID.getCode()));
     }
 
+    /**
+     * 验证“permission”所描述的业务场景。
+     */
     private static IamPermission permission(Long id, Long systemId) {
         IamPermission permission = new IamPermission();
         permission.setId(id);
@@ -91,6 +108,9 @@ class PermissionServiceTest {
         return permission;
     }
 
+    /**
+     * 封装与接口相关的辅助处理能力。
+     */
     private static IamApi api(Long id, Long systemId) {
         IamApi api = new IamApi();
         api.setId(id);

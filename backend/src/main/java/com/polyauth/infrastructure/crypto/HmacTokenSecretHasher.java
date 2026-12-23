@@ -1,3 +1,5 @@
+/* 文件说明：HmacTokenSecretHasher 属于基础设施实现，负责HmacTokenSecretHasher相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.crypto;
 
 import com.polyauth.service.ddd.application.port.TokenSecretHasher;
@@ -17,6 +19,9 @@ public class HmacTokenSecretHasher implements TokenSecretHasher {
     @Value("${crypto.hmac-key}")
     private String hmacKey;
 
+    /**
+     * 计算哈希并返回处理结果。
+     */
     @Override
     public String hash(String value) {
         try {
@@ -29,6 +34,9 @@ public class HmacTokenSecretHasher implements TokenSecretHasher {
         }
     }
 
+    /**
+     * 转换为hex。
+     */
     private String toHex(byte[] value) {
         StringBuilder result = new StringBuilder(value.length * 2);
         for (byte item : value) {

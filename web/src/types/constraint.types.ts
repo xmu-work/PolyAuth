@@ -1,3 +1,5 @@
+/* 文件说明：定义约束相关的前端 TypeScript 数据契约。 */
+
 /** RBAC2 关系约束类型。 */
 export type ConstraintType = 'CARDINALITY' | 'MUTEX' | 'COEXISTENCE'
 

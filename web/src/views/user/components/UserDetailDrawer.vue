@@ -1,3 +1,5 @@
+<!-- 文件说明：用户详情抽屉组件，负责展示详情并提供相关操作。 -->
+
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { getSensitiveUser, getUser } from '@/api/user.api'
@@ -72,6 +74,7 @@ watch(
   { immediate: true },
 )
 
+/** 加载详情。 */
 async function loadDetail(): Promise<void> {
   if (!visible.value || props.userId === null) {
     return
@@ -102,6 +105,7 @@ async function loadDetail(): Promise<void> {
   }
 }
 
+/** 封装 revealSensitive 对应的辅助计算、转换或状态操作。 */
 async function revealSensitive(): Promise<void> {
   if (props.userId === null) {
     return
@@ -114,10 +118,12 @@ async function revealSensitive(): Promise<void> {
   }
 }
 
+/** 将空值转换为界面统一使用的短横线占位符。 */
 function dash(value: string | number | null | undefined): string {
   return value === null || value === undefined || value === '' ? '—' : String(value)
 }
 
+/** 封装 permissionTypeLabel 对应的辅助计算、转换或状态操作。 */
 function permissionTypeLabel(type: 'MENU' | 'BUTTON'): string {
   return type === 'MENU' ? '菜单' : '按钮'
 }

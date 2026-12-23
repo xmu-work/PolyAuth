@@ -1,3 +1,5 @@
+/* 文件说明：约束 API 模块，集中封装对应后端端点的请求参数、响应类型和调用方法。 */
+
 import { deleteForm, get, postJson } from '@/utils/request'
 import type {
   RelationConstraint,

@@ -1,3 +1,5 @@
+<!-- 文件说明：组织页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 import { ref } from 'vue'
 import OrgTreeCard from './components/OrgTreeCard.vue'
@@ -13,6 +15,7 @@ const selectedOrg = ref<Org | null>(null)
 const createDialogVisible = ref(false)
 const treeReloadSignal = ref(0)
 
+/** 处理选择。 */
 function handleSelect(orgId: number | null): void {
   selectedOrgId.value = orgId
   if (orgId === null) {
@@ -20,15 +23,18 @@ function handleSelect(orgId: number | null): void {
   }
 }
 
+/** 处理详情加载。 */
 function handleDetailLoaded(org: Org): void {
   selectedOrg.value = org
 }
 
+/** 处理创建。 */
 function handleCreate(parent: Org): void {
   selectedOrg.value = parent
   createDialogVisible.value = true
 }
 
+/** 处理创建。 */
 function handleCreated(): void {
   treeReloadSignal.value += 1
 }

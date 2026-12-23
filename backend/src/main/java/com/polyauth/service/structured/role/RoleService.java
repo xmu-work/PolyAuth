@@ -1,3 +1,5 @@
+/* 文件说明：角色业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.role;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.role.RoleUseCase;
@@ -91,6 +93,9 @@ public class RoleService implements RoleUseCase {
     private final BusinessLockExecutor lockExecutor;
     private final TransactionTemplate transactionTemplate;
 
+    /**
+     * 创建角色。
+     */
     @Transactional
     public IamRole createRole(String roleCode, String roleName, String roleType, String description) {
         return createRole(roleCode, roleName, roleType, description, List.of());
@@ -129,6 +134,9 @@ public class RoleService implements RoleUseCase {
         return saved;
     }
 
+    /**
+     * 规范化角色编码。
+     */
     private String normalizeRoleCode(String roleCode) {
         if (roleCode != null && !roleCode.isBlank()) {
             return roleCode.trim();
@@ -323,6 +331,9 @@ public class RoleService implements RoleUseCase {
         rolePermissionRepository.save(binding);
     }
 
+    /**
+     * 封装 svSavedAt 对应的辅助计算、转换或状态操作。
+     */
     private LocalDateTime svSavedAt(IamRole role) {
         return role.getUpdatedAt() == null ? LocalDateTime.now() : role.getUpdatedAt();
     }
@@ -399,12 +410,18 @@ public class RoleService implements RoleUseCase {
                 .toList();
     }
 
+    /**
+     * 获取角色。
+     */
     public IamRole getRole(Long roleId) {
         return roleRepository.findById(roleId)
                 .filter(this::isFunctionRole)
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "角色不存在: " + roleId));
     }
 
+    /**
+     * 查询角色。
+     */
     public List<IamRole> listRoles() {
         return roleRepository.findAll().stream().filter(this::isFunctionRole).toList();
     }
@@ -509,6 +526,9 @@ public class RoleService implements RoleUseCase {
                 }));
     }
 
+    /**
+     * 撤销角色。
+     */
     @Transactional
     @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void revokeRole(Long userId, Long roleId, Long operatorId) {
@@ -544,11 +564,17 @@ public class RoleService implements RoleUseCase {
         }
     }
 
+    /**
+     * 撤销全部角色。
+     */
     @Transactional
     public void revokeAllRoles(Long userId) {
         revokeAllRoles(userId, null);
     }
 
+    /**
+     * 撤销全部角色。
+     */
     @Transactional
     @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void revokeAllRoles(Long userId, Long operatorId) {
@@ -556,12 +582,18 @@ public class RoleService implements RoleUseCase {
                 .forEach(grant -> revokeGrant(grant, operatorId));
     }
 
+    /**
+     * 获取用户角色。
+     */
     public List<IamUserRole> getUserRoles(Long userId) {
         return userRoleRepository.findByUserId(userId).stream()
                 .map(this::verifyGrant)
                 .toList();
     }
 
+    /**
+     * 获取角色用户。
+     */
     public List<IamUserRole> getRoleUsers(Long roleId) {
         return userRoleRepository.findByRoleId(roleId).stream()
                 .map(this::verifyGrant)
@@ -625,6 +657,9 @@ public class RoleService implements RoleUseCase {
         }
     }
 
+    /**
+     * 解绑角色权限。
+     */
     @Transactional
     @CacheEvict(value = {"permissionIds", "userRoleCodes"}, allEntries = true)
     public void unbindRolePermissions(Long roleId, List<Long> permissionIds, Long operatorId) {
@@ -645,12 +680,18 @@ public class RoleService implements RoleUseCase {
         }
     }
 
+    /**
+     * 获取角色权限。
+     */
     public List<IamRolePermission> getRolePermissions(Long roleId) {
         return rolePermissionRepository.findByRoleId(roleId).stream()
                 .map(this::verifyRolePermission)
                 .toList();
     }
 
+    /**
+     * 撤销授权。
+     */
     private void revokeGrant(IamUserRole grant, Long operatorId) {
         Map<String, Object> before = grantSnapshot(grant);
         grant.setStatus(GRANT_REVOKED);
@@ -665,17 +706,26 @@ public class RoleService implements RoleUseCase {
                 before, grantSnapshot(saved));
     }
 
+    /**
+     * 判断当前对象是否满足 isFunctionRole 所描述的条件。
+     */
     private boolean isFunctionRole(IamRole role) {
         return role.getIsDeleted() == 0
                 && RoleType.FUNC.getCode().equals(role.getRoleType());
     }
 
+    /**
+     * 封装与当前权限标识相关的辅助处理能力。
+     */
     private Set<Long> currentPermissionIds(Long roleId) {
         return rolePermissionRepository.findByRoleId(roleId).stream()
                 .map(IamRolePermission::getPermissionId)
                 .collect(Collectors.toSet());
     }
 
+    /**
+     * 授予快照。
+     */
     private Map<String, Object> grantSnapshot(IamUserRole grant) {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("grantId", grant.getId());
@@ -688,6 +738,9 @@ public class RoleService implements RoleUseCase {
         return snapshot;
     }
 
+    /**
+     * 封装与权限快照相关的辅助处理能力。
+     */
     private Map<String, Object> permissionSnapshot(Long roleId, Set<Long> permissionIds,
                                                    String allowedAction) {
         Map<String, Object> snapshot = new LinkedHashMap<>();
@@ -855,6 +908,9 @@ public class RoleService implements RoleUseCase {
                 .orElse(List.of());
     }
 
+    /**
+     * 规范化上级标识。
+     */
     private List<Long> normalizeParentIds(Collection<Long> parentIds) {
         if (parentIds == null || parentIds.isEmpty()) {
             return List.of();
@@ -865,12 +921,18 @@ public class RoleService implements RoleUseCase {
                 .toList();
     }
 
+    /**
+     * 校验上级角色。
+     */
     private void validateParentRoles(Collection<Long> parentIds) {
         for (Long parentId : parentIds) {
             validateParentRole(parentId);
         }
     }
 
+    /**
+     * 替换角色上级。
+     */
     private void replaceRoleParents(Long roleId, List<Long> parentIds, LocalDateTime now) {
         roleParentRepository.deleteByRoleId(roleId);
         roleParentRepository.flush();
@@ -929,6 +991,9 @@ public class RoleService implements RoleUseCase {
         return snapshot;
     }
 
+    /**
+     * 封装与记录权限变更相关的辅助处理能力。
+     */
     private void recordPermissionChange(Long operatorId, String action, String target,
                                         Object before, Object after) {
         logService.recordPermissionChange(operatorId, AuthService.ADMIN_SYSTEM_CODE,

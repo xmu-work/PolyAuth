@@ -1,3 +1,5 @@
+/* 文件说明：OpenApiAuthInterceptor 负责OpenApiAuthInterceptor相关职责。 */
+
 package com.polyauth.api.shared;
 
 import com.polyauth.service.port.auth.AuthUseCase;
@@ -29,6 +31,9 @@ public class OpenApiAuthInterceptor implements HandlerInterceptor {
     private final OpenApiUseCase openApiAuthenticator;
     private final AuthUseCase authService;
 
+    /**
+     * 封装 preHandle 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         if (!(handler instanceof HandlerMethod)) {
@@ -54,6 +59,9 @@ public class OpenApiAuthInterceptor implements HandlerInterceptor {
         return true;
     }
 
+    /**
+     * 封装 bearerToken 对应的辅助计算、转换或状态操作。
+     */
     private String bearerToken(String authorization) {
         return AuthInterceptor.bearerToken(authorization);
     }

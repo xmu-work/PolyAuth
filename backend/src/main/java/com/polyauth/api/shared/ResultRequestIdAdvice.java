@@ -1,3 +1,5 @@
+/* 文件说明：ResultRequestIdAdvice 负责ResultRequestIdAdvice相关职责。 */
+
 package com.polyauth.api.shared;
 
 import com.polyauth.api.shared.Result;
@@ -16,11 +18,17 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 @ControllerAdvice
 public class ResultRequestIdAdvice implements ResponseBodyAdvice<Object> {
 
+    /**
+     * 封装 supports 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
         return true;
     }
 
+    /**
+     * 封装 beforeBodyWrite 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType selectedContentType,
                                   Class<? extends HttpMessageConverter<?>> selectedConverterType,

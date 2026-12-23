@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证IdentityService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.identity;
 
 import com.polyauth.service.port.identity.IdentityAuditActorData;
@@ -72,6 +74,9 @@ class IdentityServiceTest {
     private IdentityService identityService;
     private IamSystem system;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         identityService = new IdentityService(userRepository, orgRepository, apiRepository,
@@ -84,6 +89,9 @@ class IdentityServiceTest {
         system.setIsDeleted(0);
     }
 
+    /**
+     * 验证“FR-38 当前身份返回有效角色与前端权限码”场景。
+     */
     @Test
     @DisplayName("FR-38 当前身份返回有效角色与前端权限码")
     void currentUserMapsRolesAndPermissionCodes() {
@@ -110,6 +118,9 @@ class IdentityServiceTest {
         assertThat(profile.permissions()).containsExactly("CV");
     }
 
+    /**
+     * 验证“FR-09 部门查询只返回直接下级并带 hasChildren”场景。
+     */
     @Test
     @DisplayName("FR-09 部门查询只返回直接下级并带 hasChildren")
     void departmentPageReturnsDirectChildren() {
@@ -127,6 +138,9 @@ class IdentityServiceTest {
                 new IdentityDepartmentData(2L, "CS", "计算机学院", 1L, true));
     }
 
+    /**
+     * 验证“FR-37 operationId 映射到 API 权限并 fail-closed”场景。
+     */
     @Test
     @DisplayName("FR-37 operationId 映射到 API 权限并 fail-closed")
     void apiOperationChecksMappedPermission() {
@@ -150,6 +164,9 @@ class IdentityServiceTest {
                 "listAdminCourses")).isTrue();
     }
 
+    /**
+     * 验证“FR-02 无 TEC 权限不能查询统一身份用户”场景。
+     */
     @Test
     @DisplayName("FR-02 无 TEC 权限不能查询统一身份用户")
     void userLookupRequiresTeacherManagementPermission() {
@@ -167,6 +184,9 @@ class IdentityServiceTest {
                 .isEqualTo(ErrorCode.NO_FUNCTION_PERM.getCode());
     }
 
+    /**
+     * 验证“FR-44 写入外部审计日志保留完整对象摘要与业务标识并支持 requestId 幂等”场景。
+     */
     @Test
     @DisplayName("FR-44 写入外部审计日志保留完整对象摘要与业务标识并支持 requestId 幂等")
     void writeAuditLogPersistsAndDeduplicatesByRequestId() {
@@ -233,6 +253,9 @@ class IdentityServiceTest {
         verify(logStore).saveExternalAudit(any(IamLog.class));
     }
 
+    /**
+     * 验证“FR-45 外部审计日志查询支持按解密操作人姓名、目标模糊过滤与已删除操作人保留”场景。
+     */
     @Test
     @DisplayName("FR-45 外部审计日志查询支持按解密操作人姓名、目标模糊过滤与已删除操作人保留")
     @SuppressWarnings("unchecked")
@@ -297,6 +320,9 @@ class IdentityServiceTest {
         assertThat(item.actor().roles()).isEmpty();
     }
 
+    /**
+     * 验证“FR-45 纯学生无权查询统一身份审计日志且时间倒挂返回参数错误”场景。
+     */
     @Test
     @DisplayName("FR-45 纯学生无权查询统一身份审计日志且时间倒挂返回参数错误")
     void pageAuditLogsRejectsStudentAndInvertedTimeRange() {
@@ -338,6 +364,9 @@ class IdentityServiceTest {
                 .isEqualTo(ErrorCode.PARAM_INVALID.getCode());
     }
 
+    /**
+     * 封装与组织相关的辅助处理能力。
+     */
     private IamOrg org(Long id, Long parentId, String code, String name) {
         IamOrg org = new IamOrg();
         org.setId(id);

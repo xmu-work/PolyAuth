@@ -1,3 +1,5 @@
+/* 文件说明：JpaRoleExclusionRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.model.RoleExclusion;
@@ -27,6 +29,9 @@ public class JpaRoleExclusionRepositoryAdapter
         this.repository = repository;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<RoleExclusion> findPair(Long firstRoleId, Long secondRoleId) {
         Long first = Math.min(firstRoleId, secondRoleId);
@@ -35,12 +40,18 @@ public class JpaRoleExclusionRepositoryAdapter
                 .map(this::toDomain);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<RoleExclusion> findByRole(Long roleId) {
         return repository.findByRoleIdOrExcludedRoleId(roleId, roleId).stream()
                 .map(this::toDomain).toList();
     }
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     @Override
     public RoleExclusion save(RoleExclusion exclusion) {
         RoleExclusionEntity entity = new RoleExclusionEntity();
@@ -52,11 +63,17 @@ public class JpaRoleExclusionRepositoryAdapter
         return toDomain(repository.save(entity));
     }
 
+    /**
+     * 删除目标对象或解除对应关系。
+     */
     @Override
     public void delete(Long exclusionId) {
         repository.deleteById(exclusionId);
     }
 
+    /**
+     * 转换为domain。
+     */
     private RoleExclusion toDomain(RoleExclusionEntity entity) {
         return new RoleExclusion(entity.getId(), entity.getRoleId(),
                 entity.getExcludedRoleId(), entity.getCreatedBy(),

@@ -1,3 +1,5 @@
+<!-- 文件说明：角色成员卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { listRoleAssignments } from '@/api/role.api'
@@ -30,6 +32,7 @@ watch(
   { immediate: true },
 )
 
+/** 按当前查询或分页条件加载数据，并同步加载与错误状态。 */
 async function load(): Promise<void> {
   if (props.roleId === null) {
     assignments.value = []
@@ -68,10 +71,12 @@ async function load(): Promise<void> {
   }
 }
 
+/** 封装 statusLabel 对应的辅助计算、转换或状态操作。 */
 function statusLabel(status: GrantStatusCode): string {
   return GrantStatusLabel[status] ?? status
 }
 
+/** 封装与状态类型相关的辅助处理能力。 */
 function statusType(status: GrantStatusCode): 'success' | 'warning' | 'info' {
   if (status === GrantStatus.ACTIVE) return 'success'
   if (status === GrantStatus.EXPIRED) return 'warning'

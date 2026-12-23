@@ -1,3 +1,5 @@
+/* 文件说明：OrganizationMapper 属于基础设施实现，负责OrganizationMapper相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.ddd.mapper;
 
 import com.polyauth.service.ddd.domain.model.Organization;
@@ -10,6 +12,9 @@ import com.polyauth.infrastructure.persistence.ddd.entity.OrganizationEntity;
  */
 public final class OrganizationMapper {
 
+    /**
+     * 创建 OrganizationMapper 实例并完成对象初始化。
+     */
     private OrganizationMapper() {
     }
 

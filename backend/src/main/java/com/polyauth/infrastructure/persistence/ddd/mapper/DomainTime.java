@@ -1,3 +1,5 @@
+/* 文件说明：DomainTime 属于基础设施实现，负责DomainTime相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.ddd.mapper;
 
 import java.time.Instant;
@@ -11,6 +13,9 @@ public final class DomainTime {
 
     private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
 
+    /**
+     * 创建 DomainTime 实例并完成对象初始化。
+     */
     private DomainTime() {
     }
 

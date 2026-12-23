@@ -1,3 +1,5 @@
+/* 文件说明：FullpowerPermissionReadRepository 负责从 R2DBC 数据源读取 Fullpower 权限查询所需的数据。 */
+
 package com.polyauth.service.fullpower.repository;
 
 import lombok.RequiredArgsConstructor;

@@ -1,3 +1,5 @@
+/* 文件说明：PermissionResolver领域服务，处理跨模型的计算、判定或校验规则。 */
+
 package com.polyauth.service.ddd.domain.service;
 
 import com.polyauth.service.ddd.domain.model.OperationAction;
@@ -19,6 +21,9 @@ import java.util.TreeSet;
  */
 public final class PermissionResolver {
 
+    /**
+     * 创建 PermissionResolver 实例并完成对象初始化。
+     */
     private PermissionResolver() {
     }
 

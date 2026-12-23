@@ -1,3 +1,5 @@
+/* 文件说明：useUserOptions组合式函数，封装该业务域可复用的状态与交互逻辑。 */
+
 import { listUsers } from '@/api/user.api'
 import type { PageResult } from '@/types/common'
 import type { User, UserListQuery } from '@/types/user.types'
@@ -6,6 +8,7 @@ const MAX_PAGE_SIZE = 100
 const CONCURRENT_PAGES = 4
 const MAX_SCAN_PAGES = 50
 
+/** 封装 matchesKeyword 对应的辅助计算、转换或状态操作。 */
 function matchesKeyword(user: User, keyword: string): boolean {
   const normalized = keyword.trim().toLowerCase()
   if (normalized === '') {
@@ -18,6 +21,7 @@ function matchesKeyword(user: User, keyword: string): boolean {
   )
 }
 
+/** 封装 dedupeUsers 对应的辅助计算、转换或状态操作。 */
 function dedupeUsers(list: User[]): User[] {
   const seen = new Set<number>()
   const result: User[] = []
@@ -30,6 +34,7 @@ function dedupeUsers(list: User[]): User[] {
   return result
 }
 
+/** 获取目标数据并返回给调用方。 */
 async function fetchRemainingPages(
   firstPage: PageResult<User>,
   baseQuery: Omit<UserListQuery, 'page' | 'size'>,

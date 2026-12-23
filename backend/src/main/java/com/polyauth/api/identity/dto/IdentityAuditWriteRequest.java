@@ -1,3 +1,5 @@
+/* 文件说明：IdentityAuditWriteRequest 负责IdentityAuditWriteRequest相关职责。 */
+
 package com.polyauth.api.identity.dto;
 
 import jakarta.validation.constraints.NotBlank;

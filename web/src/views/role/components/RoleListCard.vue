@@ -1,3 +1,5 @@
+<!-- 文件说明：角色列表卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
@@ -23,6 +25,7 @@ const { dictLabel, roleTypeOptions } = useDict()
 const roles = ref<Role[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
+/** 加载角色。 */
 async function loadRoles(): Promise<void> {
   loading.value = true
   error.value = null
@@ -44,6 +47,7 @@ watch(
   () => void loadRoles(),
 )
 
+/** 打开详情。 */
 function openDetail(row: unknown): void {
   emit('detail', (row as Role).id)
 }

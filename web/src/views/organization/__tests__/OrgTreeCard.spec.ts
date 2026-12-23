@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证OrgTreeCard模块的交互、分支和边界行为。 */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
@@ -57,6 +59,7 @@ const deptOrg: Org = {
   updatedAt: '2026-11-22T10:00:00',
 }
 
+/** 封装 mountOrgTree 对应的辅助计算、转换或状态操作。 */
 function mountOrgTree() {
   return mount(OrgTreeCard, {
     props: {

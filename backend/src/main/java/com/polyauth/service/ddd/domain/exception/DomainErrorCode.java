@@ -1,3 +1,5 @@
+/* 文件说明：DomainErrorCode 负责DomainErrorCode相关职责。 */
+
 package com.polyauth.service.ddd.domain.exception;
 
 /**

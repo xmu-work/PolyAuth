@@ -1,3 +1,5 @@
+/* 文件说明：JwtAccessTokenIssuer 属于基础设施实现，负责JwtAccessTokenIssuer相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.security;
 
 import com.polyauth.service.ddd.application.port.AccessTokenExpiredException;
@@ -33,12 +35,18 @@ public class JwtAccessTokenIssuer implements AccessTokenIssuer {
         this.clock = clock;
     }
 
+    /**
+     * 签发并返回处理结果。
+     */
     @Override
     public IssuedToken issue(String userNo, List<String> systems) {
         String token = codec().issue(userNo, userNo, systems, clock, accessTokenExpire);
         return new IssuedToken(token, accessTokenExpire);
     }
 
+    /**
+     * 读取目标数据并返回给调用方。
+     */
     @Override
     public AccessTokenClaims read(String token) {
         try {
@@ -51,6 +59,9 @@ public class JwtAccessTokenIssuer implements AccessTokenIssuer {
         }
     }
 
+    /**
+     * 按当前密钥与签发方创建 JWT 编解码器。
+     */
     private JwtTokenCodec codec() {
         return new JwtTokenCodec(secret, issuer);
     }

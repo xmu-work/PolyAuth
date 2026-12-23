@@ -1,3 +1,5 @@
+/* 文件说明：UserAccountMapper 属于基础设施实现，负责UserAccountMapper相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.ddd.mapper;
 
 import com.polyauth.service.ddd.domain.model.AccountStatus;
@@ -9,6 +11,9 @@ import com.polyauth.infrastructure.persistence.ddd.entity.UserAccountEntity;
  */
 public final class UserAccountMapper {
 
+    /**
+     * 创建 UserAccountMapper 实例并完成对象初始化。
+     */
     private UserAccountMapper() {
     }
 

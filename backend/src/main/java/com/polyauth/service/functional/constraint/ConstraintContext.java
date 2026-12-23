@@ -1,3 +1,5 @@
+/* 文件说明：ConstraintContext 负责约束上下文相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 import java.util.LinkedHashSet;

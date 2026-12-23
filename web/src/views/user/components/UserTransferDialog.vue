@@ -1,3 +1,5 @@
+<!-- 文件说明：用户转移对话框组件，负责表单展示、校验和提交交互。 -->
+
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -25,6 +27,7 @@ function flattenTree(nodes: OrgTreeNodeWithChildren[]): OrgTreeNodeWithChildren[
   return nodes.flatMap((node) => [node, ...flattenTree(node.children)])
 }
 
+/** 加载组织。 */
 async function loadOrganizations(): Promise<void> {
   try {
     const tree = await loadFullOrgTree()
@@ -43,6 +46,7 @@ watch(visible, (open) => {
   void loadOrganizations()
 })
 
+/** 处理当前表单的提交，并协调校验、请求和结果通知。 */
 async function submit(): Promise<void> {
   if (!props.user || form.orgId === undefined) {
     ElMessage.warning('请选择目标组织')

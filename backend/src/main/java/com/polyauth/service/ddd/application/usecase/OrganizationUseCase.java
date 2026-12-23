@@ -1,3 +1,5 @@
+/* 文件说明：组织用例，负责协调领域对象与仓储端口并编排完整业务流程。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.exception.ApplicationErrorCode;
@@ -162,6 +164,9 @@ public class OrganizationUseCase {
                         ApplicationErrorCode.RESOURCE_NOT_FOUND, "组织不存在: " + orgId));
     }
 
+    /**
+     * 封装 descendants 对应的辅助计算、转换或状态操作。
+     */
     private List<Organization> descendants(Organization node) {
         String prefix = node.selfPath();
         return repository.findByAncestorsPrefix(prefix).stream()
@@ -170,6 +175,9 @@ public class OrganizationUseCase {
                 .toList();
     }
 
+    /**
+     * 解析状态。
+     */
     private OrganizationStatus parseStatus(String status) {
         if (status == null) {
             return null;
@@ -183,6 +191,9 @@ public class OrganizationUseCase {
         }
     }
 
+    /**
+     * 读取当前存储状态并生成独立快照。
+     */
     private Map<String, Object> snapshot(Organization organization) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("id", organization.id());
@@ -198,6 +209,9 @@ public class OrganizationUseCase {
         return result;
     }
 
+    /**
+     * 封装与记录相关的辅助处理能力。
+     */
     private void record(Long operatorId, String action, String target,
                         Object before, Object after) {
         auditTrail.recordPermissionChange(

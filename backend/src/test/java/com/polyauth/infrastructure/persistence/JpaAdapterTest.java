@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证JpaAdapter相关行为与边界约束。 */
+
 package com.polyauth.infrastructure.persistence;
 
 import com.polyauth.service.ddd.domain.model.PermissionFact;
@@ -69,6 +71,9 @@ class JpaAdapterTest {
     @Autowired
     private PermissionJpaRepository permissionRepository;
 
+    /**
+     * 验证“savesAndRestoresRoleThroughDomainPort”所描述的业务场景。
+     */
     @Test
     void savesAndRestoresRoleThroughDomainPort() {
         LocalDateTime now = LocalDateTime.of(2026, 11, 22, 20, 0);
@@ -82,6 +87,9 @@ class JpaAdapterTest {
         assertThat(restored.createdBy()).isEqualTo(1L);
     }
 
+    /**
+     * 验证“savesAndRestoresMultipleRoleParentsThroughDomainPort”所描述的业务场景。
+     */
     @Test
     void savesAndRestoresMultipleRoleParentsThroughDomainPort() {
         LocalDateTime now = LocalDateTime.of(2026, 11, 22, 20, 0);
@@ -99,6 +107,9 @@ class JpaAdapterTest {
                 .containsExactlyInAnyOrder(parentA.id(), parentB.id());
     }
 
+    /**
+     * 验证“savesAndRestoresRoleGrantThroughDomainPort”所描述的业务场景。
+     */
     @Test
     void savesAndRestoresRoleGrantThroughDomainPort() {
         Role role = roleRepository.save(Role.create(
@@ -116,6 +127,9 @@ class JpaAdapterTest {
         assertThat(restored.expireTime()).isEqualTo(now.plusSeconds(3600));
     }
 
+    /**
+     * 验证“readsPermissionFactsWithSystemCode”所描述的业务场景。
+     */
     @Test
     void readsPermissionFactsWithSystemCode() {
         SystemEntity system = new SystemEntity();

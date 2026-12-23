@@ -1,3 +1,5 @@
+/* 文件说明：RoleExclusion持久化模型或仓储，负责数据库映射与查询能力。 */
+
 package com.polyauth.infrastructure.persistence.ddd.entity;
 
 import jakarta.persistence.Column;
@@ -32,42 +34,72 @@ public class RoleExclusionEntity {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    /**
+     * 获取标识。
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * 设置标识。
+     */
     public void setId(Long id) {
         this.id = id;
     }
 
+    /**
+     * 获取角色标识。
+     */
     public Long getRoleId() {
         return roleId;
     }
 
+    /**
+     * 设置角色标识。
+     */
     public void setRoleId(Long roleId) {
         this.roleId = roleId;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     public Long getExcludedRoleId() {
         return excludedRoleId;
     }
 
+    /**
+     * 更新目标属性并保持状态一致。
+     */
     public void setExcludedRoleId(Long excludedRoleId) {
         this.excludedRoleId = excludedRoleId;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     public Long getCreatedBy() {
         return createdBy;
     }
 
+    /**
+     * 更新目标属性并保持状态一致。
+     */
     public void setCreatedBy(Long createdBy) {
         this.createdBy = createdBy;
     }
 
+    /**
+     * 获取目标数据并返回给调用方。
+     */
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
+    /**
+     * 更新目标属性并保持状态一致。
+     */
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }

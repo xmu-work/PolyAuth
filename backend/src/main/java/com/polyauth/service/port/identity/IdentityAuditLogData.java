@@ -1,3 +1,5 @@
+/* 文件说明：IdentityAuditLogData 负责身份审计日志相关职责。 */
+
 package com.polyauth.service.port.identity;
 
 import java.time.OffsetDateTime;

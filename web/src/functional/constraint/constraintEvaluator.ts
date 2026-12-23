@@ -1,3 +1,5 @@
+/* 文件说明：约束评估器函数式模块，封装无副作用的纯计算规则。 */
+
 import type {
   ConstraintType,
   RelationConstraint,

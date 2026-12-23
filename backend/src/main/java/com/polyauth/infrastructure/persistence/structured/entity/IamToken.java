@@ -1,3 +1,5 @@
+/* 文件说明：IamToken 属于基础设施实现，负责IamToken相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.structured.entity;
 
 import jakarta.persistence.*;

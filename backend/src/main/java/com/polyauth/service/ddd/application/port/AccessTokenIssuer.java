@@ -1,3 +1,5 @@
+/* 文件说明：声明 AccessTokenIssuer 应用端口，以隔离业务用例与具体外部实现。 */
+
 package com.polyauth.service.ddd.application.port;
 
 import java.util.List;

@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证LogService相关行为与边界约束。 */
+
 package com.polyauth.service.structured.log;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,11 +31,17 @@ class LogServiceTest {
     private IamLogRepository logRepository;
     private LogService logService;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         logService = new LogService(new JpaLogStore(logRepository, new ObjectMapper()));
     }
 
+    /**
+     * 验证“actionAndPermissionChangeUseSameTableButDifferentTypes”所描述的业务场景。
+     */
     @Test
     void actionAndPermissionChangeUseSameTableButDifferentTypes() {
         logService.record(1L, "admin", "ADMIN", "POST /roles", "/roles",

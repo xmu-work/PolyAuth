@@ -1,3 +1,5 @@
+/* 文件说明：JpaExternalAuditLogRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -48,6 +50,9 @@ public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRep
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<ExternalAuditRecord> findBySystemAndRequestId(String systemCode, String requestId) {
         return repository.findFirstBySystemCodeAndDecisionIdAndRequestId(
@@ -55,6 +60,9 @@ public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRep
                 .map(this::toDomain);
     }
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     @Override
     public ExternalAuditRecord save(ExternalAuditRecord record, String clientIp) {
         AuditLogEntity entity = new AuditLogEntity();
@@ -75,6 +83,9 @@ public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRep
         return toDomain(repository.save(entity));
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<ExternalAuditRecord> findMatching(
             String systemCode,
@@ -102,6 +113,9 @@ public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRep
                 .toList();
     }
 
+    /**
+     * 转换为domain。
+     */
     private ExternalAuditRecord toDomain(AuditLogEntity entity) {
         Map<String, Object> detail = parseJsonMap(entity.getDetail());
         String fullTarget = stringValue(detail.get("target"));
@@ -126,6 +140,9 @@ public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRep
                 entity.getOperateTime());
     }
 
+    /**
+     * 封装 truncateTarget 对应的辅助计算、转换或状态操作。
+     */
     private String truncateTarget(String target) {
         if (target == null) {
             return null;
@@ -135,6 +152,9 @@ public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRep
                 : target.substring(0, MAX_LOG_TARGET_LENGTH);
     }
 
+    /**
+     * 序列化详情。
+     */
     private String serializeDetail(ExternalAuditRecord record) {
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("objectType", record.objectType());
@@ -146,6 +166,9 @@ public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRep
         return toJsonOrNull(detail);
     }
 
+    /**
+     * 转换为jsonornull。
+     */
     private String toJsonOrNull(Map<String, Object> value) {
         if (value == null) {
             return null;
@@ -157,6 +180,9 @@ public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRep
         }
     }
 
+    /**
+     * 解析输入内容并转换为结构化结果。
+     */
     private Map<String, Object> parseJsonMap(String json) {
         if (json == null || json.isBlank()) {
             return Map.of();
@@ -169,6 +195,9 @@ public class JpaExternalAuditLogRepositoryAdapter implements ExternalAuditLogRep
         }
     }
 
+    /**
+     * 封装 stringValue 对应的辅助计算、转换或状态操作。
+     */
     private String stringValue(Object value) {
         return value == null ? null : String.valueOf(value);
     }

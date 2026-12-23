@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证useUserOptions模块的交互、分支和边界行为。 */
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { listUsers } from '@/api/user.api'
 import { fetchAllUsers, searchUsersPage } from '@/composables/useUserOptions'
@@ -7,6 +9,7 @@ vi.mock('@/api/user.api', () => ({
   listUsers: vi.fn(),
 }))
 
+/** 构建用户。 */
 function buildUser(id: number, userNo: string, realName: string): User {
   return {
     id,

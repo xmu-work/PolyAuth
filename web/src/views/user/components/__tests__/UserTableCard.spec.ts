@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证UserTableCard模块的交互、分支和边界行为。 */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
@@ -27,6 +29,7 @@ vi.mock('@/composables/useOrgTree', () => ({
   }),
 }))
 
+/** 构建用户。 */
 function buildUser(id: number, userNo: string, realName: string): User {
   return {
     id,

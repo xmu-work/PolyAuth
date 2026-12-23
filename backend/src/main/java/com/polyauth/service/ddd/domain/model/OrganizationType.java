@@ -1,3 +1,5 @@
+/* 文件说明：定义组织类型领域模型及其承载的业务规则。 */
+
 package com.polyauth.service.ddd.domain.model;
 
 import com.polyauth.service.ddd.domain.exception.DomainErrorCode;
@@ -18,6 +20,9 @@ public enum OrganizationType {
         this.level = level;
     }
 
+    /**
+     * 封装 level 对应的辅助计算、转换或状态操作。
+     */
     public int level() {
         return level;
     }

@@ -1,3 +1,5 @@
+/* 文件说明：API 聚合入口，统一导出各业务领域的后端接口调用模块。 */
+
 export * as authApi from './auth.api'
 export * as userApi from './user.api'
 export * as orgApi from './org.api'

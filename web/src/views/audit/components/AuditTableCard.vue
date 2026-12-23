@@ -1,3 +1,5 @@
+<!-- 文件说明：审计表格卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import dayjs from 'dayjs'
@@ -36,6 +38,7 @@ const draftUsername = ref('')
 const draftAction = ref('')
 const draftSuccess = ref<0 | 1 | undefined>(undefined)
 
+/** 封装 defaultRange 对应的辅助计算、转换或状态操作。 */
 function defaultRange(): TimeRange {
   const today = dayjs()
   return [today.startOf('day').format('YYYY-MM-DD HH:mm:ss'), today.endOf('day').format('YYYY-MM-DD HH:mm:ss')]
@@ -55,6 +58,7 @@ const appliedQuery = ref<{
   endTime: toLocalISO(dayjs().endOf('day')),
 })
 
+/** 按当前分页和筛选条件请求表格数据。 */
 const fetcher = (params: Record<string, unknown>) =>
   listLogs({
     page: params.page as number,
@@ -64,10 +68,12 @@ const fetcher = (params: Record<string, unknown>) =>
 
 const { rows, total, page, size, loading, error, load } = useTable<LogEntry>(fetcher)
 
+/** 重新加载目标数据并同步最新状态。 */
 async function refresh(nextPage = page.value): Promise<void> {
   await load(nextPage)
 }
 
+/** 应用查询。 */
 function applyQuery(): void {
   if (!draftTimeRange.value) {
     return
@@ -85,6 +91,7 @@ function applyQuery(): void {
   void refresh(1)
 }
 
+/** 重置查询。 */
 function resetQuery(): void {
   draftTimeRange.value = defaultRange()
   draftUserId.value = undefined
@@ -96,6 +103,7 @@ function resetQuery(): void {
   applyQuery()
 }
 
+/** 下载并返回处理结果。 */
 async function download(): Promise<void> {
   const blob = await exportLogs(appliedQuery.value)
   const url = URL.createObjectURL(blob)
@@ -121,6 +129,7 @@ watch(
   () => void refresh(),
 )
 
+/** 封装 asLog 对应的辅助计算、转换或状态操作。 */
 function asLog(row: unknown): LogEntry {
   return row as LogEntry
 }

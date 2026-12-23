@@ -1,3 +1,5 @@
+/* 文件说明：LogStore 负责日志状态仓库相关职责。 */
+
 package com.polyauth.service.port.log;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamLog;

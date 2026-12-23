@@ -1,3 +1,5 @@
+/* 文件说明：约束业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.constraint;
 
 import com.polyauth.infrastructure.persistence.structured.entity.IamPermission;
@@ -57,6 +59,9 @@ public class ConstraintService implements RelationConstraintUseCase {
     private final IamRolePermissionRepository rolePermissionRepository;
     private final IamPermissionRepository permissionRepository;
 
+    /**
+     * 查询并返回符合条件的业务数据。
+     */
     @Override
     public List<RelationConstraintData> list(RelationScope scope) {
         List<ConstraintFact> facts = scope == null
@@ -67,6 +72,9 @@ public class ConstraintService implements RelationConstraintUseCase {
         return facts.stream().map(RelationConstraintData::from).toList();
     }
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     @Override
     @Transactional
     public RelationConstraintData create(ConstraintType type, RelationScope scope,
@@ -87,6 +95,9 @@ public class ConstraintService implements RelationConstraintUseCase {
         return RelationConstraintData.from(saved);
     }
 
+    /**
+     * 删除目标对象或解除对应关系。
+     */
     @Override
     @Transactional
     public void delete(Long constraintId, Long operatorId) {

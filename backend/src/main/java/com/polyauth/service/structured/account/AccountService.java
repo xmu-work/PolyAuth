@@ -1,3 +1,5 @@
+/* 文件说明：账号业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.account;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.account.AccountUseCase;
@@ -164,6 +166,9 @@ public class AccountService implements AccountUseCase {
         return changeStatus(userId, targetStatus, reason, null);
     }
 
+    /**
+     * 修改状态。
+     */
     @Transactional
     public IamUser changeStatus(Long userId, String targetStatus, String reason, Long operatorId) {
         AccountStatus target = AccountStatus.fromCode(targetStatus);
@@ -263,9 +268,6 @@ public class AccountService implements AccountUseCase {
     }
 
     /**
-     * 构造账号状态审计快照，不包含姓名、电话、密码或密文。
-     */
-    /**
      * 写入或刷新用户信息 HMAC 签名。
      */
     private void resign(IamUser user) {
@@ -290,6 +292,9 @@ public class AccountService implements AccountUseCase {
         }
     }
 
+    /**
+     * 构造账号状态审计快照，不包含姓名、电话、密码或密文。
+     */
     private Map<String, Object> userSnapshot(IamUser user) {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("userId", user.getId());

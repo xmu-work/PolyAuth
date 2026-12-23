@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证OpenApiAuthenticator相关行为与边界约束。 */
+
 package com.polyauth.service.structured.openapi;
 
 import com.polyauth.TestFixtures;

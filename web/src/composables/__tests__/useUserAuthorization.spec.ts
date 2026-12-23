@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证useUserAuthorization模块的交互、分支和边界行为。 */
+
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   resolveEffectiveRoles,
@@ -21,6 +23,7 @@ vi.mock('@/api/system.api', () => ({
 
 const NOW = new Date('2026-11-25T10:00:00+08:00')
 
+/** 构造角色所需的数据对象。 */
 function makeRole(overrides: Partial<Role> & Pick<Role, 'id' | 'roleName'>): Role {
   return {
     roleCode: `ROLE_${overrides.id}`,
@@ -33,6 +36,7 @@ function makeRole(overrides: Partial<Role> & Pick<Role, 'id' | 'roleName'>): Rol
   }
 }
 
+/** 构造授权所需的数据对象。 */
 function makeGrant(overrides: Partial<UserRole> & Pick<UserRole, 'id' | 'roleId'>): UserRole {
   return {
     userId: 16,
@@ -45,6 +49,7 @@ function makeGrant(overrides: Partial<UserRole> & Pick<UserRole, 'id' | 'roleId'
   }
 }
 
+/** 构造权限所需的数据对象。 */
 function makePermission(
   overrides: Partial<Permission> & Pick<Permission, 'id' | 'permissionName' | 'action'>,
 ): Permission {
@@ -61,6 +66,7 @@ function makePermission(
   }
 }
 
+/** 构造测试所需的用户权限绑定数据。 */
 function makeBinding(
   overrides: Partial<RolePermission> & Pick<RolePermission, 'id' | 'roleId' | 'permissionId'>,
 ): RolePermission {

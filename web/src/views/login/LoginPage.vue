@@ -1,3 +1,5 @@
+<!-- 文件说明：登录页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -33,6 +35,7 @@ const statusMessage = computed(() =>
 
 const BLOCKED_REDIRECT_PATHS = new Set(['/login', '/403', '/404', '/500'])
 
+/** 判断异常是否为带业务错误码和可展示消息的错误对象。 */
 function isBusinessError(error: unknown): error is BusinessError {
   return (
     typeof error === 'object' &&
@@ -44,6 +47,7 @@ function isBusinessError(error: unknown): error is BusinessError {
   )
 }
 
+/** 只接受安全的站内地址，并在异常时回退到首页。 */
 function safeRedirect(): string {
   const redirect = route.query.redirect
   if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
@@ -55,6 +59,7 @@ function safeRedirect(): string {
   return '/'
 }
 
+/** 清理失败登录会话。 */
 async function clearFailedLoginSession(): Promise<void> {
   try {
     await authStore.logout()
@@ -66,6 +71,7 @@ async function clearFailedLoginSession(): Promise<void> {
   }
 }
 
+/** 处理当前表单的提交，并协调校验、请求和结果通知。 */
 async function submit(): Promise<void> {
   if (!formRef.value) {
     return

@@ -1,3 +1,5 @@
+/* 文件说明：定义角色领域模型及其承载的业务规则。 */
+
 package com.polyauth.service.ddd.domain.model;
 
 import com.polyauth.service.ddd.domain.exception.DomainErrorCode;
@@ -25,6 +27,9 @@ public final class Role {
     private Long createdBy;
     private Long updatedBy;
 
+    /**
+     * 创建 Role 实例并完成对象初始化。
+     */
     private Role(Long id, String roleCode, String roleName, RoleType roleType,
                  List<Long> parentIds, RoleStatus status, String description,
                  LocalDateTime createdAt, LocalDateTime updatedAt,
@@ -141,18 +146,30 @@ public final class Role {
         return status == RoleStatus.ACTIVE;
     }
 
+    /**
+     * 封装与标识相关的辅助处理能力。
+     */
     public Long id() {
         return id;
     }
 
+    /**
+     * 封装与角色编码相关的辅助处理能力。
+     */
     public String roleCode() {
         return roleCode;
     }
 
+    /**
+     * 封装与角色名称相关的辅助处理能力。
+     */
     public String roleName() {
         return roleName;
     }
 
+    /**
+     * 封装与角色类型相关的辅助处理能力。
+     */
     public RoleType roleType() {
         return roleType;
     }
@@ -171,34 +188,58 @@ public final class Role {
         return parentIds;
     }
 
+    /**
+     * 封装与状态相关的辅助处理能力。
+     */
     public RoleStatus status() {
         return status;
     }
 
+    /**
+     * 封装 description 对应的辅助计算、转换或状态操作。
+     */
     public String description() {
         return description;
     }
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     public LocalDateTime createdAt() {
         return createdAt;
     }
 
+    /**
+     * 修改目标对象并返回更新后的结果。
+     */
     public LocalDateTime updatedAt() {
         return updatedAt;
     }
 
+    /**
+     * 封装 version 对应的辅助计算、转换或状态操作。
+     */
     public Long version() {
         return version;
     }
 
+    /**
+     * 创建新的业务对象并返回创建结果。
+     */
     public Long createdBy() {
         return createdBy;
     }
 
+    /**
+     * 修改目标对象并返回更新后的结果。
+     */
     public Long updatedBy() {
         return updatedBy;
     }
 
+    /**
+     * 规范化上级标识。
+     */
     private static List<Long> normalizeParentIds(List<Long> values) {
         if (values == null || values.isEmpty()) {
             return List.of();
@@ -209,12 +250,18 @@ public final class Role {
                 .toList();
     }
 
+    /**
+     * 校验目标前提，不满足时抛出业务错误。
+     */
     private static void requireText(String value, String message) {
         if (value == null || value.isBlank()) {
             throw new DomainRuleException(DomainErrorCode.INVALID_ROLE, message);
         }
     }
 
+    /**
+     * 规范化输入数据并返回统一形式。
+     */
     private static String normalize(String value) {
         return value == null || value.isBlank() ? null : value.trim();
     }

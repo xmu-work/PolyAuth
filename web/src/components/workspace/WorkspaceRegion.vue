@@ -1,3 +1,5 @@
+<!-- 文件说明：WorkspaceRegion 组件，负责对应界面的展示、状态和用户交互。 -->
+
 <script setup lang="ts">
 /** 工作区区域容器：仅负责滚动与全高内容承载，不再提供缩放或单独展开。 */
 defineProps<{

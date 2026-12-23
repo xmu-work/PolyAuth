@@ -1,3 +1,5 @@
+/* 文件说明：ApiAuthorityCheckVO 接口数据模型，用于在 HTTP 边界传递ApiAuthorityCheck相关字段。 */
+
 package com.polyauth.api.identity.vo;
 
 /**

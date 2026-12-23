@@ -1,3 +1,5 @@
+<!-- 文件说明：SystemCreate对话框组件，负责表单展示、校验和提交交互。 -->
+
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
@@ -64,6 +66,7 @@ const rules: FormRules = {
   description: [{ max: 200, message: '描述不超过 200 个字符', trigger: 'blur' }],
 }
 
+/** 处理当前表单的提交，并协调校验、请求和结果通知。 */
 async function submit(): Promise<void> {
   const valid = await formRef.value
     ?.validate()

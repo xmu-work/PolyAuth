@@ -1,3 +1,5 @@
+/* 文件说明：身份业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.identity;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.identity.IdentityUseCase;
@@ -297,6 +299,9 @@ public class IdentityService implements IdentityUseCase {
                 resolveAuditActor(saved.getUserId(), saved.getUsername(), actorCache).actor());
     }
 
+    /**
+     * 校验审计查询访问。
+     */
     private void requireAuditQueryAccess(Long operatorId, IamSystem system) {
         boolean hasAuditPermission = IdentityAccessPolicy.AUDIT_QUERY_PERMISSIONS.stream()
                 .anyMatch(code -> hasPermissionCode(system, operatorId, code));
@@ -311,6 +316,9 @@ public class IdentityService implements IdentityUseCase {
         }
     }
 
+    /**
+     * 封装与外部角色相关的辅助处理能力。
+     */
     private List<String> externalRoles(Long userId) {
         return decisionService.getUserRoleCodes(userId).stream()
                 .map(this::toExternalRole)
@@ -320,6 +328,9 @@ public class IdentityService implements IdentityUseCase {
                 .toList();
     }
 
+    /**
+     * 解析目标并确定最终结果。
+     */
     private ResolvedAuditActor resolveAuditActor(
             Long actorUserId, String fallbackUsername, Map<Long, ResolvedAuditActor> cache) {
         if (actorUserId == null) {
@@ -344,6 +355,9 @@ public class IdentityService implements IdentityUseCase {
                         fallbackUsername)));
     }
 
+    /**
+     * 转换为审计日志数据。
+     */
     private IdentityAuditLogData toAuditLogData(IamLog entry, IdentityAuditActorData actor) {
         Map<String, Object> detail = parseJsonMap(entry.getDetail());
         String fullTarget = stringValue(detail.get("target"));
@@ -365,6 +379,9 @@ public class IdentityService implements IdentityUseCase {
                 stringValue(detail.get("classId")));
     }
 
+    /**
+     * 封装 decryptNameOrFallback 对应的辅助计算、转换或状态操作。
+     */
     private String decryptNameOrFallback(String nameEnc, String userNo, String fallbackUsername) {
         if (nameEnc != null && !nameEnc.isBlank()) {
             return cryptoComponent.decrypt(nameEnc);
@@ -372,20 +389,32 @@ public class IdentityService implements IdentityUseCase {
         return userNo != null && !userNo.isBlank() ? userNo : fallbackUsername;
     }
 
+    /**
+     * 封装 matchesActor 对应的辅助计算、转换或状态操作。
+     */
     private boolean matchesActor(ResolvedAuditActor resolvedActor, String logUsername, String keyword) {
         return containsIgnoreCase(resolvedActor.actor().name(), keyword)
                 || containsIgnoreCase(resolvedActor.userNo(), keyword)
                 || containsIgnoreCase(logUsername, keyword);
     }
 
+    /**
+     * 封装 containsIgnoreCase 对应的辅助计算、转换或状态操作。
+     */
     private boolean containsIgnoreCase(String value, String normalizedKeyword) {
         return value != null && value.toLowerCase(Locale.ROOT).contains(normalizedKeyword);
     }
 
+    /**
+     * 规范化输入数据并返回统一形式。
+     */
     private String normalizeKeyword(String value) {
         return value == null || value.isBlank() ? null : value.trim().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * 校验目标前提，不满足时抛出业务错误。
+     */
     private String requireNonBlank(String value, String message) {
         if (value == null || value.isBlank()) {
             throw new BusinessException(ErrorCode.PARAM_INVALID, message);
@@ -393,16 +422,25 @@ public class IdentityService implements IdentityUseCase {
         return value.trim();
     }
 
+    /**
+     * 转换为shanghailocaldatetime。
+     */
     private LocalDateTime toShanghaiLocalDateTime(OffsetDateTime value) {
         return value == null ? null : value.atZoneSameInstant(SHANGHAI_ZONE).toLocalDateTime();
     }
 
+    /**
+     * 封装 truncateTarget 对应的辅助计算、转换或状态操作。
+     */
     private String truncateTarget(String target) {
         return target.length() <= MAX_LOG_TARGET_LENGTH
                 ? target
                 : target.substring(0, MAX_LOG_TARGET_LENGTH);
     }
 
+    /**
+     * 序列化详情。
+     */
     private String serializeDetail(
             String objectType, String objectId, String target,
             String termId, String courseId, String classId) {
@@ -416,6 +454,9 @@ public class IdentityService implements IdentityUseCase {
         return toJsonOrNull(detail);
     }
 
+    /**
+     * 转换为jsonornull。
+     */
     private String toJsonOrNull(Map<String, Object> value) {
         if (value == null) {
             return null;
@@ -427,6 +468,9 @@ public class IdentityService implements IdentityUseCase {
         }
     }
 
+    /**
+     * 解析输入内容并转换为结构化结果。
+     */
     private Map<String, Object> parseJsonMap(String json) {
         if (json == null || json.isBlank()) {
             return Map.of();
@@ -439,6 +483,9 @@ public class IdentityService implements IdentityUseCase {
         }
     }
 
+    /**
+     * 封装 stringValue 对应的辅助计算、转换或状态操作。
+     */
     private String stringValue(Object value) {
         return value == null ? null : String.valueOf(value);
     }
@@ -446,6 +493,9 @@ public class IdentityService implements IdentityUseCase {
     private record ResolvedAuditActor(IdentityAuditActorData actor, String userNo) {
     }
 
+    /**
+     * 校验部门。
+     */
     private IamOrg requireDepartment(Long departmentId) {
         return orgRepository.findById(departmentId)
                 .filter(department -> department.getIsDeleted() == 0)
@@ -453,12 +503,18 @@ public class IdentityService implements IdentityUseCase {
                         ErrorCode.RESOURCE_NOT_FOUND, "统一身份认证系统中没有找到该部门。")); 
     }
 
+    /**
+     * 判断当前对象是否满足 hasActiveChildren 所描述的条件。
+     */
     private boolean hasActiveChildren(Long departmentId) {
         return orgRepository.findByParentId(departmentId).stream()
                 .anyMatch(child -> child.getIsDeleted() == 0
                         && IamOrg.STATUS_ACTIVE.equals(child.getStatus()));
     }
 
+    /**
+     * 封装 pageOf 对应的辅助计算、转换或状态操作。
+     */
     private <S, T> IdentityPageSlice<T> pageOf(
             List<S> source, int page, int pageSize, Function<S, T> mapper) {
         int from = (int) Math.min((long) (page - 1) * pageSize, source.size());
@@ -467,6 +523,9 @@ public class IdentityService implements IdentityUseCase {
                 source.subList(from, to).stream().map(mapper).toList());
     }
 
+    /**
+     * 校验有效用户。
+     */
     private IamUser requireActiveUser(Long userId) {
         return userRepository.findById(userId)
                 .filter(user -> user.getIsDeleted() == 0)
@@ -474,6 +533,9 @@ public class IdentityService implements IdentityUseCase {
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHENTICATED, "请先登录"));
     }
 
+    /**
+     * 校验系统。
+     */
     private IamSystem requireSystem(String systemCode) {
         return systemRepository.findBySystemCode(systemCode)
                 .filter(system -> system.getIsDeleted() == 0)
@@ -481,6 +543,9 @@ public class IdentityService implements IdentityUseCase {
                 .orElseThrow(() -> new BusinessException(ErrorCode.TOKEN_INVALID, "令牌目标系统无效"));
     }
 
+    /**
+     * 转换为外部角色。
+     */
     private String toExternalRole(String roleCode) {
         String normalized = roleCode.toLowerCase(Locale.ROOT);
         if (normalized.equals("admin") || normalized.contains("admin")) {

@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证DualBackendContract相关行为与边界约束。 */
+
 package com.polyauth.contract;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -23,6 +25,9 @@ class DualBackendContractTest {
     private ContractHttpClient client;
     private String token;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() throws Exception {
         String baseUrl = System.getProperty("contract.baseUrl", "");
@@ -35,6 +40,9 @@ class DualBackendContractTest {
                 System.getProperty("contract.system", "ADMIN"));
     }
 
+    /**
+     * 验证“未认证访问角色接口返回 401/2001”场景。
+     */
     @Test
     @DisplayName("未认证访问角色接口返回 401/2001")
     void unauthenticatedRoleRequestIsRejected() throws Exception {
@@ -44,6 +52,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("code").asInt()).isEqualTo(2001);
     }
 
+    /**
+     * 验证“有效令牌可以查询角色列表”场景。
+     */
     @Test
     @DisplayName("有效令牌可以查询角色列表")
     void authenticatedRoleListUsesUnifiedEnvelope() throws Exception {
@@ -55,6 +66,9 @@ class DualBackendContractTest {
         assertThat(body.path("data").isArray()).isTrue();
     }
 
+    /**
+     * 验证“不存在角色返回 404/1005”场景。
+     */
     @Test
     @DisplayName("不存在角色返回 404/1005")
     void missingRoleUsesStableNotFoundCode() throws Exception {
@@ -65,6 +79,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("code").asInt()).isEqualTo(1005);
     }
 
+    /**
+     * 验证“重复角色编码返回 409/3009”场景。
+     */
     @Test
     @DisplayName("重复角色编码返回 409/3009")
     void duplicateRoleCodeUsesStableConflictCode() throws Exception {
@@ -78,6 +95,9 @@ class DualBackendContractTest {
         assertThat(client.json(duplicate).path("code").asInt()).isEqualTo(3009);
     }
 
+    /**
+     * 验证“角色继承成环返回 409/3002”场景。
+     */
     @Test
     @DisplayName("角色继承成环返回 409/3002")
     void roleInheritanceCycleUsesStableConflictCode() throws Exception {
@@ -100,6 +120,9 @@ class DualBackendContractTest {
         assertThat(client.json(cycle).path("code").asInt()).isEqualTo(3002);
     }
 
+    /**
+     * 验证“失效时间不晚于当前时间的角色授予返回 400/1001”场景。
+     */
     @Test
     @DisplayName("失效时间不晚于当前时间的角色授予返回 400/1001")
     void expiredTemporaryGrantIsRejected() throws Exception {
@@ -117,6 +140,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("code").asInt()).isEqualTo(1001);
     }
 
+    /**
+     * 验证“FR-34 令牌校验未认证时使用管理端数字错误码”场景。
+     */
     @Test
     @DisplayName("FR-34 令牌校验未认证时使用管理端数字错误码")
     void validateWithoutTokenUsesManagementErrorEnvelope() throws Exception {
@@ -126,6 +152,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("code").asInt()).isEqualTo(2001);
     }
 
+    /**
+     * 验证“FR-33 不存在的 operationId 使用统一身份稳定错误码”场景。
+     */
     @Test
     @DisplayName("FR-33 不存在的 operationId 使用统一身份稳定错误码")
     void missingOperationUsesStableIdentityErrorCode() throws Exception {
@@ -137,6 +166,9 @@ class DualBackendContractTest {
                 .isEqualTo("API_OPERATION_NOT_FOUND");
     }
 
+    /**
+     * 验证“FR-38 双后端均返回统一身份当前用户”场景。
+     */
     @Test
     @DisplayName("FR-38 双后端均返回统一身份当前用户")
     void identityCurrentUserIsAvailable() throws Exception {
@@ -149,6 +181,9 @@ class DualBackendContractTest {
         assertThat(body.path("permissions").isArray()).isTrue();
     }
 
+    /**
+     * 验证“FR-09 双后端均返回组织树”场景。
+     */
     @Test
     @DisplayName("FR-09 双后端均返回组织树")
     void organizationTreeIsAvailable() throws Exception {
@@ -160,6 +195,9 @@ class DualBackendContractTest {
         assertThat(body.path("data").isArray()).isTrue();
     }
 
+    /**
+     * 验证“FR-35 双后端均返回业务系统列表”场景。
+     */
     @Test
     @DisplayName("FR-35 双后端均返回业务系统列表")
     void systemListIsAvailable() throws Exception {
@@ -169,6 +207,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("data").isArray()).isTrue();
     }
 
+    /**
+     * 验证“FR-17 双后端均返回前端权限树”场景。
+     */
     @Test
     @DisplayName("FR-17 双后端均返回前端权限树")
     void permissionTreeIsAvailable() throws Exception {
@@ -179,6 +220,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("data").isArray()).isTrue();
     }
 
+    /**
+     * 验证“FR-19 双后端均返回后端 API 目录”场景。
+     */
     @Test
     @DisplayName("FR-19 双后端均返回后端 API 目录")
     void apiCatalogIsAvailable() throws Exception {
@@ -189,6 +233,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("data").isArray()).isTrue();
     }
 
+    /**
+     * 验证“FR-02 双后端均返回用户分页”场景。
+     */
     @Test
     @DisplayName("FR-02 双后端均返回用户分页")
     void userPageIsAvailable() throws Exception {
@@ -202,6 +249,9 @@ class DualBackendContractTest {
         assertThat(data.path("list").isArray()).isTrue();
     }
 
+    /**
+     * 验证“FR-45 双后端均返回统一日志分页”场景。
+     */
     @Test
     @DisplayName("FR-45 双后端均返回统一日志分页")
     void auditLogPageIsAvailable() throws Exception {
@@ -214,6 +264,9 @@ class DualBackendContractTest {
         assertThat(data.path("list").isArray()).isTrue();
     }
 
+    /**
+     * 验证“FR-45 双后端均支持统一身份外部审计日志幂等写入与查询”场景。
+     */
     @Test
     @DisplayName("FR-45 双后端均支持统一身份外部审计日志幂等写入与查询")
     void externalAuditLogWriteAndQueryWorkIdempotently() throws Exception {
@@ -254,6 +307,9 @@ class DualBackendContractTest {
         assertThat(item.path("actor").path("deleted").asBoolean()).isFalse();
     }
 
+    /**
+     * 验证“HTTP 方法不允许统一返回 405/1006”场景。
+     */
     @Test
     @DisplayName("HTTP 方法不允许统一返回 405/1006")
     void wrongHttpMethodReturnsMethodNotAllowed() throws Exception {
@@ -263,6 +319,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("code").asInt()).isEqualTo(1006);
     }
 
+    /**
+     * 验证“FR-09 组织更新按 Query/Form 传参而非 JSON Body”场景。
+     */
     @Test
     @DisplayName("FR-09 组织更新按 Query/Form 传参而非 JSON Body")
     void updateOrganizationAcceptsQueryForm() throws Exception {
@@ -273,6 +332,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("code").asInt()).isEqualTo(1005);
     }
 
+    /**
+     * 验证“FR-02 员工调岗按 Query/Form 传参而非 JSON Body”场景。
+     */
     @Test
     @DisplayName("FR-02 员工调岗按 Query/Form 传参而非 JSON Body")
     void transferUserAcceptsQueryForm() throws Exception {
@@ -284,6 +346,9 @@ class DualBackendContractTest {
         assertThat(client.json(response).path("code").asInt()).isEqualTo(1005);
     }
 
+    /**
+     * 验证“FR-02 员工调岗按 Query/Form 传参而非 JSON Body”场景。
+     */
     private static Map<String, String> roleForm(String code, String name) {
         Map<String, String> form = new LinkedHashMap<>();
         form.put("roleCode", code);
@@ -293,6 +358,9 @@ class DualBackendContractTest {
         return form;
     }
 
+    /**
+     * 封装 uniqueCode 对应的辅助计算、转换或状态操作。
+     */
     private static String uniqueCode(String prefix) {
         return prefix + "_" + UUID.randomUUID().toString()
                 .replace("-", "")

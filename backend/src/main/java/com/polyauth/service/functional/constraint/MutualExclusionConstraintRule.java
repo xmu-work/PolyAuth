@@ -1,3 +1,5 @@
+/* 文件说明：MutualExclusionConstraintRule 负责MutualExclusionConstraintRule相关职责。 */
+
 package com.polyauth.service.functional.constraint;
 
 import java.util.Optional;
@@ -11,11 +13,17 @@ import java.util.stream.Collectors;
  */
 public final class MutualExclusionConstraintRule implements ConstraintRule {
 
+    /**
+     * 封装与类型相关的辅助处理能力。
+     */
     @Override
     public ConstraintType type() {
         return ConstraintType.MUTEX;
     }
 
+    /**
+     * 封装 evaluate 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public Optional<ConstraintViolation> evaluate(ConstraintContext context, ConstraintFact fact) {
         Set<Long> held = context.resultingItemIds().stream()

@@ -1,3 +1,5 @@
+/* 文件说明：IamOrg 属于基础设施实现，负责IamOrg相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.persistence.structured.entity;
 
 import com.polyauth.service.port.organization.OrganizationData;

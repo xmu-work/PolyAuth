@@ -1,3 +1,5 @@
+/* 文件说明：JpaAuditTrailAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -36,6 +38,9 @@ public class JpaAuditTrailAdapter implements AuditTrail {
         this.objectMapper = objectMapper;
     }
 
+    /**
+     * 封装与记录登录相关的辅助处理能力。
+     */
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordLogin(Long userId, String userNo, String systemCode, boolean success,
@@ -44,6 +49,9 @@ public class JpaAuditTrailAdapter implements AuditTrail {
                 error, clientIp, requestId);
     }
 
+    /**
+     * 封装与记录请求相关的辅助处理能力。
+     */
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordRequest(Long userId, String userNo, String systemCode, String action,
@@ -53,6 +61,9 @@ public class JpaAuditTrailAdapter implements AuditTrail {
                 error, clientIp, requestId);
     }
 
+    /**
+     * 封装与记录权限变更相关的辅助处理能力。
+     */
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordPermissionChange(Long operatorId, String systemCode, String action,
@@ -70,6 +81,9 @@ public class JpaAuditTrailAdapter implements AuditTrail {
         repository.save(entity);
     }
 
+    /**
+     * 封装与记录相关的辅助处理能力。
+     */
     private void record(Long userId, String userNo, String systemCode, String action,
                         String target, boolean success, String error,
                         String clientIp, String requestId) {
@@ -88,6 +102,9 @@ public class JpaAuditTrailAdapter implements AuditTrail {
         repository.save(entity);
     }
 
+    /**
+     * 封装与详情相关的辅助处理能力。
+     */
     private String detail(String error) {
         if (error == null || error.isBlank()) {
             return null;
@@ -101,6 +118,9 @@ public class JpaAuditTrailAdapter implements AuditTrail {
         }
     }
 
+    /**
+     * 转换为json。
+     */
     private String toJson(Object value) {
         if (value == null) {
             return null;

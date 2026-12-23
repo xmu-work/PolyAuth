@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证RoleManagementUseCase相关行为与边界约束。 */
+
 package com.polyauth.service.ddd.application.usecase;
 
 import com.polyauth.service.ddd.application.command.CreateRoleCommand;
@@ -52,6 +54,9 @@ class RoleManagementUseCaseTest {
     private com.polyauth.infrastructure.persistence.constraint.RelationConstraintStore constraintStore;
     private RoleManagementUseCase useCase;
 
+    /**
+     * 初始化每个测试所需的公共对象、夹具和依赖。
+     */
     @BeforeEach
     void setUp() {
         roles = new InMemoryRoleRepository();
@@ -78,6 +83,9 @@ class RoleManagementUseCaseTest {
                 permissionAccessUseCase, new NoOpAuditTrail(), constraintChecker, CLOCK);
     }
 
+    /**
+     * 验证“rejectsDuplicateRoleCode”所描述的业务场景。
+     */
     @Test
     void rejectsDuplicateRoleCode() {
         roles.save(Role.create("AUDITOR", "审计员", RoleType.FUNC, null, List.of(), 1L, now()));
@@ -89,6 +97,9 @@ class RoleManagementUseCaseTest {
                 .isEqualTo(ApplicationErrorCode.RESOURCE_DUPLICATE);
     }
 
+    /**
+     * 验证“rejectsCycleWhenChangingParent”所描述的业务场景。
+     */
     @Test
     void rejectsCycleWhenChangingParent() {
         Role child = roles.save(Role.create(
@@ -103,6 +114,9 @@ class RoleManagementUseCaseTest {
                 .isEqualTo(ApplicationErrorCode.ROLE_INHERIT_CYCLE);
     }
 
+    /**
+     * 验证“grantsRoleToActiveUserAndRole”所描述的业务场景。
+     */
     @Test
     void grantsRoleToActiveUserAndRole() {
         Role role = roles.save(Role.create(
@@ -170,6 +184,9 @@ class RoleManagementUseCaseTest {
         assertThat(grants.findByUserIdAndRoleId(5L, role.id())).contains(grant);
     }
 
+    /**
+     * 验证“rejectsExpiryThatIsNotAfterCurrentTime”所描述的业务场景。
+     */
     @Test
     void rejectsExpiryThatIsNotAfterCurrentTime() {
         Role role = roles.save(Role.create(
@@ -351,6 +368,9 @@ class RoleManagementUseCaseTest {
                 .isEqualTo(ApplicationErrorCode.RESOURCE_NOT_FOUND);
     }
 
+    /**
+     * 验证“now”所描述的业务场景。
+     */
     private static LocalDateTime now() {
         return LocalDateTime.ofInstant(CLOCK.instant(), Clock.systemDefaultZone().getZone());
     }
@@ -360,11 +380,17 @@ class RoleManagementUseCaseTest {
         private final AtomicLong sequence = new AtomicLong();
         private final Map<Long, Role> data = new HashMap<>();
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public Optional<Role> findById(Long roleId) {
             return Optional.ofNullable(data.get(roleId));
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public Optional<Role> findByCode(String roleCode) {
             return data.values().stream()
@@ -372,11 +398,17 @@ class RoleManagementUseCaseTest {
                     .findFirst();
         }
 
+        /**
+         * 查找全部。
+         */
         @Override
         public List<Role> findAll() {
             return new ArrayList<>(data.values());
         }
 
+        /**
+         * 保存目标数据并返回持久化结果。
+         */
         @Override
         public Role save(Role role) {
             Long id = role.id() == null ? sequence.incrementAndGet() : role.id();
@@ -387,6 +419,9 @@ class RoleManagementUseCaseTest {
             return restored;
         }
 
+        /**
+         * 删除目标对象或解除对应关系。
+         */
         @Override
         public void delete(Long roleId, Long operatorId, LocalDateTime now) {
             data.remove(roleId);
@@ -397,11 +432,17 @@ class RoleManagementUseCaseTest {
 
         private final Map<Long, UserAccount> data = new HashMap<>();
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public Optional<UserAccount> findById(Long userId) {
             return Optional.ofNullable(data.get(userId));
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public Optional<UserAccount> findByUserNo(String userNo) {
             return data.values().stream()
@@ -409,12 +450,18 @@ class RoleManagementUseCaseTest {
                     .findFirst();
         }
 
+        /**
+         * 保存目标数据并返回持久化结果。
+         */
         @Override
         public UserAccount save(UserAccount user) {
             data.put(user.id(), user);
             return user;
         }
 
+        /**
+         * 查找页面。
+         */
         @Override
         public com.polyauth.service.ddd.domain.model.DomainPage<UserAccount> findPage(
                 int page, int pageSize, Long orgId, String accountStatus) {
@@ -422,6 +469,9 @@ class RoleManagementUseCaseTest {
                     data.size(), page, pageSize, new ArrayList<>(data.values()));
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public List<UserAccount> findByOrgId(Long orgId) {
             return data.values().stream()
@@ -435,6 +485,9 @@ class RoleManagementUseCaseTest {
         private final AtomicLong sequence = new AtomicLong();
         private final List<RoleGrant> data = new ArrayList<>();
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public Optional<RoleGrant> findByUserIdAndRoleId(Long userId, Long roleId) {
             return data.stream()
@@ -443,16 +496,25 @@ class RoleManagementUseCaseTest {
                     .findFirst();
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public List<RoleGrant> findByUserId(Long userId) {
             return data.stream().filter(grant -> grant.userId().equals(userId)).toList();
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public List<RoleGrant> findByRoleId(Long roleId) {
             return data.stream().filter(grant -> grant.roleId().equals(roleId)).toList();
         }
 
+        /**
+         * 保存目标数据并返回持久化结果。
+         */
         @Override
         public RoleGrant save(RoleGrant grant) {
             if (grant.id() != null) {
@@ -472,17 +534,26 @@ class RoleManagementUseCaseTest {
 
         private final List<RolePermissionGrant> data = new ArrayList<>();
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public List<RolePermissionGrant> findByRoleId(Long roleId) {
             return data.stream().filter(item -> item.roleId().equals(roleId)).toList();
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public List<RolePermissionGrant> findByRoleIds(
                 java.util.Collection<Long> roleIds) {
             return data.stream().filter(item -> roleIds.contains(item.roleId())).toList();
         }
 
+        /**
+         * 绑定并返回处理结果。
+         */
         @Override
         public void bind(Long roleId, Long permissionId,
                          OperationAction allowedAction,
@@ -490,6 +561,9 @@ class RoleManagementUseCaseTest {
             data.add(new RolePermissionGrant(roleId, permissionId, allowedAction));
         }
 
+        /**
+         * 解绑并返回处理结果。
+         */
         @Override
         public void unbind(Long roleId, Long permissionId) {
             data.removeIf(item -> item.roleId().equals(roleId)
@@ -499,11 +573,17 @@ class RoleManagementUseCaseTest {
 
     private static final class EmptyPermissionCatalogRepository implements PermissionCatalogRepository {
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public Optional<com.polyauth.service.ddd.domain.model.PermissionFact> findFact(Long permissionId) {
             return Optional.empty();
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public List<com.polyauth.service.ddd.domain.model.PermissionFact> findFacts(
                 java.util.Collection<Long> permissionIds) {
@@ -513,6 +593,9 @@ class RoleManagementUseCaseTest {
                     .toList();
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public List<com.polyauth.service.ddd.domain.model.PermissionFact> findViewFacts(
                 String systemCode) {
@@ -523,21 +606,33 @@ class RoleManagementUseCaseTest {
     private static final class EmptyRoleExclusionRepository
             implements RoleExclusionRepository {
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public Optional<RoleExclusion> findPair(Long firstRoleId, Long secondRoleId) {
             return Optional.empty();
         }
 
+        /**
+         * 查找符合条件的业务对象。
+         */
         @Override
         public List<RoleExclusion> findByRole(Long roleId) {
             return List.of();
         }
 
+        /**
+         * 保存目标数据并返回持久化结果。
+         */
         @Override
         public RoleExclusion save(RoleExclusion exclusion) {
             return exclusion;
         }
 
+        /**
+         * 删除目标对象或解除对应关系。
+         */
         @Override
         public void delete(Long exclusionId) {
         }
@@ -545,18 +640,27 @@ class RoleManagementUseCaseTest {
 
     private static final class NoOpAuditTrail implements AuditTrail {
 
+        /**
+         * 封装与记录登录相关的辅助处理能力。
+         */
         @Override
         public void recordLogin(Long userId, String userNo, String systemCode,
                                 boolean success, String error, String clientIp,
                                 String requestId) {
         }
 
+        /**
+         * 封装与记录请求相关的辅助处理能力。
+         */
         @Override
         public void recordRequest(Long userId, String userNo, String systemCode,
                                   String action, String target, String clientIp,
                                   boolean success, String error, String requestId) {
         }
 
+        /**
+         * 封装与记录权限变更相关的辅助处理能力。
+         */
         @Override
         public void recordPermissionChange(Long operatorId, String systemCode,
                                            String action, String target,

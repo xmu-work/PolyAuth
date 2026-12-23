@@ -1,3 +1,5 @@
+<!-- 文件说明：Result页面组件，负责组织该模块的数据加载、状态管理和用户交互。 -->
+
 <script setup lang="ts">
 withDefaults(
   defineProps<{

@@ -1,3 +1,5 @@
+<!-- 文件说明：RoleGovernance卡片组件，负责对应业务区域的展示和交互。 -->
+
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
@@ -43,6 +45,7 @@ watch(
   { immediate: true },
 )
 
+/** 按当前查询或分页条件加载数据，并同步加载与错误状态。 */
 async function load(): Promise<void> {
   if (props.roleId === null) {
     return
@@ -71,6 +74,7 @@ async function load(): Promise<void> {
   }
 }
 
+/** 保存目标数据并返回持久化结果。 */
 async function save(): Promise<void> {
   if (props.roleId === null || !form.roleName.trim()) {
     ElMessage.warning('角色名称不能为空')
@@ -93,6 +97,7 @@ async function save(): Promise<void> {
   }
 }
 
+/** 新增一个业务对象并返回新增结果。 */
 async function addExclusion(): Promise<void> {
   if (props.roleId === null || peerRoleId.value === undefined) {
     ElMessage.warning('请选择互斥角色')
@@ -105,6 +110,7 @@ async function addExclusion(): Promise<void> {
   void refreshAccessRoutes(true)
 }
 
+/** 移除目标对象或解除对应关系。 */
 async function removeExclusion(peerId: number): Promise<void> {
   if (props.roleId === null) {
     return
@@ -116,6 +122,7 @@ async function removeExclusion(peerId: number): Promise<void> {
   void refreshAccessRoutes(true)
 }
 
+/** 封装 roleLabel 对应的辅助计算、转换或状态操作。 */
 function roleLabel(roleId: number): string {
   const role = roles.value.find((item) => item.id === roleId)
   return role ? role.roleName : `#${roleId}`

@@ -1,3 +1,5 @@
+/* 文件说明：声明 UserAccountRepository 领域仓储端口，为业务层提供领域对象存取能力。 */
+
 package com.polyauth.service.ddd.domain.repository;
 
 import com.polyauth.service.ddd.domain.model.UserAccount;
@@ -11,10 +13,19 @@ import java.util.Optional;
  */
 public interface UserAccountRepository {
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     Optional<UserAccount> findById(Long userId);
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     Optional<UserAccount> findByUserNo(String userNo);
 
+    /**
+     * 查找页面。
+     */
     DomainPage<UserAccount> findPage(int page, int pageSize, Long orgId,
                                      String accountStatus);
 
@@ -25,7 +36,13 @@ public interface UserAccountRepository {
         return findPage(1, Integer.MAX_VALUE, orgId, accountStatus).items();
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     List<UserAccount> findByOrgId(Long orgId);
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     UserAccount save(UserAccount user);
 }

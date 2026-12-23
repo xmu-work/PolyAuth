@@ -1,3 +1,5 @@
+/* 文件说明：RedisIdempotencyStore 属于基础设施实现，负责RedisIdempotencyStore相关能力并隔离外部技术细节。 */
+
 package com.polyauth.infrastructure.cache;
 
 import com.polyauth.service.structured.idempotency.IdempotencyStore;
@@ -22,6 +24,9 @@ public class RedisIdempotencyStore implements IdempotencyStore {
 
     private final CacheManager cacheManager;
 
+    /**
+     * 封装 acquire 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public Status acquire(String key, String fingerprint, long ttlSeconds) {
         Cache fingerprintCache = cache(FP_CACHE_NAME);
@@ -38,12 +43,18 @@ public class RedisIdempotencyStore implements IdempotencyStore {
         return responseCache.get(key) != null ? Status.COMPLETED : Status.IN_PROGRESS;
     }
 
+    /**
+     * 获取响应。
+     */
     @Override
     public String getResponse(String key) {
         Cache.ValueWrapper wrapper = cache(RESP_CACHE_NAME).get(key);
         return wrapper == null ? null : String.valueOf(wrapper.get());
     }
 
+    /**
+     * 封装 complete 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public void complete(String key, int status, String body, long ttlSeconds) {
         Cache fingerprintCache = cache(FP_CACHE_NAME);
@@ -56,6 +67,9 @@ public class RedisIdempotencyStore implements IdempotencyStore {
         responseCache.put(key, status + "\n" + (body == null ? "" : body));
     }
 
+    /**
+     * 封装 release 对应的辅助计算、转换或状态操作。
+     */
     @Override
     public void release(String key) {
         cache(FP_CACHE_NAME).evict(key);

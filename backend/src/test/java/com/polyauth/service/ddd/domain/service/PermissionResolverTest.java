@@ -1,3 +1,5 @@
+/* 文件说明：自动化测试：验证PermissionResolver相关行为与边界约束。 */
+
 package com.polyauth.service.ddd.domain.service;
 
 import com.polyauth.service.ddd.domain.model.OperationAction;
@@ -21,6 +23,9 @@ class PermissionResolverTest {
 
     private static final Instant NOW = Instant.parse("2026-11-22T12:00:00Z");
 
+    /**
+     * 验证“resolvesInheritedPermissionCoveredByAllowedAction”所描述的业务场景。
+     */
     @Test
     void resolvesInheritedPermissionCoveredByAllowedAction() {
         Role child = role(3L, 2L, RoleStatus.ACTIVE);
@@ -37,6 +42,9 @@ class PermissionResolverTest {
         assertThat(result).containsExactly(100L);
     }
 
+    /**
+     * 验证“expiredGrantAndOtherSystemPermissionAreIgnored”所描述的业务场景。
+     */
     @Test
     void expiredGrantAndOtherSystemPermissionAreIgnored() {
         Role role = role(2L, null, RoleStatus.ACTIVE);
@@ -55,6 +63,9 @@ class PermissionResolverTest {
         assertThat(result).isEmpty();
     }
 
+    /**
+     * 封装与角色相关的辅助处理能力。
+     */
     private static Role role(Long id, Long parentId, RoleStatus status) {
         LocalDateTime now = LocalDateTime.of(2026, 11, 22, 20, 0);
         return Role.restore(id, "R" + id, "角色" + id, RoleType.FUNC,

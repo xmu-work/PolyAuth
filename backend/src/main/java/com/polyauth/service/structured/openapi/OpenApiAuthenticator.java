@@ -1,3 +1,5 @@
+/* 文件说明：OpenApiAuthenticator业务服务，实现对应模块的结构化业务规则与事务编排。 */
+
 package com.polyauth.service.structured.openapi;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.polyauth.service.port.openapi.OpenApiUseCase;
@@ -37,6 +39,9 @@ public class OpenApiAuthenticator implements OpenApiUseCase {
     @Value("${open-api.timestamp-tolerance:300}")
     private long timestampToleranceSeconds;
 
+    /**
+     * 验证目标条件并在不满足时拒绝当前操作。
+     */
     public void verify(String appId, String timestamp, String nonce, String signature) {
         if (isBlank(appId) || isBlank(timestamp) || isBlank(nonce) || isBlank(signature)) {
             throw new BusinessException(ErrorCode.SIGNATURE_INVALID, "缺少接入方签名请求头");
@@ -68,16 +73,25 @@ public class OpenApiAuthenticator implements OpenApiUseCase {
         }
     }
 
+    /**
+     * 按固定字段顺序拼接规范化字符串。
+     */
     private String canonical(String appId, String timestamp, String nonce) {
         return appId + "\n" + timestamp + "\n" + nonce;
     }
 
+    /**
+     * 以常量时间比较两个签名值，降低时序侧信道风险。
+     */
     private boolean constantTimeEquals(String expected, String actual) {
         return MessageDigest.isEqual(
                 expected.getBytes(StandardCharsets.UTF_8),
                 actual.toLowerCase().getBytes(StandardCharsets.UTF_8));
     }
 
+    /**
+     * 判断当前对象是否满足 isBlank 所描述的条件。
+     */
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
     }

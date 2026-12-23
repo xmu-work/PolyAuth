@@ -1,3 +1,5 @@
+/* 文件说明：JpaPermissionAdministrationRepositoryAdapter 将业务端口适配到对应实现，并完成边界数据转换。 */
+
 package com.polyauth.infrastructure.persistence.ddd.adapter;
 
 import com.polyauth.service.ddd.domain.model.PermissionNode;
@@ -29,17 +31,26 @@ public class JpaPermissionAdministrationRepositoryAdapter
         this.repository = repository;
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<PermissionNode> findById(Long permissionId) {
         return repository.findById(permissionId).map(CatalogMapper::toDomain);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public Optional<PermissionNode> findBySystemAndCode(Long systemId, String code) {
         return repository.findBySystemIdAndPermissionCodeAndIsDeleted(systemId, code, 0)
                 .map(CatalogMapper::toDomain);
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<PermissionNode> findByIds(Collection<Long> permissionIds) {
         if (permissionIds == null || permissionIds.isEmpty()) {
@@ -49,12 +60,18 @@ public class JpaPermissionAdministrationRepositoryAdapter
                 .map(CatalogMapper::toDomain).toList();
     }
 
+    /**
+     * 查找符合条件的业务对象。
+     */
     @Override
     public List<PermissionNode> findBySystem(Long systemId) {
         return repository.findBySystemIdAndIsDeletedOrderBySortNoAscIdAsc(systemId, 0)
                 .stream().map(CatalogMapper::toDomain).toList();
     }
 
+    /**
+     * 保存目标数据并返回持久化结果。
+     */
     @Override
     public PermissionNode save(PermissionNode permission) {
         return CatalogMapper.toDomain(

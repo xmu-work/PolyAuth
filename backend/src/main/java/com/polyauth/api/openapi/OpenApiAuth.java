@@ -1,3 +1,5 @@
+/* 文件说明：OpenApiAuth 负责OpenApiAuth相关职责。 */
+
 package com.polyauth.api.openapi;
 
 import com.polyauth.service.common.enums.ErrorCode;
@@ -21,6 +23,9 @@ public final class OpenApiAuth {
     public static final String MODE_SYSTEM = "SYSTEM";
     public static final String MODE_SELF = "SELF";
 
+    /**
+     * 创建 OpenApiAuth 实例并完成对象初始化。
+     */
     private OpenApiAuth() {
     }
 
